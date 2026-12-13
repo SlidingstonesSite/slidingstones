@@ -367,5 +367,10 @@
 "search.unknown": "无法识别这些词：{w}。将用其他词搜索。",
 "search.none": "没有找到符合的石头。",
 "search.try": "试试：",
-"search.unknown_all": "无法识别 {w}。"
+"search.unknown_all": "无法识别 {w}。",
+"ps.crop": "选择石头",
+"ps.crop_edit": "修改选择",
+"ps.crop_all": "使用整张照片",
+"ps.crop_hint": "拖动方框框住石头（或重新画一个）：只在该区域内搜索。",
+"ps.crop_go": "搜索此区域"
 }

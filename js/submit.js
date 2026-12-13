@@ -15,7 +15,7 @@ const CONSENT_VERSION = '2026-12-v1';
 const L = window.L;
 const MAX_UPLOAD = 1_700_000;
 
-export async function openSubmit(app) {
+export async function openSubmit(app, { file = null } = {}) {
   const root = $('#submit-root');
   const st = { step: 1, photo: null, id: '', lat: null, lon: null, gps: null, consent: false, token: '', busy: false, matches: null, recogErr: false, place: '', picked: false, day: '', note: '' };
   const localToday = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
@@ -324,4 +324,5 @@ export async function openSubmit(app) {
   }
 
   render();
+  if (file) loadFile(file);        // da «Cerca da foto»: parte già con quella foto (si può cambiare)
 }

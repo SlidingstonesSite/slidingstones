@@ -367,5 +367,10 @@
 "search.unknown": "Nie rozpoznaję tych słów: {w}. Szukam po pozostałych.",
 "search.none": "Brak kamieni dla tego wyszukiwania.",
 "search.try": "Spróbuj:",
-"search.unknown_all": "Nie rozpoznaję {w}."
+"search.unknown_all": "Nie rozpoznaję {w}.",
+"ps.crop": "Zaznacz kamień",
+"ps.crop_edit": "Zmień zaznaczenie",
+"ps.crop_all": "Użyj całego zdjęcia",
+"ps.crop_hint": "Przeciągnij ramkę wokół kamienia (albo narysuj nową): będę szukać tylko w tym obszarze.",
+"ps.crop_go": "Szukaj w tym obszarze"
 }

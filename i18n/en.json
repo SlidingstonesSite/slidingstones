@@ -367,5 +367,10 @@
 "search.unknown": "I don't recognise these words: {w}. Searching with the others.",
 "search.none": "No stones found for this search.",
 "search.try": "Try:",
-"search.unknown_all": "I don't recognise {w}."
+"search.unknown_all": "I don't recognise {w}.",
+"ps.crop": "Select the stone",
+"ps.crop_edit": "Change selection",
+"ps.crop_all": "Use the whole photo",
+"ps.crop_hint": "Drag the box around the stone (or draw a new one): I'll search only in that area.",
+"ps.crop_go": "Search this area"
 }

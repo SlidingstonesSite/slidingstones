@@ -367,5 +367,10 @@
 "search.unknown": "Não reconheço estas palavras: {w}. Procuro com as outras.",
 "search.none": "Nenhuma pedra encontrada para esta pesquisa.",
 "search.try": "Experimente:",
-"search.unknown_all": "Não reconheço {w}."
+"search.unknown_all": "Não reconheço {w}.",
+"ps.crop": "Selecionar a pedra",
+"ps.crop_edit": "Alterar seleção",
+"ps.crop_all": "Usar a foto inteira",
+"ps.crop_hint": "Arraste o quadro à volta da pedra (ou desenhe um novo): vou procurar só nessa zona.",
+"ps.crop_go": "Procurar nesta zona"
 }

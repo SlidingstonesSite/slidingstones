@@ -367,5 +367,10 @@
 "search.unknown": "次の言葉は認識できません：{w}。ほかの言葉で検索します。",
 "search.none": "この検索に合う石はありません。",
 "search.try": "おすすめ：",
-"search.unknown_all": "{w} は認識できません。"
+"search.unknown_all": "{w} は認識できません。",
+"ps.crop": "石を選択",
+"ps.crop_edit": "選択を変更",
+"ps.crop_all": "写真全体を使う",
+"ps.crop_hint": "石を囲むように枠をドラッグ（または新しく描く）してください。その範囲だけを検索します。",
+"ps.crop_go": "この範囲で検索"
 }

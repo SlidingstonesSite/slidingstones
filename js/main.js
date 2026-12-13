@@ -217,7 +217,7 @@ async function init() {
 
   const photoSearch = async () => (await import('./photosearch.js')).openPhotoSearch(app, {
     onOpen: (id) => { setView('map'); openStone(id); },
-    onAdd: async () => { if (CONFIG.WORKER_URL) (await import('./submit.js')).openSubmit(app); },
+    onAdd: async (file) => { if (CONFIG.WORKER_URL) (await import('./submit.js')).openSubmit(app, { file }); },
   });
   for (const id of ['#btn-photo-search', '#btn-photo-search-2']) $(id).addEventListener('click', photoSearch);
   if (CONFIG.WORKER_URL) {

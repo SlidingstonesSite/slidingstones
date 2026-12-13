@@ -367,5 +367,10 @@
 "search.unknown": "Diese Wörter kenne ich nicht: {w}. Ich suche mit den anderen.",
 "search.none": "Keine Steine für diese Suche gefunden.",
 "search.try": "Versuche:",
-"search.unknown_all": "{w} kenne ich nicht."
+"search.unknown_all": "{w} kenne ich nicht.",
+"ps.crop": "Stein auswählen",
+"ps.crop_edit": "Auswahl ändern",
+"ps.crop_all": "Ganzes Foto verwenden",
+"ps.crop_hint": "Zieh den Rahmen um den Stein (oder zeichne einen neuen): ich suche nur in diesem Bereich.",
+"ps.crop_go": "In diesem Bereich suchen"
 }
