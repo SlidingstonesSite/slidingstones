@@ -197,7 +197,6 @@
 "submit.lat": "Latitudine",
 "submit.lon": "Longitudine",
 "submit.next": "Avanti",
-"submit.no_faces_auto": "Nessun volto trovato: controlla comunque la foto.",
 "submit.photo_intro": "Fotografa la pietra o scegli una foto: poi potrai ritagliarla e coprire volti o dati personali.",
 "submit.pick_photo": "Scegli o scatta una foto",
 "submit.pos_intro": "Usa la tua posizione, cerca una via o tocca la mappa.",
@@ -358,5 +357,10 @@
 "ps.err": "Riconoscimento non disponibile su questo dispositivo.",
 "ps.not_found": "Non è nessuna di queste? Potrebbe essere una pietra nuova.",
 "ps.add": "Aggiungila alla mappa",
-"ps.your_photo": "La tua foto"
+"ps.your_photo": "La tua foto",
+"submit.faces_tip": "Nella foto sembrano esserci {n} volti. Ti consigliamo di coprirli: se approvata, la foto sarà visibile a tutti.",
+"submit.faces_keep": "Lascia così",
+"submit.faces_kept": "Hai lasciato i volti visibili: un amministratore controllerà la foto prima di pubblicarla.",
+"submit.faces_back": "Torna alla foto",
+"submit.faces_tip_1": "Nella foto sembra esserci un volto. Ti consigliamo di coprirlo: se approvata, la foto sarà visibile a tutti."
 }

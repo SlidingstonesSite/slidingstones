@@ -80,10 +80,24 @@ export async function openSubmit(app) {
       cam, gal);
     fill(body, 
       editor.work ? null : h('p', { class: 'lead' }, t('submit.photo_intro')),
-      pick, edRoot,
+      pick, faceTip(), edRoot,
       editor.work ? h('p', { class: 'hint' }, t('submit.edit_hint')) : null,
       h('p', { class: 'hint small' }, '🔒 ', t('submit.privacy_note')));
     for (const inp of [cam, gal]) inp.addEventListener('change', () => loadFile(inp.files[0]));
+  }
+  /** Consiglio (non obbligo) di coprire i volti trovati nella foto. */
+  function faceTip() {
+    const f = st.faces;
+    if (!f || f.state === 'covered') return null;
+    if (f.state === 'kept') return h('p', { class: 'hint face-kept' }, '⚠️ ', t('submit.faces_kept'));
+    return h('div', { class: 'face-tip', role: 'status' },
+      h('p', {}, '🙂 ', t(f.boxes.length === 1 ? 'submit.faces_tip_1' : 'submit.faces_tip', { n: f.boxes.length })),
+      h('div', { class: 'row' },
+        h('button', { type: 'button', class: 'btn primary', onclick: () => {
+          const n = editor.coverBoxes(f.boxes); f.state = 'covered'; render(); editor.setTool('cover');
+          toast(t('ed.found_faces', { n }), 4200);
+        } }, t('ed.find_faces')),
+        h('button', { type: 'button', class: 'btn', onclick: () => { f.state = 'kept'; render(); } }, t('submit.faces_keep'))));
   }
   async function loadFile(f) {
     if (!f) return;
@@ -95,11 +109,13 @@ export async function openSubmit(app) {
       if (st.gps && st.lat === null) { st.lat = round6(st.gps.lat); st.lon = round6(st.gps.lon); st.fromPhoto = true; }
       st.matches = null; recogP = null;
       await editor.load(f);
+      st.faces = null;
       render();
-      editor.setTool('cover');
-      const n = await editor.detectFaces().catch(() => -1);
       editor.setTool('crop');
-      toast(n > 0 ? t('ed.found_faces', { n }) : n === 0 ? t('submit.no_faces_auto') : t('ed.detect_fail'), 4200);
+      // i volti NON vengono coperti in automatico: se ce ne sono, lo consiglio e decide l'utente
+      editor.findFaces().then((boxes) => {
+        if (boxes.length && editor.work) { st.faces = { boxes, state: 'suggest' }; if (st.step === 1) render(); }
+      }).catch((e) => console.warn('volti', e));
     } catch (e) { console.warn(e); err.textContent = t('submit.err_photo'); }
   }
 
@@ -251,6 +267,7 @@ export async function openSubmit(app) {
           cleanNoteText(st.note) ? h('div', { class: 'conf-row' }, h('small', {}, t('submit.note')), h('span', { class: 'conf-note' }, cleanNoteText(st.note))) : null,
           mini,
           h('button', { class: 'link', type: 'button', onclick: () => go(2) }, '✏️ ', t('submit.edit_details')))),
+      st.faces?.state === 'kept' ? h('p', { class: 'hint face-kept' }, '⚠️ ', t('submit.faces_kept'), ' ', h('button', { class: 'link', type: 'button', onclick: () => go(1) }, t('submit.faces_back'))) : null,
       h('div', { class: 'consent' }, h('p', {}, t('submit.consent_text')), h('label', { class: 'check' }, chk, h('span', {}, t('submit.consent_check')))),
       ts, h('p', { class: 'hint' }, t('submit.review_note')));
     const mm = L.map(mini, { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, keyboard: false }).setView([st.lat, st.lon], 14);

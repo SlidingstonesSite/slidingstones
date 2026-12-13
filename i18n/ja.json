@@ -197,7 +197,6 @@
 "submit.lat": "緯度",
 "submit.lon": "経度",
 "submit.next": "次へ",
-"submit.no_faces_auto": "顔は見つかりませんでした。念のため写真を確認してください。",
 "submit.photo_intro": "石を撮影するか写真を選んでください。あとで切り抜きや、顔・個人情報の隠しができます。",
 "submit.pick_photo": "写真を選択または撮影",
 "submit.pos_intro": "現在地を使うか、通りを検索するか、地図をタップしてください。",
@@ -358,5 +357,10 @@
 "ps.err": "この端末では認識を利用できません。",
 "ps.not_found": "どれでもない場合は、新しい石かもしれません。",
 "ps.add": "地図に追加する",
-"ps.your_photo": "あなたの写真"
+"ps.your_photo": "あなたの写真",
+"submit.faces_tip": "写真に顔が{n}件写っているようです。承認後は誰でも見られるため、隠すことをおすすめします。",
+"submit.faces_keep": "このままにする",
+"submit.faces_kept": "顔を隠さずに残しました。公開前に管理者が写真を確認します。",
+"submit.faces_back": "写真に戻る",
+"submit.faces_tip_1": "写真に顔が写っているようです。承認後は誰でも見られるため、隠すことをおすすめします。"
 }

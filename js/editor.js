@@ -34,7 +34,7 @@ export class PhotoEditor {
     bmp.close?.();
     this.work = Object.assign(document.createElement('canvas'), { width: this.W, height: this.H });
     this.deg = 0; this.flip = false; this.covers = []; this.adj = { brightness: 0, contrast: 0, saturation: 0, sharpness: 0, grayscale: false };
-    this.rebuildWork(); this.resetCrop(); this.syncControls(); this.draw();
+    this.rebuildWork(); this.resetCrop(); this.syncControls(); this.coverList && this.renderCoverList(); this.faceMsg && (this.faceMsg.textContent = ''); this.draw();
   }
 
   /* ---------- geometria ---------- */
@@ -112,7 +112,8 @@ export class PhotoEditor {
   }
   removeCover(i) { this.covers.splice(i, 1); this.rebuildWork(); this.renderCoverList(); this.draw(); this.onChange(); }
 
-  async detectFaces() {
+  /** Trova i volti SENZA coprirli: ritorna i riquadri (già allargati) da passare a coverBoxes(). */
+  async findFaces() {
     const vision = await import(`${this.assetBase}${this.assetBase ? '' : '../'}vendor/mediapipe/vision_bundle.mjs`);
     const base = this.assetBase || '';
     if (!this.detector) {
@@ -122,14 +123,14 @@ export class PhotoEditor {
       });
     }
     const res = this.detector.detect(this.src);
-    let n = 0;
-    for (const d of res.detections ?? []) {
+    return (res.detections ?? []).map((d) => {
       const b = d.boundingBox, pad = 0.28;
-      this.addCover({ x: b.originX - b.width * pad, y: b.originY - b.height * (pad + 0.12), w: b.width * (1 + 2 * pad), h: b.height * (1 + 2 * pad + 0.12) });
-      n++;
-    }
-    return n;
+      return { x: b.originX - b.width * pad, y: b.originY - b.height * (pad + 0.12), w: b.width * (1 + 2 * pad), h: b.height * (1 + 2 * pad + 0.12) };
+    });
   }
+  coverBoxes(boxes) { for (const b of boxes) this.addCover(b); return boxes.length; }
+  /** Pulsante «Copri i volti» dell'editor: trova e copre. */
+  async detectFaces() { return this.coverBoxes(await this.findFaces()); }
 
   /* ---------- disegno ---------- */
   renderFrameTo(ctx, k, cx, cy) {

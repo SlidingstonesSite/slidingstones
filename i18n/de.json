@@ -197,7 +197,6 @@
 "submit.lat": "Breitengrad",
 "submit.lon": "Längengrad",
 "submit.next": "Weiter",
-"submit.no_faces_auto": "Kein Gesicht gefunden: bitte das Foto trotzdem prüfen.",
 "submit.photo_intro": "Fotografiere den Stein oder wähle ein Foto: Danach kannst du es zuschneiden und Gesichter oder persönliche Daten abdecken.",
 "submit.pick_photo": "Foto wählen oder aufnehmen",
 "submit.pos_intro": "Nutze deinen Standort, suche eine Straße oder tippe auf die Karte.",
@@ -358,5 +357,10 @@
 "ps.err": "Erkennung auf diesem Gerät nicht verfügbar.",
 "ps.not_found": "Keiner davon? Vielleicht ist es ein neuer Stein.",
 "ps.add": "Zur Karte hinzufügen",
-"ps.your_photo": "Dein Foto"
+"ps.your_photo": "Dein Foto",
+"submit.faces_tip": "Auf dem Foto scheinen {n} Gesichter zu sein. Wir empfehlen, sie abzudecken: Nach der Freigabe ist das Foto für alle sichtbar.",
+"submit.faces_keep": "So lassen",
+"submit.faces_kept": "Du hast die Gesichter sichtbar gelassen: Ein Administrator prüft das Foto vor der Veröffentlichung.",
+"submit.faces_back": "Zurück zum Foto",
+"submit.faces_tip_1": "Auf dem Foto scheint ein Gesicht zu sein. Wir empfehlen, es abzudecken: Nach der Freigabe ist das Foto für alle sichtbar."
 }

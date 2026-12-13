@@ -197,7 +197,6 @@
 "submit.lat": "Latitude",
 "submit.lon": "Longitude",
 "submit.next": "Next",
-"submit.no_faces_auto": "No face found: please still check the photo.",
 "submit.photo_intro": "Take a photo of the stone or pick one: then you can crop it and cover faces or personal details.",
 "submit.pick_photo": "Choose or take a photo",
 "submit.pos_intro": "Use your location, search a street or tap the map.",
@@ -358,5 +357,10 @@
 "ps.err": "Recognition is not available on this device.",
 "ps.not_found": "None of these? It might be a new stone.",
 "ps.add": "Add it to the map",
-"ps.your_photo": "Your photo"
+"ps.your_photo": "Your photo",
+"submit.faces_tip": "The photo seems to contain {n} faces. We recommend covering them: once approved, the photo will be visible to everyone.",
+"submit.faces_keep": "Leave as is",
+"submit.faces_kept": "You left the faces visible: an administrator will check the photo before publishing it.",
+"submit.faces_back": "Back to the photo",
+"submit.faces_tip_1": "The photo seems to contain a face. We recommend covering it: once approved, the photo will be visible to everyone."
 }

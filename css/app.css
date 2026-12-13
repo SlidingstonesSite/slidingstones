@@ -569,3 +569,7 @@ svg.viz{width:100%;height:auto;display:block;overflow:visible}
 .m-card.top{border-color:var(--accent)}
 .ps-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
 .ps-foot .hint{margin:0}
+.face-tip{border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--panel));border-radius:14px;padding:10px 12px;margin:10px 0}
+.face-tip p{margin:0 0 8px}
+.face-tip .row{display:flex;gap:8px;flex-wrap:wrap}
+.face-kept{color:#9a5b00}

@@ -197,7 +197,6 @@
 "submit.lat": "Latitude",
 "submit.lon": "Longitude",
 "submit.next": "Suivant",
-"submit.no_faces_auto": "Aucun visage trouvé : vérifiez quand même la photo.",
 "submit.photo_intro": "Photographiez la pierre ou choisissez une photo : vous pourrez ensuite la recadrer et masquer visages ou données personnelles.",
 "submit.pick_photo": "Choisir ou prendre une photo",
 "submit.pos_intro": "Utilisez votre position, cherchez une rue ou touchez la carte.",
@@ -358,5 +357,10 @@
 "ps.err": "Reconnaissance indisponible sur cet appareil.",
 "ps.not_found": "Aucune de celles-ci ? C'est peut-être une nouvelle pierre.",
 "ps.add": "L'ajouter à la carte",
-"ps.your_photo": "Votre photo"
+"ps.your_photo": "Votre photo",
+"submit.faces_tip": "La photo semble contenir {n} visages. Nous vous conseillons de les masquer : une fois approuvée, la photo sera visible par tous.",
+"submit.faces_keep": "Laisser ainsi",
+"submit.faces_kept": "Vous avez laissé les visages visibles : un administrateur vérifiera la photo avant de la publier.",
+"submit.faces_back": "Revenir à la photo",
+"submit.faces_tip_1": "La photo semble contenir un visage. Nous vous conseillons de le masquer : une fois approuvée, la photo sera visible par tous."
 }

@@ -197,7 +197,6 @@
 "submit.lat": "Szerokość geograficzna",
 "submit.lon": "Długość geograficzna",
 "submit.next": "Dalej",
-"submit.no_faces_auto": "Nie znaleziono twarzy: i tak sprawdź zdjęcie.",
 "submit.photo_intro": "Zrób zdjęcie kamienia lub wybierz zdjęcie: potem możesz je przyciąć i zakryć twarze lub dane osobowe.",
 "submit.pick_photo": "Wybierz lub zrób zdjęcie",
 "submit.pos_intro": "Użyj swojej pozycji, wyszukaj ulicę lub dotknij mapy.",
@@ -358,5 +357,10 @@
 "ps.err": "Rozpoznawanie niedostępne na tym urządzeniu.",
 "ps.not_found": "Żaden z tych? Może to nowy kamień.",
 "ps.add": "Dodaj go do mapy",
-"ps.your_photo": "Twoje zdjęcie"
+"ps.your_photo": "Twoje zdjęcie",
+"submit.faces_tip": "Na zdjęciu widać prawdopodobnie twarze (liczba: {n}). Zalecamy ich zakrycie: po zatwierdzeniu zdjęcie będzie widoczne dla wszystkich.",
+"submit.faces_keep": "Zostaw tak",
+"submit.faces_kept": "Twarze pozostały widoczne: administrator sprawdzi zdjęcie przed publikacją.",
+"submit.faces_back": "Wróć do zdjęcia",
+"submit.faces_tip_1": "Na zdjęciu prawdopodobnie widać twarz. Zalecamy jej zakrycie: po zatwierdzeniu zdjęcie będzie widoczne dla wszystkich."
 }
