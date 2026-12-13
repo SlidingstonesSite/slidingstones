@@ -54,6 +54,7 @@ let thumbs = {};
 /** Dove sta la pietra in ogni foto: {ID: [[x, y, lato_x, lato_y] | 0, ...]} (dall'analisi delle foto). */
 export function setThumbs(t) { thumbs = t && typeof t === 'object' ? t : {}; }
 /** Stile dell'immagine per riempire il cerchio con il quadrato centrato sulla pietra. */
+export const focusStyleFor = (id, idx) => focusStyle({ id }, idx);
 function focusStyle(s, idx) {
   const f = thumbs[s.id]?.[idx];
   if (!Array.isArray(f) || f.length !== 4 || !(f[2] > 0 && f[3] > 0)) return '';
@@ -88,11 +89,16 @@ export function createMap(hs) {
 }
 
 export const getMap = () => map;
+/** Nasconde/mostra i marcatori normali (per il viaggio animato). */
+export function setStonesHidden(on) {
+  for (const l of [cluster, trailLayer]) { if (!l) continue; if (on) map.removeLayer(l); else if (!map.hasLayer(l)) map.addLayer(l); }
+  if (on && map.hasLayer(routeLayer)) map.removeLayer(routeLayer);
+}
 
 // Foto non raggiungibile: niente handler inline (la CSP li blocca), uso un listener in cattura.
 document.addEventListener('error', (e) => {
   const el = e.target;
-  if (el?.tagName === 'IMG' && el.closest?.('.stone-photo, .pop-img')) el.remove();
+  if (el?.tagName === 'IMG' && el.closest?.('.stone-photo, .pop-img, .jr-ico')) el.remove();
 }, true);
 export function invalidate() { map?.invalidateSize(); }
 

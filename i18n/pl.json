@@ -372,5 +372,13 @@
 "ps.crop_edit": "Zmień zaznaczenie",
 "ps.crop_all": "Użyj całego zdjęcia",
 "ps.crop_hint": "Przeciągnij ramkę wokół kamienia (albo narysuj nową): będę szukać tylko w tym obszarze.",
-"ps.crop_go": "Szukaj w tym obszarze"
+"ps.crop_go": "Szukaj w tym obszarze",
+"quick.journey": "Animowana podróż",
+"journey.title": "Animowana podróż",
+"journey.play": "Odtwórz",
+"journey.pause": "Pauza",
+"journey.replay": "Od nowa",
+"journey.speed": "Prędkość",
+"journey.timeline": "Oś czasu",
+"journey.count": "Kamienie: {n} · Przemieszczenia: {m}"
 }

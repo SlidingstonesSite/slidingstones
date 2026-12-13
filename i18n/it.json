@@ -372,5 +372,13 @@
 "ps.crop_edit": "Cambia selezione",
 "ps.crop_all": "Usa tutta la foto",
 "ps.crop_hint": "Trascina il riquadro intorno alla pietra (o disegnane uno nuovo): cercherò solo in quella zona.",
-"ps.crop_go": "Cerca in questa zona"
+"ps.crop_go": "Cerca in questa zona",
+"quick.journey": "Viaggio animato",
+"journey.title": "Viaggio animato",
+"journey.play": "Riproduci",
+"journey.pause": "Pausa",
+"journey.replay": "Ricomincia",
+"journey.speed": "Velocità",
+"journey.timeline": "Linea del tempo",
+"journey.count": "Pietre: {n} · Spostamenti: {m}"
 }

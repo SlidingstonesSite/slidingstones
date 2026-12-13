@@ -372,5 +372,13 @@
 "ps.crop_edit": "غيّر التحديد",
 "ps.crop_all": "استخدم الصورة كاملة",
 "ps.crop_hint": "اسحب الإطار حول الحجر (أو ارسم إطارًا جديدًا): سأبحث في تلك المنطقة فقط.",
-"ps.crop_go": "ابحث في هذه المنطقة"
+"ps.crop_go": "ابحث في هذه المنطقة",
+"quick.journey": "رحلة متحركة",
+"journey.title": "رحلة متحركة",
+"journey.play": "تشغيل",
+"journey.pause": "إيقاف مؤقت",
+"journey.replay": "إعادة",
+"journey.speed": "السرعة",
+"journey.timeline": "الخط الزمني",
+"journey.count": "الحجارة: {n} · التنقلات: {m}"
 }

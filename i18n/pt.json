@@ -372,5 +372,13 @@
 "ps.crop_edit": "Alterar seleção",
 "ps.crop_all": "Usar a foto inteira",
 "ps.crop_hint": "Arraste o quadro à volta da pedra (ou desenhe um novo): vou procurar só nessa zona.",
-"ps.crop_go": "Procurar nesta zona"
+"ps.crop_go": "Procurar nesta zona",
+"quick.journey": "Viagem animada",
+"journey.title": "Viagem animada",
+"journey.play": "Reproduzir",
+"journey.pause": "Pausa",
+"journey.replay": "Recomeçar",
+"journey.speed": "Velocidade",
+"journey.timeline": "Linha do tempo",
+"journey.count": "Pedras: {n} · Deslocações: {m}"
 }

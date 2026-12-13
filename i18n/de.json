@@ -372,5 +372,13 @@
 "ps.crop_edit": "Auswahl ändern",
 "ps.crop_all": "Ganzes Foto verwenden",
 "ps.crop_hint": "Zieh den Rahmen um den Stein (oder zeichne einen neuen): ich suche nur in diesem Bereich.",
-"ps.crop_go": "In diesem Bereich suchen"
+"ps.crop_go": "In diesem Bereich suchen",
+"quick.journey": "Animierte Reise",
+"journey.title": "Animierte Reise",
+"journey.play": "Abspielen",
+"journey.pause": "Pause",
+"journey.replay": "Neu starten",
+"journey.speed": "Tempo",
+"journey.timeline": "Zeitleiste",
+"journey.count": "Steine: {n} · Ortswechsel: {m}"
 }

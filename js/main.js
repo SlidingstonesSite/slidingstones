@@ -99,6 +99,7 @@ function buildQuick() {
   const iso = (d) => d.toISOString().slice(0, 10);
   const recent = iso(new Date(Date.now() - 30 * 86400000));
   const items = [
+    { k: 'journey', ico: '🎬', on: false, run: () => startJourney() },
     { k: 'near', ico: '📍', on: app.sort === 'near' && !!app.userPos, run: () => (app.sort === 'near' ? (app.sort = 'last_desc', app.userSort = false, update({})) : locate(true)) },
     { k: 'recent', ico: '🆕', on: app.f.lastFrom === recent, run: () => { app.f.lastFrom = app.f.lastFrom === recent ? '' : recent; syncInputs(); update({ fit: true }); } },
     { k: 'moved', ico: '🧳', on: app.f.onlyMoved, run: () => { app.f.onlyMoved = !app.f.onlyMoved; syncInputs(); update({ fit: true }); } },
@@ -115,6 +116,15 @@ function buildQuick() {
       onclick: () => { app.f.tags.has(c) ? app.f.tags.delete(c) : app.f.tags.add(c); syncInputs(); update({ fit: true }); } },
     h('span', { 'aria-hidden': 'true' }, EMO[c]), conceptLabel(c))));
 }
+
+/** Viaggio animato: le pietre selezionate, altrimenti quelle filtrate. */
+async function startJourney(ids = null) {
+  const J = await import('./journey.js');
+  const list = ids ? ids.map((id) => app.byId.get(id)).filter(Boolean) : app.selected.size ? [...app.selected].map((id) => app.byId.get(id)).filter(Boolean) : app.list;
+  if (isMobile()) setSheet('closed');
+  J.openJourney(list, { hideLayers: () => M.setStonesHidden(true), showLayers: () => { M.setStonesHidden(false); update({ keepList: true }); } });
+}
+window.addEventListener('journey', (e) => startJourney(e.detail));
 
 function openList() { if (isMobile()) setSheet('open'); else setPanel('list'); }
 

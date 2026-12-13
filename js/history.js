@@ -82,6 +82,7 @@ function render() {
       list,
       h('div', { class: 'actions' },
         h('button', { class: 'btn', onclick: () => { const q = s.stops[idx]; window.open(`https://www.openstreetmap.org/?mlat=${q.lat}&mlon=${q.lon}#map=15/${q.lat}/${q.lon}`, '_blank', 'noopener,noreferrer'); } }, t('history.open_osm')),
+        s.stops.length > 1 && h('button', { class: 'btn', onclick: () => { const id = s.id; closeHistory(); window.dispatchEvent(new CustomEvent('journey', { detail: [id] })); } }, '🎬 ', t('quick.journey')),
         h('button', { class: 'btn', onclick: share }, t('history.share')))));
 }
 

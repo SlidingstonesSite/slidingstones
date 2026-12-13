@@ -372,5 +372,13 @@
 "ps.crop_edit": "選択を変更",
 "ps.crop_all": "写真全体を使う",
 "ps.crop_hint": "石を囲むように枠をドラッグ（または新しく描く）してください。その範囲だけを検索します。",
-"ps.crop_go": "この範囲で検索"
+"ps.crop_go": "この範囲で検索",
+"quick.journey": "旅のアニメーション",
+"journey.title": "旅のアニメーション",
+"journey.play": "再生",
+"journey.pause": "一時停止",
+"journey.replay": "もう一度",
+"journey.speed": "速度",
+"journey.timeline": "タイムライン",
+"journey.count": "石：{n} · 移動：{m}"
 }

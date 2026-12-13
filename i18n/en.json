@@ -372,5 +372,13 @@
 "ps.crop_edit": "Change selection",
 "ps.crop_all": "Use the whole photo",
 "ps.crop_hint": "Drag the box around the stone (or draw a new one): I'll search only in that area.",
-"ps.crop_go": "Search this area"
+"ps.crop_go": "Search this area",
+"quick.journey": "Animated journey",
+"journey.title": "Animated journey",
+"journey.play": "Play",
+"journey.pause": "Pause",
+"journey.replay": "Replay",
+"journey.speed": "Speed",
+"journey.timeline": "Timeline",
+"journey.count": "Stones: {n} · Moves: {m}"
 }

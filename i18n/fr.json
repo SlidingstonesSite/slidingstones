@@ -372,5 +372,13 @@
 "ps.crop_edit": "Modifier la sélection",
 "ps.crop_all": "Utiliser toute la photo",
 "ps.crop_hint": "Faites glisser le cadre autour de la pierre (ou dessinez-en un nouveau) : je chercherai seulement dans cette zone.",
-"ps.crop_go": "Chercher dans cette zone"
+"ps.crop_go": "Chercher dans cette zone",
+"quick.journey": "Voyage animé",
+"journey.title": "Voyage animé",
+"journey.play": "Lecture",
+"journey.pause": "Pause",
+"journey.replay": "Recommencer",
+"journey.speed": "Vitesse",
+"journey.timeline": "Chronologie",
+"journey.count": "Pierres : {n} · Déplacements : {m}"
 }
