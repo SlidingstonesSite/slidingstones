@@ -323,5 +323,17 @@
 "cam.hint": "对准石头",
 "cam.shoot": "拍照",
 "cam.switch": "切换摄像头",
-"cam.denied": "无法使用相机或未获授权：再点一次即可选择照片。"
+"cam.denied": "无法使用相机或未获授权：再点一次即可选择照片。",
+"submit.when": "时间和备注",
+"submit.date_label": "发现日期",
+"submit.date_help": "如果是今天发现的就保留今天，否则选择以前的日期。",
+"submit.note": "备注（可选）",
+"submit.note_ph": "例如：“在公园长椅上找到的，阳光正好！”",
+"submit.note_long": "最多 {n} 个字符。",
+"submit.note_chars": "只能使用文字、数字、标点和表情（不能用 < > { } [ ] \\ | ^ `）。",
+"submit.note_link": "备注中不能有链接或网址。",
+"submit.e_bad_date": "日期无效（不能是将来的日期）。",
+"submit.e_bad_note": "备注含有不允许的字符或链接。",
+"submit.e_note_long": "备注太长了。",
+"submit.note_private": "🔒 仅管理员可见：不会公开发布。"
 }

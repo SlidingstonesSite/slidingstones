@@ -546,3 +546,10 @@ svg.viz{width:100%;height:auto;display:block;overflow:visible}
 .cam-shot:active{background:#fff}
 .cam-btn{width:52px;height:52px;border-radius:50%;border:0;background:#fff3;color:#fff;font-size:22px;cursor:pointer}
 .cam-shot:focus-visible,.cam-btn:focus-visible{outline:3px solid var(--accent,#0f766e);outline-offset:3px}
+/* data e nota nell'invio */
+.date-input{font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);min-height:44px}
+#sub-note{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);resize:vertical}
+#sub-note[aria-invalid=true]{border-color:#c62828}
+.note-foot{display:flex;justify-content:space-between;gap:8px;margin-top:4px}
+.err-inline{color:#c62828;font-weight:600}
+.conf-note{white-space:pre-wrap;overflow-wrap:anywhere;font-style:italic}

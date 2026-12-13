@@ -323,5 +323,17 @@
 "cam.hint": "Cadrez la pierre",
 "cam.shoot": "Prendre la photo",
 "cam.switch": "Changer de caméra",
-"cam.denied": "Caméra indisponible ou autorisation refusée : touchez à nouveau pour choisir une photo."
+"cam.denied": "Caméra indisponible ou autorisation refusée : touchez à nouveau pour choisir une photo.",
+"submit.when": "Quand et notes",
+"submit.date_label": "Date de la découverte",
+"submit.date_help": "Laissez aujourd'hui si vous l'avez trouvée aujourd'hui, ou choisissez une date passée.",
+"submit.note": "Note (facultative)",
+"submit.note_ph": "Ex. « Trouvée sur le banc du parc, au soleil ! »",
+"submit.note_long": "{n} caractères maximum.",
+"submit.note_chars": "Seulement lettres, chiffres, ponctuation et emoji (pas de < > { } [ ] \\ | ^ `).",
+"submit.note_link": "Pas de liens ni d'adresses web dans les notes.",
+"submit.e_bad_date": "La date n'est pas valide (elle ne peut pas être dans le futur).",
+"submit.e_bad_note": "La note contient des caractères non autorisés ou un lien.",
+"submit.e_note_long": "La note est trop longue.",
+"submit.note_private": "🔒 Visible uniquement par les administrateurs : elle n’est jamais publiée."
 }

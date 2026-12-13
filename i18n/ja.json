@@ -323,5 +323,17 @@
 "cam.hint": "石を画面に入れてください",
 "cam.shoot": "撮影",
 "cam.switch": "カメラ切替",
-"cam.denied": "カメラが使えないか許可されていません。もう一度タップすると写真を選べます。"
+"cam.denied": "カメラが使えないか許可されていません。もう一度タップすると写真を選べます。",
+"submit.when": "日付とメモ",
+"submit.date_label": "見つけた日",
+"submit.date_help": "今日見つけたならそのまま、以前なら日付を選んでください。",
+"submit.note": "メモ（任意）",
+"submit.note_ph": "例：「公園のベンチで見つけました。いい天気！」",
+"submit.note_long": "最大{n}文字。",
+"submit.note_chars": "文字・数字・句読点・絵文字のみ（< > { } [ ] \\ | ^ ` は不可）。",
+"submit.note_link": "メモにリンクやURLは書けません。",
+"submit.e_bad_date": "日付が正しくありません（未来の日付は不可）。",
+"submit.e_bad_note": "メモに使えない文字かリンクが含まれています。",
+"submit.e_note_long": "メモが長すぎます。",
+"submit.note_private": "🔒 管理者のみが閲覧できます。公開されることはありません。"
 }

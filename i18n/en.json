@@ -323,5 +323,17 @@
 "cam.hint": "Frame the stone",
 "cam.shoot": "Take photo",
 "cam.switch": "Switch camera",
-"cam.denied": "Camera unavailable or permission denied: tap again to choose a photo."
+"cam.denied": "Camera unavailable or permission denied: tap again to choose a photo.",
+"submit.when": "When and notes",
+"submit.date_label": "Date found",
+"submit.date_help": "Leave today if you found it today, or pick an earlier date.",
+"submit.note": "Note (optional)",
+"submit.note_ph": "E.g. “Found on the park bench, in the sun!”",
+"submit.note_long": "At most {n} characters.",
+"submit.note_chars": "Only letters, numbers, punctuation and emoji (no < > { } [ ] \\ | ^ `).",
+"submit.note_link": "No links or web addresses in notes.",
+"submit.e_bad_date": "The date is not valid (it can't be in the future).",
+"submit.e_bad_note": "The note contains characters that aren't allowed, or a link.",
+"submit.e_note_long": "The note is too long.",
+"submit.note_private": "🔒 Only administrators can see this: it is never published."
 }

@@ -323,5 +323,17 @@
 "cam.hint": "Stein ins Bild nehmen",
 "cam.shoot": "Auslösen",
 "cam.switch": "Kamera wechseln",
-"cam.denied": "Kamera nicht verfügbar oder Zugriff verweigert: Tippe erneut, um ein Foto auszuwählen."
+"cam.denied": "Kamera nicht verfügbar oder Zugriff verweigert: Tippe erneut, um ein Foto auszuwählen.",
+"submit.when": "Wann und Notiz",
+"submit.date_label": "Funddatum",
+"submit.date_help": "Lass heute stehen, wenn du ihn heute gefunden hast, oder wähle ein früheres Datum.",
+"submit.note": "Notiz (optional)",
+"submit.note_ph": "Z. B. „Auf der Parkbank gefunden, in der Sonne!“",
+"submit.note_long": "Höchstens {n} Zeichen.",
+"submit.note_chars": "Nur Buchstaben, Zahlen, Satzzeichen und Emoji (keine < > { } [ ] \\ | ^ `).",
+"submit.note_link": "Keine Links oder Webadressen in Notizen.",
+"submit.e_bad_date": "Das Datum ist ungültig (es darf nicht in der Zukunft liegen).",
+"submit.e_bad_note": "Die Notiz enthält unzulässige Zeichen oder einen Link.",
+"submit.e_note_long": "Die Notiz ist zu lang.",
+"submit.note_private": "🔒 Nur für Administratoren sichtbar: wird nie veröffentlicht."
 }

@@ -4,7 +4,7 @@ import { $, h, toast, safeUrl, debounce } from './util.js';
 import { t, nf, fmtDate, countryName } from './i18n.js';
 import { CONFIG } from './config.js';
 import { PhotoEditor } from './editor.js';
-import { exifGps, ID_OK, parseCoordInput } from './imgproc.js';
+import { exifGps, ID_OK, parseCoordInput, noteProblem, cleanNoteText, NOTE_MAX } from './imgproc.js';
 import { openCamera, cameraSupported } from './camera.js';
 
 let camDenied = false;
@@ -17,7 +17,8 @@ const MAX_UPLOAD = 1_700_000;
 
 export async function openSubmit(app) {
   const root = $('#submit-root');
-  const st = { step: 1, photo: null, id: '', lat: null, lon: null, gps: null, consent: false, token: '', busy: false, matches: null, recogErr: false, place: '', picked: false };
+  const st = { step: 1, photo: null, id: '', lat: null, lon: null, gps: null, consent: false, token: '', busy: false, matches: null, recogErr: false, place: '', picked: false, day: '', note: '' };
+  const localToday = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   let pickMap = null, pickMarker = null, widgetId = null, recogP = null;
   const edRoot = h('div', { class: 'sub-editor' });
   const editor = new PhotoEditor(edRoot, { mode: 'user', defaultCover: 'pixel' });
@@ -49,6 +50,8 @@ export async function openSubmit(app) {
       st.id = $('#sub-id').value.trim().toUpperCase();
       if (!ID_OK(st.id, CONFIG.ID_PATTERN)) { $('#sub-id').focus(); return void (err.textContent = t('submit.err_id')); }
       if (st.lat === null || st.lon === null) return void (err.textContent = t('submit.err_pos'));
+      const np = noteProblem(st.note); if (np) { $('#sub-note')?.focus(); return void (err.textContent = t('submit.note_' + np, { n: NOTE_MAX })); }
+      if (st.day && (st.day > localToday() || st.day < '2000-01-01')) { $('#sub-day')?.focus(); return void (err.textContent = t('submit.e_bad_date')); }
       go(3);
     } else await send();
   }
@@ -180,7 +183,8 @@ export async function openSubmit(app) {
           h('button', { class: 'btn', type: 'button', onclick: useMyPos }, '🎯 ', t('submit.use_gps')),
           st.gps ? h('button', { class: 'btn', type: 'button', onclick: () => { setPos(st.gps.lat, st.gps.lon, true); where.textContent = t('submit.from_photo'); } }, '🖼️ ', t('submit.use_photo_gps')) : null),
         h('div', { class: 'addr' }, addr, results),
-        mapDiv, where, coords));
+        mapDiv, where, coords),
+      whenNote());
     idIn.dispatchEvent(new Event('input'));
     renderMatches();
     pickMap?.remove();
@@ -193,6 +197,19 @@ export async function openSubmit(app) {
     for (const el of [lat, lon]) el.addEventListener('change', () => {
       const a = parseCoordInput(lat.value, -90, 90), b = parseCoordInput(lon.value, -180, 180); if (a !== null && b !== null) { setPos(a, b, true); where.textContent = ''; }
     });
+  }
+  /** Quando (oggi o una data passata) e nota facoltativa. */
+  function whenNote() {
+    const day = h('input', { id: 'sub-day', type: 'date', value: st.day || localToday(), max: localToday(), min: '2000-01-01', class: 'date-input' });
+    day.addEventListener('change', () => { st.day = day.value && day.value !== localToday() ? day.value : ''; });
+    const note = h('textarea', { id: 'sub-note', rows: 3, maxlength: NOTE_MAX + 20, placeholder: t('submit.note_ph'), autocomplete: 'off' });
+    note.value = st.note;
+    const cnt = h('small', { class: 'hint' }), bad = h('small', { class: 'err-inline', 'aria-live': 'polite' });
+    const chk = () => { st.note = note.value; const p = noteProblem(note.value); bad.textContent = p ? t('submit.note_' + p, { n: NOTE_MAX }) : ''; note.setAttribute('aria-invalid', String(!!p)); cnt.textContent = `${[...cleanNoteText(note.value)].length}/${NOTE_MAX}`; };
+    note.addEventListener('input', chk); chk();
+    return h('section', { class: 'sub-sec' }, h('h3', {}, '📅 ', t('submit.when')),
+      h('label', { class: 'field' }, h('span', {}, t('submit.date_label')), day), h('p', { class: 'hint' }, t('submit.date_help')),
+      h('label', { class: 'field' }, h('span', {}, '📝 ', t('submit.note')), note), h('div', { class: 'note-foot' }, bad, cnt), h('p', { class: 'hint' }, t('submit.note_private')));
   }
   const round6 = (v) => Math.round(v * 1e6) / 1e6;
   function placeMarker() {
@@ -230,6 +247,8 @@ export async function openSubmit(app) {
           h('div', { class: 'conf-row' }, h('small', {}, t('submit.stone_id')), h('b', { class: 'conf-id' }, st.id),
             h('span', { class: 'hint' }, known ? t('submit.id_known', { n: known.n }) : t('submit.id_new'))),
           h('div', { class: 'conf-row' }, h('small', {}, t('submit.where')), h('span', {}, st.place || `${st.lat}, ${st.lon}`)),
+          h('div', { class: 'conf-row' }, h('small', {}, t('submit.date_label')), h('span', {}, fmtDate(st.day || localToday()))),
+          cleanNoteText(st.note) ? h('div', { class: 'conf-row' }, h('small', {}, t('submit.note')), h('span', { class: 'conf-note' }, cleanNoteText(st.note))) : null,
           mini,
           h('button', { class: 'link', type: 'button', onclick: () => go(2) }, '✏️ ', t('submit.edit_details')))),
       h('div', { class: 'consent' }, h('p', {}, t('submit.consent_text')), h('label', { class: 'check' }, chk, h('span', {}, t('submit.consent_check')))),
@@ -269,6 +288,8 @@ export async function openSubmit(app) {
       fd.set('stone_id', st.id); fd.set('lat', String(st.lat)); fd.set('lon', String(st.lon));
       fd.set('consent_version', CONSENT_VERSION); fd.set('turnstile', st.token);
       fd.set('photo', out.blob, 'photo.jpg');
+      if (st.day) fd.set('date', st.day);                       // solo se diversa da oggi
+      if (cleanNoteText(st.note)) fd.set('note', cleanNoteText(st.note));
       const r = await fetch(CONFIG.WORKER_URL.replace(/\/$/, '') + '/api/submit', { method: 'POST', body: fd, credentials: 'omit', mode: 'cors' });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw Object.assign(new Error(j.error || 'http_' + r.status), { code: j.error });
@@ -278,7 +299,7 @@ export async function openSubmit(app) {
       btnNext.hidden = true; btnBack.hidden = true; err.textContent = '';
       modal.querySelector('footer').append(h('button', { class: 'btn primary', onclick: close }, t('common.close')));
     } catch (e) {
-      const known = ['rate_limited', 'captcha', 'bad_id', 'bad_photo', 'too_big', 'queue_full', 'bad_position', 'consent'];
+      const known = ['rate_limited', 'captcha', 'bad_id', 'bad_photo', 'too_big', 'queue_full', 'bad_position', 'consent', 'bad_date', 'bad_note', 'note_long'];
       err.textContent = known.includes(e.code ?? e.message) ? t('submit.e_' + (e.code ?? e.message)) : t('submit.e_generic');
       if (widgetId !== null) { window.turnstile?.reset(widgetId); st.token = ''; }
       btnNext.disabled = false; btnBack.disabled = false;

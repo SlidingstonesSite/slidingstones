@@ -323,5 +323,17 @@
 "cam.hint": "Encuadra la piedra",
 "cam.shoot": "Hacer foto",
 "cam.switch": "Cambiar cámara",
-"cam.denied": "Cámara no disponible o permiso denegado: toca de nuevo para elegir una foto."
+"cam.denied": "Cámara no disponible o permiso denegado: toca de nuevo para elegir una foto.",
+"submit.when": "Cuándo y notas",
+"submit.date_label": "Fecha del hallazgo",
+"submit.date_help": "Deja hoy si la encontraste hoy, o elige una fecha anterior.",
+"submit.note": "Nota (opcional)",
+"submit.note_ph": "Ej.: «¡Encontrada en el banco del parque, al sol!»",
+"submit.note_long": "Máximo {n} caracteres.",
+"submit.note_chars": "Solo letras, números, puntuación y emoji (sin < > { } [ ] \\ | ^ `).",
+"submit.note_link": "Sin enlaces ni direcciones web en las notas.",
+"submit.e_bad_date": "La fecha no es válida (no puede ser futura).",
+"submit.e_bad_note": "La nota contiene caracteres no permitidos o un enlace.",
+"submit.e_note_long": "La nota es demasiado larga.",
+"submit.note_private": "🔒 Solo la ven los administradores: nunca se publica."
 }

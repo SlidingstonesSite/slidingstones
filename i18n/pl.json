@@ -323,5 +323,17 @@
 "cam.hint": "Ustaw kamień w kadrze",
 "cam.shoot": "Zrób zdjęcie",
 "cam.switch": "Zmień aparat",
-"cam.denied": "Aparat niedostępny lub brak zgody: dotknij ponownie, aby wybrać zdjęcie."
+"cam.denied": "Aparat niedostępny lub brak zgody: dotknij ponownie, aby wybrać zdjęcie.",
+"submit.when": "Kiedy i notatka",
+"submit.date_label": "Data znalezienia",
+"submit.date_help": "Zostaw dzisiaj, jeśli znalazłeś go dziś, albo wybierz wcześniejszą datę.",
+"submit.note": "Notatka (opcjonalna)",
+"submit.note_ph": "Np. „Znaleziony na ławce w parku, w słońcu!”",
+"submit.note_long": "Najwyżej {n} znaków.",
+"submit.note_chars": "Tylko litery, cyfry, interpunkcja i emoji (bez < > { } [ ] \\ | ^ `).",
+"submit.note_link": "Bez linków i adresów stron w notatkach.",
+"submit.e_bad_date": "Data jest nieprawidłowa (nie może być z przyszłości).",
+"submit.e_bad_note": "Notatka zawiera niedozwolone znaki lub link.",
+"submit.e_note_long": "Notatka jest za długa.",
+"submit.note_private": "🔒 Widoczna tylko dla administratorów: nigdy nie jest publikowana."
 }

@@ -323,5 +323,17 @@
 "cam.hint": "Inquadra la pietra",
 "cam.shoot": "Scatta",
 "cam.switch": "Cambia fotocamera",
-"cam.denied": "Fotocamera non disponibile o permesso negato: tocca di nuovo per scegliere una foto."
+"cam.denied": "Fotocamera non disponibile o permesso negato: tocca di nuovo per scegliere una foto.",
+"submit.when": "Quando e note",
+"submit.date_label": "Data del ritrovamento",
+"submit.date_help": "Lascia oggi se l'hai trovata oggi, oppure scegli una data passata.",
+"submit.note": "Nota (facoltativa)",
+"submit.note_ph": "Es. «Trovata sulla panchina del parco, con il sole!»",
+"submit.note_long": "Massimo {n} caratteri.",
+"submit.note_chars": "Solo lettere, numeri, punteggiatura ed emoji (niente < > { } [ ] \\ | ^ `).",
+"submit.note_link": "Niente link o indirizzi web nelle note.",
+"submit.e_bad_date": "La data non è valida (non può essere nel futuro).",
+"submit.e_bad_note": "La nota contiene caratteri non ammessi o un link.",
+"submit.e_note_long": "La nota è troppo lunga.",
+"submit.note_private": "🔒 Visibile solo agli amministratori: non viene pubblicata."
 }

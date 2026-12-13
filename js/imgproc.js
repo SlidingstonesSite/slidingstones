@@ -78,3 +78,17 @@ export const parseCoordInput = (s, lo, hi) => {
   const n = Number(String(s ?? '').trim().replace(',', '.'));
   return Number.isFinite(n) && n >= lo && n <= hi && String(s).trim() !== '' ? n : null;
 };
+
+/* ---- nota facoltativa: stesse regole del Worker (che resta l'unico controllo che conta) ---- */
+export const NOTE_MAX = 280;
+const NOTE_OK = /^[\p{L}\p{M}\p{N} .,;:!?'"’‘“”«»()\-–—_/&@#%+€$£*=°…~\p{Extended_Pictographic}‍️\u{1F3FB}-\u{1F3FF}]*$/u;
+/** '' se va bene, altrimenti 'long' | 'chars' | 'link'. */
+export function noteProblem(raw) {
+  const s = String(raw ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  if ([...s].length > NOTE_MAX) return 'long';
+  if (!NOTE_OK.test(s)) return 'chars';
+  if (/:\/\/|www\.|\.(com|it|net|org|ly)\b/i.test(s)) return 'link';
+  return '';
+}
+export const cleanNoteText = (raw) => String(raw ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
