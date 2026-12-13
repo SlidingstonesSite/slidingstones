@@ -1,0 +1,143 @@
+import { $, $$, h, safeUrl, debounce, isMobile } from './util.js';
+import { t, nf, fmtDate, fmtDist, countryName, getLang } from './i18n.js';
+import { SORTS, flag, activeFilterCount, emptyFilters } from './core.js';
+import { CONFIG } from './config.js';
+
+let app, hooks;
+
+export function initPanel(appState, hs) {
+  app = appState; hooks = hs;
+  const f = () => app.f;
+  const on = (sel, ev, fn) => $(sel).addEventListener(ev, fn);
+  const bindDate = (sel, key) => on(sel, 'change', (e) => { f()[key] = e.target.value; hooks.update({ fit: true }); });
+  bindDate('#f-cfrom', 'createdFrom'); bindDate('#f-cto', 'createdTo'); bindDate('#f-lfrom', 'lastFrom'); bindDate('#f-lto', 'lastTo');
+  on('#f-smin', 'input', debounce((e) => { f().stopsMin = e.target.value; hooks.update({ fit: true }); }, 250));
+  on('#f-smax', 'input', debounce((e) => { f().stopsMax = e.target.value; hooks.update({ fit: true }); }, 250));
+  on('#f-moved', 'change', (e) => { f().onlyMoved = e.target.checked; hooks.update({ fit: true }); });
+  $$('input[name=cmode]').forEach((r) => r.addEventListener('change', (e) => { f().countryMode = e.target.value; buildCountries(); hooks.update({ fit: true }); }));
+  on('#f-csearch', 'input', debounce(buildCountries, 120));
+  on('#sort', 'change', (e) => { app.sort = e.target.value; app.userSort = true; hooks.update({}); });
+  on('#pointmode', 'change', (e) => { app.pointMode = e.target.value; hooks.update({ fit: true }); });
+  on('#trails', 'change', (e) => { app.trails = e.target.value; hooks.update({}); });
+  on('#btn-reset', 'click', () => { app.f = emptyFilters(); app.q = ''; $('#q').value = ''; syncInputs(); hooks.update({ fit: true }); });
+  on('#btn-sel-all', 'click', () => { app.list.slice(0, CONFIG.MAX_TRAILS).forEach((s) => app.selected.add(s.id)); hooks.update({}); });
+  on('#btn-sel-none', 'click', () => { app.selected.clear(); hooks.update({}); });
+  on('#btn-more', 'click', () => { app.shown += CONFIG.PAGE_SIZE; renderResults(); });
+  buildSort(); buildGroups(); buildTags(); buildPresets(); buildCountries();
+}
+
+export function rebuildLabels() { buildSort(); buildCountries(); buildPresets(); buildTags(); renderSummary(); renderResults(); }
+
+function buildSort() {
+  const sel = $('#sort'); const cur = app.sort; sel.replaceChildren();
+  for (const k of SORTS) {
+    if (k === 'relevance' && !app.q.trim()) continue;
+    sel.append(h('option', { value: k }, t('sort.' + k)));
+  }
+  sel.value = SORTS.includes(cur) && (cur !== 'relevance' || app.q.trim()) ? cur : 'last_desc';
+}
+export const refreshSortOptions = buildSort;
+
+function buildGroups() {
+  const box = $('#f-groups'); box.replaceChildren();
+  for (const [g, n] of Object.entries(app.meta.groups)) {
+    const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': app.f.groups.has(g) }, `${g} · ${n}`);
+    b.addEventListener('click', () => {
+      app.f.groups.has(g) ? app.f.groups.delete(g) : app.f.groups.add(g);
+      b.setAttribute('aria-pressed', app.f.groups.has(g)); hooks.update({ fit: true });
+    });
+    box.append(b);
+  }
+}
+
+function conceptLabel(c) {
+  const w = app.vocabRaw?.concepts?.[c];
+  return (w?.[getLang()]?.[0] ?? w?.en?.[0] ?? c);
+}
+function buildTags() {
+  const box = $('#f-tags'); box.replaceChildren();
+  const have = new Set(); for (const tg of Object.values(app.tags ?? {})) for (const c of Object.keys(tg)) have.add(c);
+  const tops = Object.keys(app.vocabRaw?.concepts ?? {}).filter((c) => app.vocabRaw.concepts[c].top || have.has(c));
+  const shown = tops.filter((c) => have.has(c) || (app.children.get(c) && [...app.children.get(c)].some((k) => have.has(k))));
+  $('#sec-tags').hidden = !shown.length;
+  for (const c of shown) {
+    const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': app.f.tags.has(c) }, conceptLabel(c));
+    b.addEventListener('click', () => { app.f.tags.has(c) ? app.f.tags.delete(c) : app.f.tags.add(c); b.setAttribute('aria-pressed', app.f.tags.has(c)); hooks.update({ fit: true }); });
+    box.append(b);
+  }
+}
+
+function buildPresets() {
+  const box = $('#date-presets'); box.replaceChildren();
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const now = new Date(), back = (days) => iso(new Date(now.getTime() - days * 86400000));
+  const presets = [['preset.30d', { lastFrom: back(30) }], ['preset.90d', { lastFrom: back(90) }], ['preset.year', { lastFrom: now.getFullYear() + '-01-01' }], ['preset.all', { lastFrom: '', lastTo: '', createdFrom: '', createdTo: '' }]];
+  for (const [k, v] of presets) {
+    box.append(h('button', { class: 'chip', type: 'button', onclick: () => { Object.assign(app.f, { createdFrom: '', createdTo: '', lastFrom: '', lastTo: '' }, v); syncInputs(); hooks.update({ fit: true }); } }, t(k)));
+  }
+}
+
+export function buildCountries() {
+  const mode = app.f.countryMode, q = $('#f-csearch').value.trim().toLowerCase();
+  const counts = new Map();
+  for (const s of app.stones) for (const cc of (mode === 'current' ? [s.stops.at(-1).cc] : s.cc)) if (cc) counts.set(cc, (counts.get(cc) ?? 0) + 1);
+  const rows = [...counts.entries()].map(([cc, n]) => ({ cc, n, name: countryName(cc) }))
+    .filter((r) => !q || r.name.toLowerCase().includes(q) || r.cc.toLowerCase() === q)
+    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, getLang()));
+  const box = $('#f-countries'); box.replaceChildren();
+  for (const r of rows) {
+    const cb = h('input', { type: 'checkbox', checked: app.f.countries.has(r.cc) });
+    cb.addEventListener('change', () => { cb.checked ? app.f.countries.add(r.cc) : app.f.countries.delete(r.cc); hooks.update({ fit: true }); });
+    box.append(h('label', {}, cb, h('span', {}, `${flag(r.cc)} ${r.name}`), h('span', { class: 'n' }, nf(r.n))));
+  }
+}
+
+export function syncInputs() {
+  const f = app.f;
+  $('#f-cfrom').value = f.createdFrom; $('#f-cto').value = f.createdTo; $('#f-lfrom').value = f.lastFrom; $('#f-lto').value = f.lastTo;
+  $('#f-smin').value = f.stopsMin; $('#f-smax').value = f.stopsMax; $('#f-moved').checked = f.onlyMoved;
+  $$('input[name=cmode]').forEach((r) => { r.checked = r.value === f.countryMode; });
+  buildGroups(); buildTags(); buildCountries();
+}
+
+export function renderSummary() {
+  const n = app.list.length, total = app.stones.length;
+  const act = activeFilterCount(app.f) + (app.q.trim() ? 1 : 0);
+  const dot = $('#rail-dot'); if (dot) { dot.hidden = !act; dot.textContent = act || ''; }
+  const el = $('#summary'); el.replaceChildren(
+    h('span', {}, t('summary.count', { n: nf(n), total: nf(total) })),
+    h('small', {}, act ? t('summary.filters', { n: act }) : t('summary.nofilter')));
+  $('#btn-reset').hidden = !act;
+  $('#sec-tags') && null;
+}
+
+export function renderResults() {
+  const ol = $('#results'); ol.replaceChildren();
+  const slice = app.list.slice(0, app.shown);
+  if (!slice.length) { ol.append(h('li', { class: 'hint' }, t('list.empty'))); }
+  for (const s of slice) {
+    const last = s.stops.at(-1), img = safeUrl(last.img);
+    const cb = h('input', { type: 'checkbox', checked: app.selected.has(s.id), 'aria-label': t('stone.select') + ' ' + s.id });
+    cb.addEventListener('change', () => { cb.checked ? app.selected.add(s.id) : app.selected.delete(s.id); hooks.update({ keepList: true }); });
+    const sc = app.scores.get(s.id);
+    ol.append(h('li', { class: 'card', dataset: { id: s.id } },
+      cb,
+      h('img', { class: 'thumb', src: img || undefined, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => { e.target.removeAttribute('src'); } }),
+      h('button', { class: 'main', type: 'button', onclick: () => hooks.focus(s.id) },
+        h('span', { class: 'id' }, `${flag(last.cc)} ${s.id}`,
+          s.moves ? h('span', { class: 'badge' }, t('stone.moves_n', { n: s.moves })) : null,
+          s.stops.some((p) => p.a === 2) ? h('span', { class: 'badge warn' }, '⚠') : null,
+          app.q.trim() && sc ? h('span', { class: 'badge' }, `${Math.round(Math.min(100, sc))}%`) : null),
+        h('span', { class: 'meta' }, `${t('stone.stops_n', { n: s.n })} · ${fmtDist(s.km)} · ${fmtDate(last.d, last.a)}`)),
+      h('button', { class: 'go', type: 'button', onclick: () => hooks.open(s.id) }, t('stone.history'))));
+  }
+  $('#btn-more').hidden = app.list.length <= app.shown;
+  if (!$('#btn-more').hidden) $('#btn-more').textContent = t('list.more', { n: app.list.length - app.shown });
+}
+
+export function renderSelBar() {
+  const bar = $('#sel-bar'); const n = app.selected.size; bar.hidden = !n;
+  if (!n) return;
+  bar.replaceChildren(h('span', {}, t('sel.count', { n })),
+    h('button', { class: 'btn', onclick: () => { app.selected.clear(); hooks.update({}); } }, t('sel.clear')));
+}

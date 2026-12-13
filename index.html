@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="it" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mappa delle Pietre</title>
+<meta name="description" content="Esplora i viaggi delle pietre su una mappa interattiva.">
+<meta name="theme-color" content="#0f766e">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; script-src 'self' https://challenges.cloudflare.com 'wasm-unsafe-eval'; connect-src 'self' https: ; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='72' font-size='72' text-anchor='middle'%3E%F0%9F%AA%A8%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#map" data-i18n="a11y.skip">Vai alla mappa</a>
+
+<header id="topbar">
+  <div class="brand"><span class="brand-ico" aria-hidden="true">🪨</span><span class="brand-name" data-i18n="app.title">Mappa delle Pietre</span></div>
+  <div class="searchbox">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4-4"/></svg>
+    <input id="q" type="search" autocomplete="off" enterkeyhint="search" data-i18n-attr="placeholder:search.placeholder" aria-label="Cerca" list="q-suggest">
+    <datalist id="q-suggest"></datalist>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Viste">
+    <button role="tab" id="tab-map" data-view="map" aria-selected="true" data-i18n="nav.map">Mappa</button>
+    <button role="tab" id="tab-stats" data-view="stats" aria-selected="false" data-i18n="nav.stats">Statistiche</button>
+  </nav>
+  <button id="btn-add" class="btn primary" hidden><span aria-hidden="true">＋</span><span class="lbl" data-i18n="nav.add">Aggiungi</span></button>
+  <div class="menu-wrap">
+    <button id="btn-menu" class="btn icon" aria-haspopup="true" aria-expanded="false" data-i18n-attr="aria-label:nav.menu" title="Menu">⋯</button>
+    <div id="menu" class="menu" hidden>
+      <label class="menu-row"><span data-i18n="menu.language">Lingua</span>
+        <select id="lang" aria-label="Lingua"></select></label>
+      <button class="menu-row" id="btn-theme"><span data-i18n="menu.theme">Tema chiaro/scuro</span></button>
+      <button class="menu-row" id="btn-guide"><span data-i18n="menu.guide">Guida</span></button>
+      <button class="menu-row" id="btn-units"><span data-i18n="menu.units">Unità: km / miglia</span></button>
+      <a class="menu-row" id="link-about" href="https://github.com/LucaComin/Mappa-pietre" target="_blank" rel="noopener noreferrer"><span data-i18n="menu.about">Informazioni</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="app" data-view="map">
+  <nav id="rail" aria-label="Pannelli">
+    <button class="rail-btn" data-panel="filters" aria-pressed="false" data-i18n-attr="title:filters.title;aria-label:filters.title"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg><span class="rail-dot" id="rail-dot" hidden></span></button>
+    <button class="rail-btn" data-panel="list" aria-pressed="false" data-i18n-attr="title:list.title;aria-label:list.title"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button>
+  </nav>
+  <aside id="sidebar" aria-label="Filtri e risultati" data-sheet="closed" data-panel="">
+    <div id="sheet-handle" role="button" tabindex="0" aria-expanded="false" data-i18n-attr="aria-label:sheet.toggle"><span class="grip"></span></div>
+    <div class="side-head">
+      <div id="summary" class="summary" aria-live="polite"></div>
+      <button id="btn-reset" class="link" hidden data-i18n="filters.reset">Azzera filtri</button>
+      <button id="panel-close" class="btn icon" data-i18n-attr="aria-label:common.close" aria-label="Chiudi">✕</button>
+    </div>
+    <div class="side-scroll" id="side-scroll">
+      <div class="pg pg-list">
+        <label class="field"><span data-i18n="sort.label">Ordina per</span>
+          <select id="sort"></select></label>
+      </div>
+      <div class="pg pg-filters">
+      <div class="row2">
+        <label class="field"><span data-i18n="view.points">Punto sulla mappa</span>
+          <select id="pointmode"><option value="last" data-i18n="view.last">Ultima posizione</option><option value="first" data-i18n="view.first">Partenza</option></select></label>
+        <label class="field"><span data-i18n="view.trails">Percorsi</span>
+          <select id="trails"><option value="selected" data-i18n="view.trails_sel">Solo pietre selezionate</option><option value="filtered" data-i18n="view.trails_all">Tutte quelle filtrate</option><option value="none" data-i18n="view.trails_none">Nessuno</option></select></label>
+      </div>
+
+      <div id="filters" class="filters">
+        <details open class="sec"><summary data-i18n="filters.dates">Date</summary>
+          <fieldset><legend data-i18n="filters.created">Creazione (prima tappa)</legend>
+            <div class="row2"><input type="date" id="f-cfrom" aria-label="Da"><input type="date" id="f-cto" aria-label="A"></div></fieldset>
+          <fieldset><legend data-i18n="filters.updated">Ultima tappa</legend>
+            <div class="row2"><input type="date" id="f-lfrom" aria-label="Da"><input type="date" id="f-lto" aria-label="A"></div></fieldset>
+          <div class="chips" id="date-presets"></div>
+        </details>
+        <details class="sec"><summary data-i18n="filters.stops">Tappe e spostamenti</summary>
+          <div class="row2"><label class="field"><span data-i18n="filters.min">Minimo</span><input type="number" min="1" id="f-smin" inputmode="numeric"></label>
+          <label class="field"><span data-i18n="filters.max">Massimo</span><input type="number" min="1" id="f-smax" inputmode="numeric"></label></div>
+          <label class="check"><input type="checkbox" id="f-moved"> <span data-i18n="filters.only_moved">Solo pietre che si sono spostate</span></label>
+        </details>
+        <details class="sec"><summary data-i18n="filters.country">Stato</summary>
+          <div class="row2 seg" role="radiogroup">
+            <label><input type="radio" name="cmode" value="current" checked> <span data-i18n="filters.c_now">Dove si trova ora</span></label>
+            <label><input type="radio" name="cmode" value="visited"> <span data-i18n="filters.c_visited">Ha attraversato</span></label></div>
+          <input type="search" id="f-csearch" data-i18n-attr="placeholder:filters.c_search" aria-label="Cerca stato">
+          <div id="f-countries" class="checklist"></div>
+        </details>
+        <details class="sec"><summary data-i18n="filters.group">Gruppo</summary><div id="f-groups" class="chips"></div></details>
+        <details class="sec" id="sec-tags" hidden><summary data-i18n="filters.features">Caratteristiche</summary><div id="f-tags" class="chips"></div></details>
+      </div>
+
+      </div>
+      <div class="pg pg-list">
+      <div class="list-head"><span data-i18n="list.title">Pietre</span>
+        <span class="list-actions"><button class="link" id="btn-sel-all" data-i18n="list.sel_all">Seleziona tutte</button><button class="link" id="btn-sel-none" data-i18n="list.sel_none">Deseleziona</button></span></div>
+      <ol id="results" class="results"></ol>
+      <button id="btn-more" class="btn" hidden data-i18n="list.more">Mostra altre</button>
+      </div>
+    </div>
+  </aside>
+
+  <section id="mapwrap" aria-label="Mappa">
+    <div id="map" role="application" aria-label="Mappa"></div>
+    <div id="legend" class="legend" aria-hidden="false"></div>
+    <div id="sel-bar" class="selbar" hidden></div>
+  </section>
+
+  <section id="stats" hidden aria-label="Statistiche"></section>
+
+  <aside id="history" hidden aria-label="Storia della pietra"></aside>
+</main>
+
+<div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true"><button class="btn icon close" id="lb-close" aria-label="Chiudi">✕</button><img id="lb-img" alt=""><div id="lb-cap"></div></div>
+<div id="submit-root"></div>
+<div id="guide-root"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/markercluster/leaflet.markercluster.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

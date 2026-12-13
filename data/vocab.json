@@ -1,0 +1,977 @@
+{
+ "version": 1,
+ "concepts": {
+  "animali": {
+   "top": true,
+   "it": [
+    "animali",
+    "animale",
+    "fauna"
+   ],
+   "en": [
+    "animals",
+    "animal",
+    "fauna"
+   ],
+   "fr": [
+    "animaux",
+    "animal"
+   ],
+   "de": [
+    "tiere",
+    "tier"
+   ],
+   "es": [
+    "animales",
+    "animal"
+   ],
+   "pt": [
+    "animais",
+    "animal"
+   ],
+   "pl": [
+    "zwierzeta",
+    "zwierze"
+   ],
+   "ru": [
+    "животные",
+    "животное"
+   ],
+   "zh": [
+    "动物"
+   ],
+   "ja": [
+    "動物"
+   ],
+   "ar": [
+    "حيوانات",
+    "حيوان"
+   ],
+   "children": [
+    "gatto",
+    "cane",
+    "uccello",
+    "pesce",
+    "farfalla",
+    "tartaruga",
+    "coccinella",
+    "gufo"
+   ]
+  },
+  "gatto": {
+   "it": [
+    "gatto",
+    "gatti",
+    "gatta",
+    "micio"
+   ],
+   "en": [
+    "cat",
+    "cats",
+    "kitten"
+   ],
+   "fr": [
+    "chat",
+    "chats"
+   ],
+   "de": [
+    "katze",
+    "katzen"
+   ],
+   "es": [
+    "gato",
+    "gatos"
+   ],
+   "pt": [
+    "gato",
+    "gatos"
+   ],
+   "pl": [
+    "kot",
+    "koty"
+   ],
+   "ru": [
+    "кот",
+    "кошка",
+    "кошки"
+   ],
+   "zh": [
+    "猫"
+   ],
+   "ja": [
+    "猫",
+    "ねこ"
+   ],
+   "ar": [
+    "قطة",
+    "قطط"
+   ]
+  },
+  "cane": {
+   "it": [
+    "cane",
+    "cani",
+    "cagnolino"
+   ],
+   "en": [
+    "dog",
+    "dogs",
+    "puppy"
+   ],
+   "fr": [
+    "chien",
+    "chiens"
+   ],
+   "de": [
+    "hund",
+    "hunde"
+   ],
+   "es": [
+    "perro",
+    "perros"
+   ],
+   "pt": [
+    "cao",
+    "cachorro",
+    "cachorros"
+   ],
+   "pl": [
+    "pies",
+    "psy"
+   ],
+   "ru": [
+    "собака",
+    "собаки",
+    "пёс"
+   ],
+   "zh": [
+    "狗"
+   ],
+   "ja": [
+    "犬",
+    "いぬ"
+   ],
+   "ar": [
+    "كلب",
+    "كلاب"
+   ]
+  },
+  "uccello": {
+   "it": [
+    "uccello",
+    "uccelli",
+    "gabbiano",
+    "colomba"
+   ],
+   "en": [
+    "bird",
+    "birds",
+    "seagull",
+    "dove"
+   ],
+   "fr": [
+    "oiseau",
+    "oiseaux"
+   ],
+   "de": [
+    "vogel",
+    "voegel"
+   ],
+   "es": [
+    "pajaro",
+    "pajaros",
+    "ave"
+   ],
+   "pt": [
+    "passaro",
+    "passaros",
+    "ave"
+   ],
+   "pl": [
+    "ptak",
+    "ptaki"
+   ],
+   "ru": [
+    "птица",
+    "птицы"
+   ],
+   "zh": [
+    "鸟"
+   ],
+   "ja": [
+    "鳥",
+    "とり"
+   ],
+   "ar": [
+    "طائر",
+    "طيور"
+   ]
+  },
+  "pesce": {
+   "it": [
+    "pesce",
+    "pesci",
+    "pescetto"
+   ],
+   "en": [
+    "fish"
+   ],
+   "fr": [
+    "poisson",
+    "poissons"
+   ],
+   "de": [
+    "fisch",
+    "fische"
+   ],
+   "es": [
+    "pez",
+    "peces"
+   ],
+   "pt": [
+    "peixe",
+    "peixes"
+   ],
+   "pl": [
+    "ryba",
+    "ryby"
+   ],
+   "ru": [
+    "рыба",
+    "рыбы"
+   ],
+   "zh": [
+    "鱼"
+   ],
+   "ja": [
+    "魚",
+    "さかな"
+   ],
+   "ar": [
+    "سمكة",
+    "أسماك"
+   ]
+  },
+  "farfalla": {
+   "it": [
+    "farfalla",
+    "farfalle"
+   ],
+   "en": [
+    "butterfly",
+    "butterflies"
+   ],
+   "fr": [
+    "papillon",
+    "papillons"
+   ],
+   "de": [
+    "schmetterling"
+   ],
+   "es": [
+    "mariposa",
+    "mariposas"
+   ],
+   "pt": [
+    "borboleta",
+    "borboletas"
+   ],
+   "pl": [
+    "motyl",
+    "motyle"
+   ],
+   "ru": [
+    "бабочка",
+    "бабочки"
+   ],
+   "zh": [
+    "蝴蝶"
+   ],
+   "ja": [
+    "蝶"
+   ],
+   "ar": [
+    "فراشة",
+    "فراشات"
+   ]
+  },
+  "tartaruga": {
+   "it": [
+    "tartaruga",
+    "tartarughe"
+   ],
+   "en": [
+    "turtle",
+    "tortoise"
+   ],
+   "fr": [
+    "tortue"
+   ],
+   "de": [
+    "schildkroete"
+   ],
+   "es": [
+    "tortuga"
+   ],
+   "pt": [
+    "tartaruga"
+   ],
+   "pl": [
+    "zolw"
+   ],
+   "ru": [
+    "черепаха"
+   ],
+   "zh": [
+    "乌龟"
+   ],
+   "ja": [
+    "亀"
+   ],
+   "ar": [
+    "سلحفاة"
+   ]
+  },
+  "coccinella": {
+   "it": [
+    "coccinella",
+    "coccinelle"
+   ],
+   "en": [
+    "ladybug",
+    "ladybird"
+   ],
+   "fr": [
+    "coccinelle"
+   ],
+   "de": [
+    "marienkaefer"
+   ],
+   "es": [
+    "mariquita"
+   ],
+   "pt": [
+    "joaninha"
+   ],
+   "pl": [
+    "biedronka"
+   ],
+   "ru": [
+    "божья коровка"
+   ],
+   "zh": [
+    "瓢虫"
+   ],
+   "ja": [
+    "てんとう虫"
+   ],
+   "ar": [
+    "دعسوقة"
+   ]
+  },
+  "gufo": {
+   "it": [
+    "gufo",
+    "gufi",
+    "civetta"
+   ],
+   "en": [
+    "owl",
+    "owls"
+   ],
+   "fr": [
+    "hibou",
+    "chouette"
+   ],
+   "de": [
+    "eule"
+   ],
+   "es": [
+    "buho",
+    "lechuza"
+   ],
+   "pt": [
+    "coruja"
+   ],
+   "pl": [
+    "sowa"
+   ],
+   "ru": [
+    "сова"
+   ],
+   "zh": [
+    "猫头鹰"
+   ],
+   "ja": [
+    "フクロウ"
+   ],
+   "ar": [
+    "بومة"
+   ]
+  },
+  "fiori": {
+   "top": true,
+   "it": [
+    "fiore",
+    "fiori",
+    "floreale",
+    "margherita",
+    "girasole",
+    "rosa"
+   ],
+   "en": [
+    "flower",
+    "flowers",
+    "floral",
+    "daisy",
+    "sunflower"
+   ],
+   "fr": [
+    "fleur",
+    "fleurs"
+   ],
+   "de": [
+    "blume",
+    "blumen"
+   ],
+   "es": [
+    "flor",
+    "flores"
+   ],
+   "pt": [
+    "flor",
+    "flores"
+   ],
+   "pl": [
+    "kwiat",
+    "kwiaty"
+   ],
+   "ru": [
+    "цветок",
+    "цветы"
+   ],
+   "zh": [
+    "花"
+   ],
+   "ja": [
+    "花",
+    "はな"
+   ],
+   "ar": [
+    "زهرة",
+    "ورود",
+    "زهور"
+   ]
+  },
+  "cuore": {
+   "top": true,
+   "it": [
+    "cuore",
+    "cuori"
+   ],
+   "en": [
+    "heart",
+    "hearts"
+   ],
+   "fr": [
+    "coeur",
+    "coeurs"
+   ],
+   "de": [
+    "herz",
+    "herzen"
+   ],
+   "es": [
+    "corazon",
+    "corazones"
+   ],
+   "pt": [
+    "coracao",
+    "coracoes"
+   ],
+   "pl": [
+    "serce",
+    "serca"
+   ],
+   "ru": [
+    "сердце",
+    "сердца"
+   ],
+   "zh": [
+    "心"
+   ],
+   "ja": [
+    "ハート"
+   ],
+   "ar": [
+    "قلب",
+    "قلوب"
+   ]
+  },
+  "scritta": {
+   "top": true,
+   "it": [
+    "scritta",
+    "scritte",
+    "testo",
+    "parola",
+    "frase"
+   ],
+   "en": [
+    "text",
+    "writing",
+    "word",
+    "inscription",
+    "lettering"
+   ],
+   "fr": [
+    "texte",
+    "ecriture",
+    "mot"
+   ],
+   "de": [
+    "text",
+    "schrift",
+    "wort"
+   ],
+   "es": [
+    "texto",
+    "escritura",
+    "palabra"
+   ],
+   "pt": [
+    "texto",
+    "escrita",
+    "palavra"
+   ],
+   "pl": [
+    "napis",
+    "tekst"
+   ],
+   "ru": [
+    "надпись",
+    "текст",
+    "слово"
+   ],
+   "zh": [
+    "文字",
+    "文本"
+   ],
+   "ja": [
+    "文字",
+    "テキスト"
+   ],
+   "ar": [
+    "كتابة",
+    "نص",
+    "كلمة"
+   ]
+  },
+  "musica": {
+   "top": true,
+   "it": [
+    "musica",
+    "chitarra",
+    "pianoforte",
+    "strumento"
+   ],
+   "en": [
+    "music",
+    "guitar",
+    "piano",
+    "instrument"
+   ],
+   "fr": [
+    "musique",
+    "guitare",
+    "piano"
+   ],
+   "de": [
+    "musik",
+    "gitarre",
+    "klavier"
+   ],
+   "es": [
+    "musica",
+    "guitarra",
+    "piano"
+   ],
+   "pt": [
+    "musica",
+    "guitarra",
+    "piano"
+   ],
+   "pl": [
+    "muzyka",
+    "gitara",
+    "pianino"
+   ],
+   "ru": [
+    "музыка",
+    "гитара",
+    "пианино"
+   ],
+   "zh": [
+    "音乐",
+    "吉他",
+    "钢琴"
+   ],
+   "ja": [
+    "音楽",
+    "ギター",
+    "ピアノ"
+   ],
+   "ar": [
+    "موسيقى",
+    "غيتار",
+    "بيانو"
+   ]
+  },
+  "casa": {
+   "top": true,
+   "it": [
+    "casa",
+    "case",
+    "edificio",
+    "castello",
+    "villaggio"
+   ],
+   "en": [
+    "house",
+    "houses",
+    "home",
+    "building",
+    "castle",
+    "village"
+   ],
+   "fr": [
+    "maison",
+    "maisons",
+    "batiment",
+    "chateau"
+   ],
+   "de": [
+    "haus",
+    "haeuser",
+    "gebaeude",
+    "schloss"
+   ],
+   "es": [
+    "casa",
+    "casas",
+    "edificio",
+    "castillo"
+   ],
+   "pt": [
+    "casa",
+    "casas",
+    "edificio",
+    "castelo"
+   ],
+   "pl": [
+    "dom",
+    "domy",
+    "budynek",
+    "zamek"
+   ],
+   "ru": [
+    "дом",
+    "дома",
+    "здание",
+    "замок"
+   ],
+   "zh": [
+    "房子",
+    "房屋",
+    "城堡"
+   ],
+   "ja": [
+    "家",
+    "建物",
+    "城"
+   ],
+   "ar": [
+    "منزل",
+    "بيت",
+    "مبنى",
+    "قلعة"
+   ]
+  },
+  "sole-luna": {
+   "top": true,
+   "it": [
+    "sole",
+    "luna",
+    "stelle",
+    "stella",
+    "cielo"
+   ],
+   "en": [
+    "sun",
+    "moon",
+    "stars",
+    "star",
+    "sky"
+   ],
+   "fr": [
+    "soleil",
+    "lune",
+    "etoile",
+    "etoiles",
+    "ciel"
+   ],
+   "de": [
+    "sonne",
+    "mond",
+    "stern",
+    "sterne",
+    "himmel"
+   ],
+   "es": [
+    "sol",
+    "luna",
+    "estrella",
+    "estrellas",
+    "cielo"
+   ],
+   "pt": [
+    "sol",
+    "lua",
+    "estrela",
+    "estrelas",
+    "ceu"
+   ],
+   "pl": [
+    "slonce",
+    "ksiezyc",
+    "gwiazda",
+    "gwiazdy",
+    "niebo"
+   ],
+   "ru": [
+    "солнце",
+    "луна",
+    "звезда",
+    "звезды",
+    "небо"
+   ],
+   "zh": [
+    "太阳",
+    "月亮",
+    "星星",
+    "天空"
+   ],
+   "ja": [
+    "太陽",
+    "月",
+    "星",
+    "空"
+   ],
+   "ar": [
+    "شمس",
+    "قمر",
+    "نجوم",
+    "نجمة",
+    "سماء"
+   ]
+  },
+  "paesaggio": {
+   "top": true,
+   "it": [
+    "paesaggio",
+    "montagna",
+    "montagne",
+    "mare",
+    "onde",
+    "albero",
+    "alberi",
+    "bosco",
+    "natura"
+   ],
+   "en": [
+    "landscape",
+    "mountain",
+    "mountains",
+    "sea",
+    "waves",
+    "tree",
+    "trees",
+    "forest",
+    "nature"
+   ],
+   "fr": [
+    "paysage",
+    "montagne",
+    "mer",
+    "vagues",
+    "arbre",
+    "arbres",
+    "foret",
+    "nature"
+   ],
+   "de": [
+    "landschaft",
+    "berg",
+    "berge",
+    "meer",
+    "wellen",
+    "baum",
+    "baeume",
+    "wald",
+    "natur"
+   ],
+   "es": [
+    "paisaje",
+    "montana",
+    "montanas",
+    "mar",
+    "olas",
+    "arbol",
+    "arboles",
+    "bosque",
+    "naturaleza"
+   ],
+   "pt": [
+    "paisagem",
+    "montanha",
+    "montanhas",
+    "mar",
+    "ondas",
+    "arvore",
+    "arvores",
+    "floresta",
+    "natureza"
+   ],
+   "pl": [
+    "krajobraz",
+    "gora",
+    "gory",
+    "morze",
+    "fale",
+    "drzewo",
+    "drzewa",
+    "las",
+    "natura"
+   ],
+   "ru": [
+    "пейзаж",
+    "гора",
+    "горы",
+    "море",
+    "волны",
+    "дерево",
+    "деревья",
+    "лес",
+    "природа"
+   ],
+   "zh": [
+    "风景",
+    "山",
+    "大海",
+    "树",
+    "森林",
+    "自然"
+   ],
+   "ja": [
+    "風景",
+    "山",
+    "海",
+    "木",
+    "森",
+    "自然"
+   ],
+   "ar": [
+    "منظر",
+    "جبل",
+    "جبال",
+    "بحر",
+    "أمواج",
+    "شجرة",
+    "أشجار",
+    "غابة",
+    "طبيعة"
+   ]
+  },
+  "mandala": {
+   "top": true,
+   "it": [
+    "mandala",
+    "geometrico",
+    "geometrici",
+    "astratto",
+    "pois",
+    "puntini"
+   ],
+   "en": [
+    "mandala",
+    "geometric",
+    "abstract",
+    "dots",
+    "pattern"
+   ],
+   "fr": [
+    "mandala",
+    "geometrique",
+    "abstrait",
+    "pois",
+    "motif"
+   ],
+   "de": [
+    "mandala",
+    "geometrisch",
+    "abstrakt",
+    "punkte",
+    "muster"
+   ],
+   "es": [
+    "mandala",
+    "geometrico",
+    "abstracto",
+    "puntos",
+    "patron"
+   ],
+   "pt": [
+    "mandala",
+    "geometrico",
+    "abstrato",
+    "pontos",
+    "padrao"
+   ],
+   "pl": [
+    "mandala",
+    "geometryczny",
+    "abstrakcja",
+    "kropki",
+    "wzor"
+   ],
+   "ru": [
+    "мандала",
+    "геометрия",
+    "абстракция",
+    "точки",
+    "узор"
+   ],
+   "zh": [
+    "曼陀罗",
+    "几何",
+    "抽象",
+    "圆点",
+    "图案"
+   ],
+   "ja": [
+    "曼荼羅",
+    "幾何学",
+    "抽象",
+    "水玉",
+    "模様"
+   ],
+   "ar": [
+    "ماندالا",
+    "هندسي",
+    "تجريدي",
+    "نقاط",
+    "نمط"
+   ]
+  }
+ }
+}

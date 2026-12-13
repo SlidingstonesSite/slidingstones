@@ -1,0 +1,94 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as C from '../js/core.js';
+
+const data = JSON.parse(readFileSync(new URL('../data/stones.json', import.meta.url)));
+const S = data.stones;
+
+test('haversine', () => {
+  assert.ok(Math.abs(C.haversineKm(0, 0, 0, 1) - 111.195) < 0.05);
+  assert.equal(C.haversineKm(10, 10, 10, 10), 0);
+});
+
+test('stats sui dati reali coincidono con la pipeline', () => {
+  const st = C.computeStats(S);
+  assert.equal(st.stones, 188);
+  assert.equal(st.totalMoves, data.meta.moves);
+  assert.ok(Math.abs(st.totalKm - data.meta.km) < 1);
+  assert.equal(st.movesDist.reduce((a, b) => a + b, 0), 188);
+  assert.ok(st.medLeg < st.avgLeg, 'mediana molto sotto la media (dati asimmetrici)');
+  assert.ok(st.avgLeg > 300 && st.avgLeg < 450);
+  assert.equal(st.legHist.reduce((a, b) => a + b, 0), st.totalMoves);
+  assert.equal(st.topKm.length, 10);
+  assert.ok(st.topKm[0].km >= st.topKm[1].km);
+  assert.ok(st.monthly.length >= 12);
+  assert.ok(st.monthly.at(-1).cumKm <= st.totalKm + 1);
+  assert.ok(st.countriesVisited.some(([c]) => c === 'PE'));
+});
+
+test('filtri: periodo, tappe, stato, gruppo', () => {
+  const f = C.emptyFilters();
+  assert.equal(C.filterStones(S, f).list.length, 188);
+  f.onlyMoved = true;
+  assert.equal(C.filterStones(S, f).list.length, S.filter((s) => s.moves > 0).length);
+  const f2 = C.emptyFilters(); f2.stopsMin = '3';
+  assert.ok(C.filterStones(S, f2).list.every((s) => s.n >= 3));
+  const f3 = C.emptyFilters(); f3.groups.add('SH');
+  assert.equal(C.filterStones(S, f3).list.length, 14);
+  const f4 = C.emptyFilters(); f4.countries.add('PE'); f4.countryMode = 'visited';
+  assert.ok(C.filterStones(S, f4).list.every((s) => s.cc.includes('PE')) && C.filterStones(S, f4).list.length >= 1);
+  const f5 = C.emptyFilters(); f5.createdFrom = '2026-01-01'; f5.createdTo = '2026-03-31';
+  assert.ok(C.filterStones(S, f5).list.every((s) => s.first >= '2026-01-01' && s.first <= '2026-03-31'));
+  assert.equal(C.activeFilterCount(f5), 1);
+});
+
+test('ricerca per ID e pertinenza', () => {
+  const f = C.emptyFilters();
+  let r = C.filterStones(S, f, 'st010');
+  assert.equal(r.list[0].id, 'ST010');
+  r = C.filterStones(S, f, '10');
+  assert.ok(r.list.some((s) => s.id === 'ST010'));
+  r = C.filterStones(S, f, 'xyz-nessuna');
+  assert.equal(r.list.length, 0);
+  const sorted = C.sortStones(C.filterStones(S, f, 'st01').list, 'relevance', C.filterStones(S, f, 'st01').scores);
+  assert.ok(sorted.length > 1);
+});
+
+test('ricerca per concetti con vocabolario e tag', () => {
+  const vocab = C.buildVocabIndex({ concepts: { gatto: { it: ['gatto', 'gatti', 'gattino'], en: ['cat', 'cats'] }, animali: { it: ['animale', 'animali'] } } });
+  const children = new Map([['animali', new Set(['gatto'])]]);
+  const tags = { ST010: { gatto: 0.9 }, ST011: {} };
+  const ctx = { vocab, tags, children };
+  const f = C.emptyFilters();
+  assert.deepEqual(C.filterStones(S, f, 'gatti', ctx).list.map((s) => s.id), ['ST010']);
+  assert.deepEqual(C.filterStones(S, f, 'cat', ctx).list.map((s) => s.id), ['ST010']);
+  assert.deepEqual(C.filterStones(S, f, 'animali', ctx).list.map((s) => s.id), ['ST010']);
+  f.tags.add('animali');
+  assert.deepEqual(C.filterStones(S, f, '', ctx).list.map((s) => s.id), ['ST010']);
+});
+
+test('ordinamenti', () => {
+  const asc = C.sortStones(S, 'km_desc');
+  assert.ok(asc[0].km >= asc[1].km);
+  const m = C.sortStones(S, 'moves_desc');
+  assert.ok(m[0].moves >= m[5].moves);
+  const l = C.sortStones(S, 'last_desc');
+  assert.ok(l[0].last >= l[10].last);
+  const id = C.sortStones(S, 'id_asc');
+  assert.equal(id.filter((s) => s.g === 'ST').length, 163);
+});
+
+test('rotazione libera: il ritaglio resta dentro l’immagine', () => {
+  const W = 1000, H = 600;
+  for (const deg of [0, 5, 17, 45, 90, 133, -30, 179]) {
+    const a = deg * Math.PI / 180;
+    const full = { x: -W / 2, y: -H / 2, w: W, h: H };
+    const fit = C.fitRectInside(full, a, W, H);
+    assert.ok(C.rectInsideRotated(fit, a, W, H), 'deg ' + deg);
+    assert.ok(fit.w > 0 && fit.h > 0);
+    if (deg === 0) assert.deepEqual(fit, full);
+  }
+  const a45 = Math.PI / 4, fit = C.fitRectInside({ x: -W / 2, y: -H / 2, w: W, h: H }, a45, W, H);
+  assert.ok(fit.w < W * 0.8);   // a 45° il rettangolo si riduce parecchio
+});
