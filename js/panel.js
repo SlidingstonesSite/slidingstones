@@ -84,8 +84,23 @@ function buildPresets() {
   const now = new Date(), back = (days) => iso(new Date(now.getTime() - days * 86400000));
   const presets = [['preset.30d', { lastFrom: back(30) }], ['preset.90d', { lastFrom: back(90) }], ['preset.year', { lastFrom: now.getFullYear() + '-01-01' }], ['preset.all', { lastFrom: '', lastTo: '', createdFrom: '', createdTo: '' }]];
   for (const [k, v] of presets) {
-    box.append(h('button', { class: 'chip', type: 'button', onclick: () => { Object.assign(app.f, { createdFrom: '', createdTo: '', lastFrom: '', lastTo: '' }, v); syncInputs(); hooks.update({ fit: true }); } }, t(k)));
+    const b = h('button', { class: 'chip', type: 'button', onclick: () => { Object.assign(app.f, { createdFrom: '', createdTo: '', lastFrom: '', lastTo: '' }, v); syncInputs(); hooks.update({ fit: true }); } }, t(k));
+    b._match = () => k === 'preset.all' ? !app.f.lastFrom && !app.f.lastTo && !app.f.createdFrom && !app.f.createdTo : !app.f.lastTo && !app.f.createdFrom && !app.f.createdTo && app.f.lastFrom === v.lastFrom;
+    box.append(b);
   }
+  const km = $('#km-presets'); km.replaceChildren();
+  for (const v of KM_STEPS) {
+    const b = h('button', { class: 'chip', type: 'button', onclick: () => { app.f.kmMin = v; hooks.update({ fit: true }); } }, v ? '≥ ' + fmtDist(v, 0) : t('filters.km_any'));
+    b._match = () => (app.f.kmMin || 0) === v;
+    km.append(b);
+  }
+  refreshPresets();
+}
+
+export const KM_STEPS = [0, 10, 100, 500, 1000];
+/** Evidenzia le scelte rapide attive: le scorciatoie sopra la mappa usano gli stessi filtri. */
+export function refreshPresets() {
+  for (const b of document.querySelectorAll('#date-presets .chip, #km-presets .chip')) b.setAttribute('aria-pressed', String(!!b._match?.()));
 }
 
 export function buildCountries() {
@@ -115,6 +130,7 @@ export function renderSummary() {
   const n = app.list.length, total = app.stones.length;
   const act = activeFilterCount(app.f) + (app.q.trim() ? 1 : 0);
   const dot = $('#rail-dot'); if (dot) { dot.hidden = !act; dot.textContent = act || ''; }
+  refreshPresets();
   const el = $('#summary'); el.replaceChildren(
     h('span', {}, t('summary.count', { n: nf(n), total: nf(total) })),
     h('small', {}, act ? t('summary.filters', { n: act }) : t('summary.nofilter')));

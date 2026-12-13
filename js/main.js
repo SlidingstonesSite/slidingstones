@@ -1,6 +1,6 @@
 import { CONFIG } from './config.js';
 import { $, $$, h, toast, debounce, isMobile } from './util.js';
-import { initI18n, setLang, onLangChange, t, nf, fillLangSelect, toggleUnits, countryName } from './i18n.js';
+import { initI18n, setLang, onLangChange, t, nf, fmtDist, fillLangSelect, toggleUnits, countryName } from './i18n.js';
 import * as C from './core.js';
 import * as M from './map.js';
 import { initPanel, rebuildLabels, renderResults, renderSummary, renderSelBar, syncInputs, refreshSortOptions, conceptLabel, tagCounts } from './panel.js';
@@ -84,6 +84,7 @@ function buildLegend() {
 }
 
 /* ---- scorciatoie rapide sotto la ricerca ---- */
+const FAR_KM = 100;   // scorciatoia «grandi viaggiatrici»: stesso filtro «distanza percorsa» del pannello
 function buildQuick() {
   const box = $('#quick'); if (!box) return;
   const iso = (d) => d.toISOString().slice(0, 10);
@@ -92,13 +93,13 @@ function buildQuick() {
     { k: 'near', ico: '📍', on: app.sort === 'near' && !!app.userPos, run: () => (app.sort === 'near' ? (app.sort = 'last_desc', app.userSort = false, update({})) : locate(true)) },
     { k: 'recent', ico: '🆕', on: app.f.lastFrom === recent, run: () => { app.f.lastFrom = app.f.lastFrom === recent ? '' : recent; syncInputs(); update({ fit: true }); } },
     { k: 'moved', ico: '🧳', on: app.f.onlyMoved, run: () => { app.f.onlyMoved = !app.f.onlyMoved; syncInputs(); update({ fit: true }); } },
-    { k: 'far', ico: '🚀', on: app.sort === 'km_desc', run: () => { app.sort = app.sort === 'km_desc' ? 'last_desc' : 'km_desc'; app.userSort = app.sort === 'km_desc'; update({}); if (app.sort === 'km_desc') openList(); } },
+    { k: 'far', ico: '🚀', label: '≥ ' + fmtDist(FAR_KM, 0), on: app.f.kmMin === FAR_KM, run: () => { app.f.kmMin = app.f.kmMin === FAR_KM ? 0 : FAR_KM; update({ fit: true }); } },
   ];
   const cnt = app.tags ? tagCounts() : new Map();
   const EMO = { animali: '🐾', natura: '🌿', cielo: '☀️', cuore: '❤️', personaggi: '🙂', mandala: '🌀', scritta: '✍️', feste: '🎉', colori: '🎨', casa: '🏠', musica: '🎵' };
   const concepts = Object.keys(EMO).filter((c) => cnt.get(c) && c !== 'colori');
   box.replaceChildren(
-    ...items.map((it) => h('button', { type: 'button', class: 'qchip', 'aria-pressed': it.on, onclick: it.run }, h('span', { 'aria-hidden': 'true' }, it.ico), t('quick.' + it.k))),
+    ...items.map((it) => h('button', { type: 'button', class: 'qchip', 'aria-pressed': it.on, onclick: it.run }, h('span', { 'aria-hidden': 'true' }, it.ico), it.label || t('quick.' + it.k))),
     ...(concepts.length ? [h('span', { class: 'qsep', 'aria-hidden': 'true' })] : []),
     ...concepts.map((c) => h('button', { type: 'button', class: 'qchip', 'aria-pressed': app.f.tags.has(c),
       onclick: () => { app.f.tags.has(c) ? app.f.tags.delete(c) : app.f.tags.add(c); syncInputs(); update({ fit: true }); } },

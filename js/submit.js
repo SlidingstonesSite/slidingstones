@@ -5,6 +5,9 @@ import { t, nf, fmtDate, countryName } from './i18n.js';
 import { CONFIG } from './config.js';
 import { PhotoEditor } from './editor.js';
 import { exifGps, ID_OK, parseCoordInput } from './imgproc.js';
+import { openCamera, cameraSupported } from './camera.js';
+
+let camDenied = false;
 import { flag } from './core.js';
 import { geocode } from './geocode.js';
 
@@ -65,7 +68,11 @@ export async function openSubmit(app) {
     const cam = h('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true, id: 'sub-cam' });
     const gal = h('input', { type: 'file', accept: 'image/*', hidden: true, id: 'sub-file' });
     const pick = h('div', { class: 'pick-src' + (editor.work ? ' small' : '') },
-      h('button', { class: 'src-btn', type: 'button', onclick: () => cam.click() }, h('span', { class: 'ico', 'aria-hidden': 'true' }, '📷'), h('b', {}, t('submit.camera')), h('small', {}, t('submit.camera_sub'))),
+      h('button', { class: 'src-btn', type: 'button', onclick: () => {
+        // senza fotocamera nella pagina (o permesso negato) uso il selettore del sistema, nello stesso tocco
+        if (!cameraSupported() || camDenied) return cam.click();
+        openCamera().then((f) => f && loadFile(f)).catch(() => { camDenied = true; toast(t('cam.denied'), 5000); });
+      } }, h('span', { class: 'ico', 'aria-hidden': 'true' }, '📷'), h('b', {}, t('submit.camera')), h('small', {}, t('submit.camera_sub'))),
       h('button', { class: 'src-btn', type: 'button', onclick: () => gal.click() }, h('span', { class: 'ico', 'aria-hidden': 'true' }, '🖼️'), h('b', {}, t('submit.gallery')), h('small', {}, t('submit.gallery_sub'))),
       cam, gal);
     fill(body, 

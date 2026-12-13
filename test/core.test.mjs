@@ -41,6 +41,10 @@ test('filtri: periodo, tappe, stato, gruppo', () => {
   const f5 = C.emptyFilters(); f5.createdFrom = '2026-01-01'; f5.createdTo = '2026-03-31';
   assert.ok(C.filterStones(S, f5).list.every((s) => s.first >= '2026-01-01' && s.first <= '2026-03-31'));
   assert.equal(C.activeFilterCount(f5), 1);
+  const f6 = C.emptyFilters(); f6.kmMin = 100;
+  const far = C.filterStones(S, f6).list;
+  assert.ok(far.length > 0 && far.every((s) => s.km >= 100) && far.length === S.filter((s) => s.km >= 100).length);
+  assert.equal(C.activeFilterCount(f6), 1);
 });
 
 test('ricerca per ID e pertinenza', () => {

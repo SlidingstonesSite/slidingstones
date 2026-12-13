@@ -28,7 +28,7 @@ export const moveBucket = (m) => Math.min(MAX_MOVE_BUCKET, Math.max(0, m | 0));
 export function emptyFilters() {
   return {
     createdFrom: '', createdTo: '', lastFrom: '', lastTo: '',
-    stopsMin: '', stopsMax: '', onlyMoved: false,
+    stopsMin: '', stopsMax: '', onlyMoved: false, kmMin: 0,
     countries: new Set(), countryMode: 'current', groups: new Set(), tags: new Set(), moves: new Set(),
   };
 }
@@ -39,6 +39,7 @@ export function activeFilterCount(f) {
   if (f.lastFrom || f.lastTo) n++;
   if (f.stopsMin !== '' || f.stopsMax !== '') n++;
   if (f.onlyMoved) n++;
+  if (f.kmMin) n++;
   if (f.countries.size) n++;
   if (f.groups.size) n++;
   if (f.tags.size) n++;
@@ -97,6 +98,7 @@ export function filterStones(stones, f, query = '', ctx = {}) {
   const scores = new Map();
   for (const s of stones) {
     if (f.onlyMoved && s.moves < 1) continue;
+    if (f.kmMin && !(s.km >= f.kmMin)) continue;
     if (f.moves?.size && !f.moves.has(moveBucket(s.moves))) continue;
     if (f.createdFrom && !(s.first && s.first >= f.createdFrom)) continue;
     if (f.createdTo && !(s.first && s.first <= f.createdTo)) continue;
