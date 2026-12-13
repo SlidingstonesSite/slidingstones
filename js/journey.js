@@ -5,6 +5,7 @@
 import { $, h, colorFor, isMobile, safeUrl } from './util.js';
 import { t, getLang } from './i18n.js';
 import { getMap, focusStyleFor } from './map.js';
+import { photoIndex } from './core.js';
 
 const L = window.L;
 const DAY = 86400000;
@@ -43,8 +44,8 @@ export function openJourney(stones, hooks = {}) {
     const stops = s.stops.map((p, i) => ({ p, i, T: dayOf(p.d) })).sort((a, b) => a.T - b.T || a.i - b.i);
     const T = stops.map((x) => x.T), P = stops.map((x) => [x.p.lat, x.p.lon]);
     t0 = Math.min(t0, T[0]); t1 = Math.max(t1, T.at(-1));
-    const last = stops.at(-1), img = safeUrl(last.p.img), col = colorFor(s.id);
-    const html = `<span class="jr-ico" style="--c:${col}">${img ? `<i class="ph"><img src="${esc(img)}" alt="" referrerpolicy="no-referrer"${focusStyleFor(s.id, last.i)}></i>` : ''}</span>`;
+    const pi = photoIndex(s), img = safeUrl(s.stops[pi].img), col = colorFor(s.id);
+    const html = `<span class="jr-ico" style="--c:${col}">${img ? `<i class="ph"><img src="${esc(img)}" alt="" referrerpolicy="no-referrer"${focusStyleFor(s.id, pi)}></i>` : ''}</span>`;
     const icon = L.divIcon({ className: '', html, iconSize: [ICON, ICON], iconAnchor: [ICON / 2, ICON / 2] });
     const marker = L.marker(P[0], { icon, interactive: false, keyboard: false });
     const trail = L.polyline([], { color: col, weight: TRAIL_W, opacity: 0.85, interactive: false, lineCap: 'round', lineJoin: 'round' });

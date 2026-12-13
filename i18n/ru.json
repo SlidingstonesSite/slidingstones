@@ -380,5 +380,6 @@
 "journey.replay": "Сначала",
 "journey.speed": "Скорость",
 "journey.timeline": "Шкала времени",
-"journey.count": "Камни: {n} · Перемещения: {m}"
+"journey.count": "Камни: {n} · Перемещения: {m}",
+"history.photo_gone": "Фото больше недоступно: оно удалено с сайта, где хранилось."
 }

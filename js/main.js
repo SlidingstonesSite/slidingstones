@@ -214,6 +214,7 @@ async function init() {
   app.stones = data.stones; app.meta = data.meta; app.byId = new Map(data.stones.map((s) => [s.id, s]));
   const [tags, vocab, thumbs] = await extraP;
   M.setThumbs(thumbs?.t);
+  C.markGone(app.stones, thumbs?.x);
   app.tags = tags; app.vocabRaw = vocab; app.vocab = C.buildVocabIndex(vocab);
   for (const [c, v] of Object.entries(vocab?.concepts ?? {})) if (v.children) app.children.set(c, new Set(v.children));
 

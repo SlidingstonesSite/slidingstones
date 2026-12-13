@@ -380,5 +380,6 @@
 "journey.replay": "Neu starten",
 "journey.speed": "Tempo",
 "journey.timeline": "Zeitleiste",
-"journey.count": "Steine: {n} · Ortswechsel: {m}"
+"journey.count": "Steine: {n} · Ortswechsel: {m}",
+"history.photo_gone": "Foto nicht mehr verfügbar: Es wurde von der Seite gelöscht, auf der es lag."
 }

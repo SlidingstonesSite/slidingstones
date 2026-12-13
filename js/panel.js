@@ -1,6 +1,6 @@
 import { $, $$, h, safeUrl, debounce, isMobile } from './util.js';
 import { t, nf, fmtDate, fmtDist, countryName, getLang } from './i18n.js';
-import { SORTS, flag, activeFilterCount, emptyFilters } from './core.js';
+import { SORTS, flag, activeFilterCount, emptyFilters, photoIndex } from './core.js';
 import { CONFIG } from './config.js';
 
 let app, hooks;
@@ -164,7 +164,7 @@ export function renderResults() {
   renderQHint();
   if (!slice.length) ol.append(h('li', { class: 'hint' }, t(app.q.trim() ? 'search.none' : 'list.empty')));
   for (const s of slice) {
-    const last = s.stops.at(-1), img = safeUrl(last.img);
+    const last = s.stops.at(-1), img = safeUrl(s.stops[photoIndex(s)].img);
     const cb = h('input', { type: 'checkbox', checked: app.selected.has(s.id), 'aria-label': t('stone.select') + ' ' + s.id });
     cb.addEventListener('change', () => { cb.checked ? app.selected.add(s.id) : app.selected.delete(s.id); hooks.update({ keepList: true }); });
     const sc = app.scores.get(s.id);

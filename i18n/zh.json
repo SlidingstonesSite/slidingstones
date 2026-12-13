@@ -380,5 +380,6 @@
 "journey.replay": "重播",
 "journey.speed": "速度",
 "journey.timeline": "时间轴",
-"journey.count": "石头：{n} · 移动：{m}"
+"journey.count": "石头：{n} · 移动：{m}",
+"history.photo_gone": "照片已不可用：已从托管网站删除。"
 }

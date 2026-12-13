@@ -380,5 +380,6 @@
 "journey.replay": "إعادة",
 "journey.speed": "السرعة",
 "journey.timeline": "الخط الزمني",
-"journey.count": "الحجارة: {n} · التنقلات: {m}"
+"journey.count": "الحجارة: {n} · التنقلات: {m}",
+"history.photo_gone": "الصورة لم تعد متاحة: حُذفت من الموقع الذي كان يستضيفها."
 }

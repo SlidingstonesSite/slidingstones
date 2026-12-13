@@ -380,5 +380,6 @@
 "journey.replay": "Replay",
 "journey.speed": "Speed",
 "journey.timeline": "Timeline",
-"journey.count": "Stones: {n} · Moves: {m}"
+"journey.count": "Stones: {n} · Moves: {m}",
+"history.photo_gone": "Photo no longer available: it was deleted from the site that hosted it."
 }

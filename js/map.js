@@ -1,6 +1,6 @@
 import { h, safeUrl, colorFor } from './util.js';
 import { t, fmtDist, fmtDate, countryName, nf } from './i18n.js';
-import { flag, moveBucket, MAX_MOVE_BUCKET } from './core.js';
+import { flag, moveBucket, MAX_MOVE_BUCKET, photoIndex } from './core.js';
 
 const L = window.L;
 let map, cluster, trailLayer, routeLayer, tiles, meLayer;
@@ -41,7 +41,7 @@ function dotIcon(s, sel, stop = null) {
   });
 }
 function photoIcon(s, sel, stop = null) {
-  const idx = stop ?? s.stops.length - 1, img = safeUrl(s.stops[idx].img);
+  const idx = photoIndex(s, stop ?? s.stops.length - 1), img = safeUrl(s.stops[idx].img);
   if (!img) return dotIcon(s, sel, stop);
   return L.divIcon({
     className: '', iconSize: [54, 54], iconAnchor: [27, 27],
@@ -118,7 +118,7 @@ function refreshPhotoMode() {
 
 function popupFor(s, stop = null) {
   const last = s.stops[stop ?? s.stops.length - 1];
-  const img = safeUrl(last.img);
+  const img = safeUrl(s.stops[photoIndex(s, stop ?? s.stops.length - 1)].img);
   return h('div', { class: 'pop' },
     img && h('div', { class: 'pop-img' }, h('img', { src: img, alt: s.id, loading: 'lazy', referrerpolicy: 'no-referrer' })),
     h('h3', {}, `${flag(last.cc)} ${s.id}`, h('span', { class: 'mv', style: { background: moveColor(s.moves) } }, t('stone.moves_n', { n: s.moves }))),

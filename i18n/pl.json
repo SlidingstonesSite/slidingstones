@@ -380,5 +380,6 @@
 "journey.replay": "Od nowa",
 "journey.speed": "Prędkość",
 "journey.timeline": "Oś czasu",
-"journey.count": "Kamienie: {n} · Przemieszczenia: {m}"
+"journey.count": "Kamienie: {n} · Przemieszczenia: {m}",
+"history.photo_gone": "Zdjęcie niedostępne: zostało usunięte z serwisu, na którym było."
 }

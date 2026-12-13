@@ -380,5 +380,6 @@
 "journey.replay": "もう一度",
 "journey.speed": "速度",
 "journey.timeline": "タイムライン",
-"journey.count": "石：{n} · 移動：{m}"
+"journey.count": "石：{n} · 移動：{m}",
+"history.photo_gone": "写真は利用できません：保存先のサイトから削除されました。"
 }

@@ -380,5 +380,6 @@
 "journey.replay": "Ricomincia",
 "journey.speed": "Velocità",
 "journey.timeline": "Linea del tempo",
-"journey.count": "Pietre: {n} · Spostamenti: {m}"
+"journey.count": "Pietre: {n} · Spostamenti: {m}",
+"history.photo_gone": "Foto non più disponibile: è stata cancellata dal sito che la ospitava."
 }

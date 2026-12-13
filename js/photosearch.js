@@ -2,7 +2,7 @@
 // Tutto avviene nel browser con lo stesso riconoscitore di «Aggiungi»: la foto NON lascia il dispositivo.
 import { $, h, safeUrl, toast } from './util.js';
 import { t, fmtDate, countryName, nf } from './i18n.js';
-import { flag } from './core.js';
+import { flag, photoIndex } from './core.js';
 import { cameraSupported, openCamera } from './camera.js';
 import { exifGps } from './imgproc.js';
 
@@ -139,7 +139,7 @@ export function openPhotoSearch(app, { onOpen, onAdd }) {
   }
 
   function card(m, i) {
-    const s = app.byId.get(m.id), last = s.stops.at(-1), img = safeUrl((s.stops[m.stop] ?? last).img);
+    const s = app.byId.get(m.id), last = s.stops.at(-1), img = safeUrl(s.stops[photoIndex(s, s.stops[m.stop] ? m.stop : s.stops.length - 1)].img);
     return h('button', { type: 'button', class: 'm-card' + (i === 0 ? ' top' : ''), onclick: () => { close(); onOpen(m.id); } },
       img ? h('img', { src: img, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('div', { class: 'noimg' }, '🪨'),
       h('b', {}, m.id),

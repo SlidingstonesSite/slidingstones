@@ -25,6 +25,23 @@ export const daysBetween = (d1, d2) => Math.round((Date.parse(d2) - Date.parse(d
 export const MAX_MOVE_BUCKET = 6;
 export const moveBucket = (m) => Math.min(MAX_MOVE_BUCKET, Math.max(0, m | 0));
 
+/** Indice della foto da mostrare per la tappa idx: la sua o, se manca (cancellata da postimg), la più vicina della stessa pietra. */
+export function photoIndex(s, idx = s.stops.length - 1) {
+  if (s.stops[idx]?.img) return idx;
+  for (let d = 1; d < s.stops.length; d++) {
+    if (s.stops[idx - d]?.img) return idx - d;
+    if (s.stops[idx + d]?.img) return idx + d;
+  }
+  return idx;
+}
+/** Segna le foto non più raggiungibili (dall'analisi delle foto): niente riquadri vuoti nel sito. */
+export function markGone(stones, gone) {
+  if (!gone || typeof gone !== 'object') return 0;
+  let n = 0;
+  for (const s of stones) for (const i of gone[s.id] ?? []) { const p = s.stops[i]; if (p?.img) { p.img = ''; p.gone = true; n++; } }
+  return n;
+}
+
 export function emptyFilters() {
   return {
     createdFrom: '', createdTo: '', lastFrom: '', lastTo: '',
