@@ -341,5 +341,6 @@
 "view.first_help": "Wo jeder Stein zuerst gefunden wurde",
 "view.all_help": "Jede Station jedes Steins",
 "quick.all_stops": "Alle Ortswechsel",
-"summary.positions": "{n} Positionen auf der Karte"
+"summary.positions": "{n} Positionen auf der Karte",
+"filters.features_any": "Bei mehreren Auswahlen reicht es, wenn der Stein eine davon hat."
 }

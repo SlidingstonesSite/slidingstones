@@ -341,5 +341,6 @@
 "view.first_help": "各石が最初に見つかった場所",
 "view.all_help": "各石のすべての立ち寄り地点",
 "quick.all_stops": "すべての移動",
-"summary.positions": "地図上の位置：{n}"
+"summary.positions": "地図上の位置：{n}",
+"filters.features_any": "複数選んだ場合、そのうち1つがあれば表示されます。"
 }

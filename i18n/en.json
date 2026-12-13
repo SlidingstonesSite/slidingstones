@@ -341,5 +341,6 @@
 "view.first_help": "Where each stone was first found",
 "view.all_help": "Every stop of every stone",
 "quick.all_stops": "All moves",
-"summary.positions": "{n} positions on the map"
+"summary.positions": "{n} positions on the map",
+"filters.features_any": "If you pick more than one, a stone only needs to have one of them."
 }

@@ -70,6 +70,9 @@ test('ricerca per concetti con vocabolario e tag', () => {
   assert.deepEqual(C.filterStones(S, f, 'animali', ctx).list.map((s) => s.id), ['ST010']);
   f.tags.add('animali');
   assert.deepEqual(C.filterStones(S, f, '', ctx).list.map((s) => s.id), ['ST010']);
+  tags.ST011 = { scritta: 0.8 };
+  f.tags.add('scritta');   // animali O scritta: entrambe le pietre
+  assert.deepEqual(C.filterStones(S, f, '', ctx).list.map((s) => s.id).sort(), ['ST010', 'ST011']);
 });
 
 test('ordinamenti', () => {

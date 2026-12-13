@@ -341,5 +341,6 @@
 "view.first_help": "Gdzie każdy kamień znaleziono po raz pierwszy",
 "view.all_help": "Każdy przystanek każdego kamienia",
 "quick.all_stops": "Wszystkie przemieszczenia",
-"summary.positions": "Pozycje na mapie: {n}"
+"summary.positions": "Pozycje na mapie: {n}",
+"filters.features_any": "Jeśli wybierzesz kilka, wystarczy, że kamień ma jedną z nich."
 }

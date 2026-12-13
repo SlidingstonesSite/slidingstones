@@ -341,5 +341,6 @@
 "view.first_help": "Dove è stata trovata la prima volta",
 "view.all_help": "Ogni tappa di ogni pietra",
 "quick.all_stops": "Tutti gli spostamenti",
-"summary.positions": "{n} posizioni sulla mappa"
+"summary.positions": "{n} posizioni sulla mappa",
+"filters.features_any": "Se ne scegli più di una, basta che la pietra ne abbia una."
 }

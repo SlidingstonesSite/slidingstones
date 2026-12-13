@@ -114,12 +114,11 @@ export function filterStones(stones, f, query = '', ctx = {}) {
     }
     if (f.tags.size) {
       const t = ctx.tags?.[s.id] ?? {};
-      let ok = true;
-      for (const tag of f.tags) {
+      // più caratteristiche scelte = basta averne UNA (animali O scritta), non tutte insieme
+      const ok = [...f.tags].some((tag) => {
         const kids = ctx.children?.get(tag);
-        const has = (t[tag] ?? 0) > 0 || (kids && [...kids].some((k) => (t[k] ?? 0) > 0));
-        if (!has) { ok = false; break; }
-      }
+        return (t[tag] ?? 0) > 0 || (kids && [...kids].some((k) => (t[k] ?? 0) > 0));
+      });
       if (!ok) continue;
     }
     if (query.trim()) {

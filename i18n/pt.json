@@ -341,5 +341,6 @@
 "view.first_help": "Onde cada pedra foi encontrada pela primeira vez",
 "view.all_help": "Cada paragem de cada pedra",
 "quick.all_stops": "Todos os movimentos",
-"summary.positions": "{n} posições no mapa"
+"summary.positions": "{n} posições no mapa",
+"filters.features_any": "Se escolher mais do que uma, basta que a pedra tenha uma delas."
 }

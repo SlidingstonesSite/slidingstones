@@ -341,5 +341,6 @@
 "view.first_help": "每块石头最初被发现的位置",
 "view.all_help": "每块石头的每一站",
 "quick.all_stops": "全部移动",
-"summary.positions": "地图上的位置：{n}"
+"summary.positions": "地图上的位置：{n}",
+"filters.features_any": "选择多个时，石头只需具备其中之一。"
 }

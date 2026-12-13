@@ -341,5 +341,6 @@
 "view.first_help": "المكان الذي وُجد فيه كل حجر أول مرة",
 "view.all_help": "كل محطة لكل حجر",
 "quick.all_stops": "كل التنقلات",
-"summary.positions": "المواقع على الخريطة: {n}"
+"summary.positions": "المواقع على الخريطة: {n}",
+"filters.features_any": "إذا اخترت أكثر من واحدة، يكفي أن يحمل الحجر واحدة منها."
 }

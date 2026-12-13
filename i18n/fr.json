@@ -341,5 +341,6 @@
 "view.first_help": "Où chaque pierre a été trouvée la première fois",
 "view.all_help": "Chaque étape de chaque pierre",
 "quick.all_stops": "Tous les déplacements",
-"summary.positions": "{n} positions sur la carte"
+"summary.positions": "{n} positions sur la carte",
+"filters.features_any": "Si vous en choisissez plusieurs, il suffit que la pierre en ait une."
 }
