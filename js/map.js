@@ -41,15 +41,25 @@ function dotIcon(s, sel, stop = null) {
   });
 }
 function photoIcon(s, sel, stop = null) {
-  const img = safeUrl(s.stops[stop ?? s.stops.length - 1].img);
+  const idx = stop ?? s.stops.length - 1, img = safeUrl(s.stops[idx].img);
   if (!img) return dotIcon(s, sel, stop);
   return L.divIcon({
     className: '', iconSize: [54, 54], iconAnchor: [27, 27],
-    html: `<span class="stone-photo${sel ? ' sel' : ''}" style="--c:${moveColor(s.moves)}${sel ? ';--s:' + colorFor(s.id) : ''}"><img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer"><b>${stop === null ? s.moves : stop + 1}</b></span>`,
+    html: `<span class="stone-photo${sel ? ' sel' : ''}" style="--c:${moveColor(s.moves)}${sel ? ';--s:' + colorFor(s.id) : ''}"><i class="ph"><img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer"${focusStyle(s, idx)}></i><b>${stop === null ? s.moves : stop + 1}</b></span>`,
   });
 }
 const pointOf = (s, mode) => (mode === 'first' ? s.stops[0] : s.stops.at(-1));
 let allMarkers = [];
+let thumbs = {};
+/** Dove sta la pietra in ogni foto: {ID: [[x, y, lato_x, lato_y] | 0, ...]} (dall'analisi delle foto). */
+export function setThumbs(t) { thumbs = t && typeof t === 'object' ? t : {}; }
+/** Stile dell'immagine per riempire il cerchio con il quadrato centrato sulla pietra. */
+function focusStyle(s, idx) {
+  const f = thumbs[s.id]?.[idx];
+  if (!Array.isArray(f) || f.length !== 4 || !(f[2] > 0 && f[3] > 0)) return '';
+  const p = (v) => (Math.round(v * 1000) / 10) + '%';
+  return ` style="width:${p(1 / f[2])};height:${p(1 / f[3])};left:${p(-f[0] / f[2])};top:${p(-f[1] / f[3])}"`;
+}
 
 export function createMap(hs) {
   handlers = hs;

@@ -196,13 +196,14 @@ async function init() {
   });
   M.setDark(document.documentElement.dataset.theme === 'dark');
   const dataP = loadJson(CONFIG.DATA_URL);
-  const extraP = Promise.all([loadJson(CONFIG.TAGS_URL, true), loadJson(CONFIG.VOCAB_URL, true)]);
+  const extraP = Promise.all([loadJson(CONFIG.TAGS_URL, true), loadJson(CONFIG.VOCAB_URL, true), loadJson(CONFIG.THUMBS_URL, true)]);
   await initI18n(); fillLangSelect();
   let data;
   try { data = await dataP; }
   catch { $('#ml-sub').textContent = t('error.load'); $('#map-loading').classList.add('err'); return; }
   app.stones = data.stones; app.meta = data.meta; app.byId = new Map(data.stones.map((s) => [s.id, s]));
-  const [tags, vocab] = await extraP;
+  const [tags, vocab, thumbs] = await extraP;
+  M.setThumbs(thumbs?.t);
   app.tags = tags; app.vocabRaw = vocab; app.vocab = C.buildVocabIndex(vocab);
   for (const [c, v] of Object.entries(vocab?.concepts ?? {})) if (v.children) app.children.set(c, new Set(v.children));
 

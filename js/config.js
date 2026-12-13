@@ -7,6 +7,7 @@ export const CONFIG = {
   // Formato accettato per l'ID della pietra (deve coincidere con quello del Worker).
   ID_PATTERN: '^(ST|SST|SH|SP)\\d{3,4}$',
   DATA_URL: 'data/stones.json',
+  THUMBS_URL: 'data/thumbs.json',    // opzionale: dove sta la pietra in ogni foto (anteprime rotonde)
   TAGS_URL: 'data/tags.json',        // opzionale: prodotto dall'analisi immagini
   VOCAB_URL: 'data/vocab.json',
   MAX_TRAILS: 150,
