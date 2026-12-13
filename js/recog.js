@@ -40,60 +40,101 @@ export function preload(onProgress) {
 }
 
 function decodeDb(j) {
-  if (!j?.items?.length) return null;
-  const dim = j.dim, n = j.items.length, M = new Float32Array(n * dim), ids = new Array(n), stops = new Int16Array(n);
+  if (!j?.items?.length || j.v !== 2) return null;
+  const dim = j.dim, V = j.views, n = j.items.length, M = new Float32Array(n * V * dim), ids = new Array(n), stops = new Int16Array(n);
   j.items.forEach(([id, stop, b64], i) => {
-    const bin = atob(b64); let norm = 0;
-    for (let k = 0; k < dim; k++) { let v = bin.charCodeAt(k); if (v > 127) v -= 256; M[i * dim + k] = v; norm += v * v; }
-    norm = Math.sqrt(norm) || 1; for (let k = 0; k < dim; k++) M[i * dim + k] /= norm;
+    const bin = atob(b64);
+    for (let v = 0; v < V; v++) {
+      const o = (i * V + v) * dim; let norm = 0;
+      for (let k = 0; k < dim; k++) { let x = bin.charCodeAt(v * dim + k); if (x > 127) x -= 256; M[o + k] = x; norm += x * x; }
+      norm = Math.sqrt(norm) || 1; for (let k = 0; k < dim; k++) M[o + k] /= norm;
+    }
     ids[i] = id; stops[i] = stop;
   });
-  return { dim, n, M, ids, stops };
+  return { dim, V, n, M, ids, stops };
 }
 
-/** Come il preprocessor HF: lato corto 256, ritaglio centrale 224, normalizzazione ImageNet. */
-async function tensorFrom(blob, ort) {
-  const bmp = await createImageBitmap(blob);
-  const s = 256 / Math.min(bmp.width, bmp.height);
-  const w = Math.max(256, Math.round(bmp.width * s)), hh = Math.max(256, Math.round(bmp.height * s));
+/* ---- le stesse 8 viste della pipeline (pipeline/vision.py: dino_views) ---- */
+const PAD = 'rgb(124,116,104)';
+function tensorOf(src, sx, sy, sw, sh, ort, pad = false) {
   const c = new OffscreenCanvas(224, 224), g = c.getContext('2d', { willReadFrequently: true });
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-  g.drawImage(bmp, -Math.floor((w - 224) / 2), -Math.floor((hh - 224) / 2), w, hh);
-  bmp.close?.();
+  if (pad) {                                   // quadrato con bordo, immagine centrata
+    g.fillStyle = PAD; g.fillRect(0, 0, 224, 224);
+    const k = 224 / Math.max(sw, sh), w = sw * k, h = sh * k;
+    g.drawImage(src, sx, sy, sw, sh, (224 - w) / 2, (224 - h) / 2, w, h);
+  } else g.drawImage(src, sx, sy, sw, sh, 0, 0, 224, 224);
   const px = g.getImageData(0, 0, 224, 224).data, out = new Float32Array(3 * 224 * 224), P = 224 * 224;
   for (let i = 0; i < P; i++) for (let ch = 0; ch < 3; ch++) out[ch * P + i] = (px[i * 4 + ch] / 255 - MEAN[ch]) / STD[ch];
   return new ort.Tensor('float32', out, [1, 3, 224, 224]);
 }
+async function runDino(sess, tensor) {
+  const out = await sess.run({ [sess.inputNames[0]]: tensor });
+  return (out.last_hidden_state ?? out[sess.outputNames[0]]).data;       // [1, 257, 384]
+}
+const unitOf = (a, o, d) => { const v = new Float32Array(d); let n = 0; for (let i = 0; i < d; i++) { v[i] = a[o + i]; n += v[i] * v[i]; } n = Math.sqrt(n) || 1; for (let i = 0; i < d; i++) v[i] /= n; return v; };
+function quantile(arr, q) { const s = Float32Array.from(arr).sort(); const p = (s.length - 1) * q, lo = Math.floor(p), hi = Math.ceil(p); return s[lo] + (s[hi] - s[lo]) * (p - lo); }
+/** Primo piano = patch più diversi dalla media del bordo (sfondo): box relativo. */
+function fgBox(hs, dim, g = 16, keep = 0.3) {
+  const P = []; for (let i = 0; i < g * g; i++) P.push(unitOf(hs, (1 + i) * dim, dim));
+  const bg = new Float32Array(dim); let nr = 0;
+  for (let y = 0; y < g; y++) for (let x = 0; x < g; x++) if (y === 0 || y === g - 1 || x === 0 || x === g - 1) { const p = P[y * g + x]; for (let k = 0; k < dim; k++) bg[k] += p[k]; nr++; }
+  let nb = 0; for (let k = 0; k < dim; k++) nb += bg[k] * bg[k]; nb = Math.sqrt(nb) || 1;
+  const score = P.map((p) => { let s = 0; for (let k = 0; k < dim; k++) s += p[k] * bg[k]; return 1 - s / nb; });
+  const thr = quantile(score, 1 - keep), xs = [], ys = [];
+  score.forEach((s, i) => { if (s >= thr) { xs.push(i % g); ys.push(Math.floor(i / g)); } });
+  if (!xs.length) return [0, 0, 1, 1];
+  return [quantile(xs, 0.05) / g, quantile(ys, 0.05) / g, (quantile(xs, 0.95) + 1) / g, (quantile(ys, 0.95) + 1) / g];
+}
+function cropRel(w, h, cx, cy, f) { const s = f * Math.min(w, h); const l = Math.min(Math.max(0, cx * w - s / 2), w - s), t = Math.min(Math.max(0, cy * h - s / 2), h - s); return [Math.round(l), Math.round(t), Math.round(s), Math.round(s)]; }
+
+async function queryViews(blob, ort, sess, dim) {
+  const bmp = await createImageBitmap(blob); const W = bmp.width, H = bmp.height;
+  const hs = await runDino(sess, tensorOf(bmp, 0, 0, W, H, ort));          // schiacciata: per il primo piano
+  const [x0, y0, x1, y1] = fgBox(hs, dim);
+  let X0 = x0 * W, Y0 = y0 * H, X1 = x1 * W, Y1 = y1 * H; const bw = X1 - X0, bh = Y1 - Y0;
+  X0 = Math.max(0, X0 - 0.12 * bw); Y0 = Math.max(0, Y0 - 0.12 * bh); X1 = Math.min(W, X1 + 0.12 * bw); Y1 = Math.min(H, Y1 + 0.12 * bh);
+  const fg = X1 - X0 < 32 || Y1 - Y0 < 32 ? [0, 0, W, H] : [Math.round(X0), Math.round(Y0), Math.round(X1 - X0), Math.round(Y1 - Y0)];
+  const views = [[0, 0, W, H, true], [...cropRel(W, H, .5, .5, .7)], [...cropRel(W, H, .5, .5, .45)]];
+  for (const x of [.3, .7]) for (const y of [.3, .7]) views.push([...cropRel(W, H, x, y, .6)]);
+  views.push([...fg, true]);
+  const out = [];
+  for (const [sx, sy, sw, sh, pad] of views) out.push(unitOf(await runDino(sess, tensorOf(bmp, sx, sy, sw, sh, ort, !!pad)), 0, dim));
+  bmp.close?.();
+  return out;
+}
 
 /**
- * Pietre più simili alla foto. Ritorna [{id, score, stop}] (score = similarità coseno 0..1), migliori prima.
- * near: {lat, lon} opzionale; stones: Map id -> pietra, per un piccolo aiuto se la pietra è vicina.
+ * Somiglianza visiva con ogni pietra (miglior coppia di viste tra la foto e le sue foto pubblicate).
+ * Ritorna [{id, score, stop}] per TUTTE le pietre: l'ordine finale lo decide rank(), che usa anche la posizione.
  */
-export async function recognize(blob, { k = 4, near = null, stones = null } = {}) {
+export async function recognize(blob) {
   const [{ ort, sess }, db] = await preload();
   if (!db) return [];
-  const feeds = { [sess.inputNames[0]]: await tensorFrom(blob, ort) };
-  const out = await sess.run(feeds);
-  const hs = out.last_hidden_state ?? out[sess.outputNames[0]];
-  const dim = db.dim, q = new Float32Array(dim); let nq = 0;
-  for (let i = 0; i < dim; i++) { q[i] = hs.data[i]; nq += q[i] * q[i]; }      // token CLS
-  nq = Math.sqrt(nq) || 1;
+  const { dim, V } = db;
+  const Q = await queryViews(blob, ort, sess, dim);
   const best = new Map();
   for (let i = 0; i < db.n; i++) {
-    let s = 0; const o = i * dim;
-    for (let j = 0; j < dim; j++) s += db.M[o + j] * q[j];
-    s /= nq;
-    const id = db.ids[i], cur = best.get(id);
-    if (!cur || s > cur.score) best.set(id, { id, score: s, stop: db.stops[i] });
-  }
-  let res = [...best.values()];
-  if (near && stones) {
-    for (const r of res) {
-      const st = stones.get(r.id)?.stops?.at(-1); if (!st) continue;
-      const d = Math.hypot((st.lat - near.lat) * 111, (st.lon - near.lon) * 111 * Math.cos(near.lat * Math.PI / 180));
-      r.adj = r.score + (d < 2 ? 0.04 : d < 30 ? 0.02 : 0);      // piccolo aiuto: le pietre viaggiano, ma spesso poco
+    let m = -1;
+    for (let v = 0; v < V; v++) {
+      const o = (i * V + v) * dim;
+      for (const q of Q) { let s = 0; for (let j = 0; j < dim; j++) s += db.M[o + j] * q[j]; if (s > m) m = s; }
     }
-    res.sort((a, b) => (b.adj ?? b.score) - (a.adj ?? a.score));
-  } else res.sort((a, b) => b.score - a.score);
-  return res.slice(0, k);
+    const id = db.ids[i], cur = best.get(id);
+    if (!cur || m > cur.score) best.set(id, { id, score: m, stop: db.stops[i] });
+  }
+  return [...best.values()];
+}
+
+const GEO_W = 0.2, GEO_KM = 20;     // tarati sui dati: i ritrovamenti avvengono di solito vicino all'ultima tappa
+const hav = (a, b, c, d) => { const p = Math.PI / 180, x = Math.sin((c - a) * p / 2) ** 2 + Math.cos(a * p) * Math.cos(c * p) * Math.sin((d - b) * p / 2) ** 2; return 12742 * Math.asin(Math.sqrt(Math.min(1, x))); };
+/** Ordina i risultati: somiglianza + bonus se la pietra era vicina al punto indicato. */
+export function rank(list, { near = null, stones = null, k = 4 } = {}) {
+  const res = list.map((r) => {
+    let adj = r.score;
+    const st = near && stones?.get(r.id)?.stops?.at(-1);
+    if (st) adj += GEO_W * Math.exp(-hav(near.lat, near.lon, st.lat, st.lon) / GEO_KM);
+    return { ...r, adj };
+  });
+  return res.sort((a, b) => b.adj - a.adj).slice(0, k);
 }

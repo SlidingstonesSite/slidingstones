@@ -107,8 +107,8 @@ export async function openSubmit(app) {
       try {
         const out = await editor.export({ maxEdge: 512, quality: 0.9 });
         const m = await recog;
-        st.matches = await m.recognize(out.blob, { k: 4, near: st.lat !== null ? { lat: st.lat, lon: st.lon } : null, stones: app.byId });
-      } catch (e) { console.warn('riconoscimento', e); st.recogErr = true; st.matches = []; }
+        st.vis = await m.recognize(out.blob); st.rank = m.rank; st.matches = [];
+      } catch (e) { console.warn('riconoscimento', e); st.recogErr = true; st.vis = []; st.matches = []; }
       if (st.step === 2) renderMatches();
     })();
   }
@@ -121,21 +121,22 @@ export async function openSubmit(app) {
       matchBox.replaceChildren(h('div', { class: 'm-wait' }, h('span', { class: 'spin sm', 'aria-hidden': 'true' }), t('submit.recog_wait')));
       return;
     }
-    const list = st.matches.filter((m) => app.byId.has(m.id) && m.score > 0.25);
+    // ordine ricalcolato a ogni cambio di posizione: la vicinanza all'ultima tappa aiuta molto
+    const list = (st.rank ? st.rank(st.vis.filter((m) => app.byId.has(m.id)), { near: st.lat !== null ? { lat: st.lat, lon: st.lon } : null, stones: app.byId, k: 4 }) : []);
     if (!list.length) {
       matchBox.replaceChildren(h('p', { class: 'hint' }, st.recogErr ? t('submit.recog_off') : t('submit.recog_none')));
       return;
     }
-    const top = list[0], sure = top.score >= 0.72 && (list.length < 2 || top.score - list[1].score > 0.06);
+    // non scelgo mai da solo: propongo le più probabili e l'utente conferma o scrive il codice
     matchBox.replaceChildren(
-      h('p', { class: 'm-q' }, sure ? t('submit.recog_sure', { id: top.id }) : t('submit.recog_q')),
+      h('p', { class: 'm-q' }, t('submit.recog_q')),
       h('div', { class: 'm-grid' }, ...list.map((m) => {
         const s = app.byId.get(m.id), last = s.stops.at(-1), img = safeUrl((s.stops[m.stop] ?? s.stops[0]).img);
         const on = idIn && idIn.value.trim().toUpperCase() === m.id;
         return h('button', { type: 'button', class: 'm-card' + (on ? ' on' : ''), 'aria-pressed': on, onclick: () => { idIn.value = m.id; idIn.dispatchEvent(new Event('input')); renderMatches(); } },
           img ? h('img', { src: img, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('div', { class: 'noimg' }, '🪨'),
           h('b', {}, m.id), h('small', {}, `${flag(last.cc)} ${countryName(last.cc)} · ${fmtDate(last.d, last.a)}`),
-          h('span', { class: 'm-score', title: t('submit.similarity') }, `${nf(Math.max(0, Math.min(1, m.score)) * 100, { maximumFractionDigits: 0 })}%`));
+          null);
       })),
       h('button', { type: 'button', class: 'link', onclick: () => { idIn.value = ''; idIn.focus(); idIn.dispatchEvent(new Event('input')); renderMatches(); } }, t('submit.recog_new')));
   }
@@ -204,6 +205,7 @@ export async function openSubmit(app) {
     $('#sub-lat').value = st.lat; $('#sub-lon').value = st.lon;
     placeMarker();
     if (zoom) pickMap.setView([st.lat, st.lon], 16);
+    if (st.vis?.length && st.step === 2) renderMatches();
   }
   function useMyPos() {
     if (!navigator.geolocation) return void (err.textContent = t('submit.err_geo'));
