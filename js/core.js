@@ -10,7 +10,7 @@ export function haversineKm(lat1, lon1, lat2, lon2) {
   return 2 * 6371.0088 * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
-export const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+export const norm = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0640]/g, '').toLowerCase().replace(/ß/g, 'ss').replace(/ł/g, 'l').replace(/œ/g, 'oe').trim();
 
 export const median = (arr) => {
   if (!arr.length) return 0;
@@ -48,50 +48,151 @@ export function activeFilterCount(f) {
   return n;
 }
 
+/* ---------------- Ricerca per parole ----------------
+ * Ogni parola della ricerca diventa un «termine»: codice della pietra, concetto del vocabolario
+ * (in 11 lingue, con plurali, diminutivi, errori di battitura e parole a metà), oppure nazione.
+ * Le parole di contorno («pietra con un gatto») si ignorano; quelle sconosciute si segnalano.
+ * Basta che UN termine corrisponda (gatto O cane); chi ne ha di più viene prima. */
+const STOP = new Set(`pietra pietre pietrina pietruzza sasso sassi sassolino sassolini ciottolo ciottoli sasso dipinto dipinta dipinti dipinte disegno disegni disegnato disegnata
+con e ed o od oppure di del della dello dei degli delle da dal dalla dai in nel nella nei su sul sulla sui un uno una il lo la i gli le che per tra fra al alla ai alle col
+stone stones rock rocks pebble pebbles painted painting drawing drawn with and or of the a an on for in
+pierre pierres caillou cailloux galet galets peint peinte avec et ou de du des le la les un une sur dans
+stein steine kiesel bemalt bemalter mit und oder der die das ein eine einem einen auf von im
+piedra piedras roca rocas pintada pintado con y de del el los las un una en
+pedra pedras pintada pintado com ou do da dos das os as um uma em
+kamień kamienie kamyk malowany z i lub na w
+камень камни камушек раскрашенный с и или на в`.split(/\s+/).map((w) => norm(w)).filter(Boolean));
+const ENDS = ['ini', 'ine', 'ino', 'ina', 'etti', 'ette', 'etto', 'etta', 'elli', 'elle', 'ello', 'ella', 'oni', 'one', 'chen', 'itos', 'itas', 'ito', 'ita', 'es', 'en', 'er', 's', 'i', 'e', 'a', 'o', 'n', 'и', 'ы', 'а', 'я'];
+const CJK = /[぀-ヿ㐀-鿿가-힯]/;
+
+/** Distanza di modifica (con scambio di due lettere vicine), fermandosi oltre max. */
+export function editDistance(a, b, max = 2) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    let low = Infinity;
+    for (let j = 1; j <= b.length; j++) {
+      const c = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      low = Math.min(low, d[i][j]);
+    }
+    if (low > max) return max + 1;
+  }
+  return d[a.length][b.length];
+}
+const commonPrefix = (a, b) => { let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return i; };
+
 /** Costruisce l'indice di ricerca: parola normalizzata -> concetto (dal vocabolario). */
 export function buildVocabIndex(vocab) {
   const idx = new Map();
   for (const [concept, langs] of Object.entries(vocab?.concepts ?? {})) {
-    for (const [k, words] of Object.entries(langs)) if (k !== 'children' && Array.isArray(words)) for (const w of words) idx.set(norm(w), concept);
-    idx.set(norm(concept), concept);
+    for (const [k, words] of Object.entries(langs)) if (k !== 'children' && Array.isArray(words)) for (const w of words) { const n = norm(w); if (n && !idx.has(n)) idx.set(n, concept); }
+    if (!idx.has(norm(concept))) idx.set(norm(concept), concept);
   }
   return idx;
 }
 
+/** Trova i concetti per una parola: [ [concetto, affidabilità 0..1], ... ] */
+function conceptsFor(tok, vocab) {
+  if (!vocab) return [];
+  const hit = vocab.get(tok); if (hit) return [[hit, 1]];
+  const out = new Map(), add = (c, q) => out.set(c, Math.max(out.get(c) ?? 0, q));
+  if (CJK.test(tok)) {                                       // cinese/giapponese: niente spazi, cerco le parole dentro il testo
+    for (const [w, c] of vocab) if (CJK.test(w) && tok.includes(w)) add(c, 1);
+    return [...out];
+  }
+  const tries = [tok];
+  if (tok.startsWith('ال') && tok.length > 4) tries.push(tok.slice(2));         // arabo: articolo
+  for (const t of tries) for (const e of ENDS) if (t.endsWith(e) && t.length - e.length >= 3) {
+    const b = t.slice(0, -e.length);
+    for (const x of [b, b + 'o', b + 'a', b + 'e', b + 'i', b + 's']) { const c = vocab.get(x); if (c) add(c, 0.95); }
+  }
+  if (out.size) return [...out];
+  for (const [w, c] of vocab) {
+    if (w.length < 4 || CJK.test(w)) continue;
+    const cp = commonPrefix(tok, w);
+    if (cp >= 4 && cp >= w.length - 1) add(c, 0.9);                        // gattone, fiorellini, alberello
+    else if (tok.length >= 4 && w.startsWith(tok)) add(c, 0.75);           // parola a metà: «farf»
+  }
+  if (out.size) return [...out];
+  const max = tok.length >= 8 ? 2 : tok.length >= 4 ? 1 : 0;              // errori di battitura
+  // con 4 lettere solo una lettera mancante («gato» → gatto), non sostituita («case» ≠ «casa»)
+  if (max) for (const [w, c] of vocab) if (!CJK.test(w) && (tok.length > 4 || w.length === 5) && editDistance(tok, w, max) <= max) add(c, 0.8);
+  return [...out];
+}
+
+let _pq = { key: null, val: null };
+/** Analizza la ricerca: termini riconosciuti e parole sconosciute. */
+export function parseQuery(query, ctx = {}) {
+  const key = query;
+  if (_pq.key === key && _pq.vocab === ctx.vocab && _pq.cn === ctx.countryIndex) return _pq.val;
+  let q = ` ${norm(query).replace(/[.,;:!?¿¡"'«»()[\]{}/\\+*_|-]+/g, ' ').replace(/\s+/g, ' ').trim()} `;
+  const terms = [], unknown = [];
+  // frasi di più parole del vocabolario («babbo natale», «arco iris», «light blue»)
+  if (ctx.vocab) {
+    const phrases = ctx.vocab._phrases ??= [...ctx.vocab.keys()].filter((w) => w.includes(' ')).sort((a, b) => b.length - a.length);
+    for (const p of phrases) if (q.includes(` ${p} `)) { terms.push({ text: p, concepts: [[ctx.vocab.get(p), 1]] }); q = q.replace(` ${p} `, ' '); }
+  }
+  for (const tok of q.split(' ').filter(Boolean)) {
+    if (STOP.has(tok) && !ctx.vocab?.has(tok)) continue;
+    const concepts = conceptsFor(tok, ctx.vocab);
+    const t = { text: tok, concepts };
+    const likeId = /\d/.test(tok) || (ctx.groups ? [...ctx.groups].some((g) => g.startsWith(tok) || tok.startsWith(g)) : /^[a-z]{1,4}$/.test(tok));
+    if (!concepts.length && !likeId && !(ctx.countryIndex && countryMatch(tok, ctx.countryIndex))) unknown.push(tok);
+    terms.push(t);
+  }
+  const val = { terms, unknown };
+  _pq = { key, vocab: ctx.vocab, cn: ctx.countryIndex, val };
+  return val;
+}
+
+/** Indice delle nazioni: codice -> nomi normalizzati (in tutte le lingue del sito). */
+export function buildCountryIndex(codes, langs) {
+  const idx = new Map();
+  for (const cc of codes) {
+    const names = new Set([cc.toLowerCase()]);
+    for (const l of langs) { try { const n = new Intl.DisplayNames([l], { type: 'region' }).of(cc); if (n && n !== cc) names.add(norm(n)); } catch { /* lingua non supportata */ } }
+    idx.set(cc, [...names]);
+  }
+  return idx;
+}
+function countryMatch(tok, idx, codes) {
+  for (const [cc, names] of idx) {
+    if (codes && !codes.includes(cc)) continue;
+    if (tok.length === 2 ? tok === cc.toLowerCase() : names.some((n) => n.startsWith(tok) || n.split(' ').some((p) => p.length >= 4 && p === tok) || (tok.length >= 5 && editDistance(tok, n, 1) <= 1))) return true;
+  }
+  return false;
+}
+
 /** Punteggio di pertinenza (0 = non corrisponde). tags: {STxxx: {concept: score}} */
 export function searchScore(stone, query, ctx) {
-  const toks = norm(query).split(/\s+/).filter(Boolean);
-  if (!toks.length) return 1;
-  let total = 0;
+  const { terms, unknown } = parseQuery(query, ctx);
+  if (!terms.length) return query.trim() ? 0 : 1;
+  let total = 0, hits = 0;
   const id = norm(stone.id);
   const stoneTags = ctx.tags?.[stone.id] ?? {};
-  for (const tok of toks) {
+  for (const { text: tok, concepts } of terms) {
     let best = 0;
     if (id === tok) best = 100;
     else if (id.startsWith(tok)) best = 85;
-    else if (id.includes(tok)) best = 60;
+    else if (tok.length >= 2 && id.includes(tok)) best = 60;
     else if (/^\d+$/.test(tok) && id.replace(/\D/g, '').replace(/^0+/, '') === tok.replace(/^0+/, '')) best = 70;
-    if (!best) {
-      const stem = tok.length > 3 ? tok.replace(/(i|e|a|o|s|es)$/, '') : tok;
-      const concept = ctx.vocab?.get(tok) ?? ctx.vocab?.get(stem) ?? ctx.vocab?.get(stem + 'o') ?? ctx.vocab?.get(stem + 'a');
-      if (concept) {
-        const sc = stoneTags[concept] ?? 0;
-        if (sc > 0) best = 40 + sc * 50;
-        const parent = ctx.parents?.get(concept);   // es. 'animali' contiene 'gatto'
-        if (!best && ctx.children?.has(concept)) {
-          for (const ch of ctx.children.get(concept)) if ((stoneTags[ch] ?? 0) > 0) best = Math.max(best, 40 + stoneTags[ch] * 50);
-        }
-        void parent;
-      }
+    for (const [concept, q] of concepts) {
+      let sc = stoneTags[concept] ?? 0;
+      const kids = ctx.children?.get(concept);                // es. «animali» contiene «gatto»
+      if (kids) for (const ch of kids) sc = Math.max(sc, stoneTags[ch] ?? 0);
+      if (sc > 0) best = Math.max(best, (40 + sc * 50) * q);
     }
-    if (!best && tok.length >= 2) {
-      const names = ctx.countryNames?.(stone) ?? [];
-      if (names.some((n) => n.startsWith(tok))) best = 30;
+    if (!best && tok.length >= 2 && !concepts.length) {
+      if (ctx.countryIndex) { if (countryMatch(tok, ctx.countryIndex, stone.cc)) best = 30; }
+      else if ((ctx.countryNames?.(stone) ?? []).some((n) => n.startsWith(tok))) best = 30;
     }
-    if (!best) return 0;          // tutte le parole devono corrispondere
-    total += best;
+    if (best) { hits++; total += best; }
   }
-  return total / toks.length;
+  if (!hits) return 0;
+  return total / Math.max(1, terms.length - unknown.length);
 }
 
 export function filterStones(stones, f, query = '', ctx = {}) {

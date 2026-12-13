@@ -573,3 +573,11 @@ svg.viz{width:100%;height:auto;display:block;overflow:visible}
 .face-tip p{margin:0 0 8px}
 .face-tip .row{display:flex;gap:8px;flex-wrap:wrap}
 .face-kept{color:#9a5b00}
+/* ricerca: parole non riconosciute e suggerimenti (sotto la barra di ricerca) */
+.searchbox{position:relative}
+.q-hint{position:absolute;top:calc(100% + 6px);inset-inline:0;z-index:1200;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.q-hint[hidden]{display:none}
+.q-hint .q-try{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.q-hint .q-try span{color:var(--muted)}
+.q-hint .chip{font-size:13px}
+@media (max-width:899px){.q-hint{position:fixed;top:calc(var(--top) + 6px);inset-inline:8px}}

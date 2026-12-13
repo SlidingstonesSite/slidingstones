@@ -362,5 +362,10 @@
 "submit.faces_keep": "Dejar así",
 "submit.faces_kept": "Has dejado las caras visibles: un administrador revisará la foto antes de publicarla.",
 "submit.faces_back": "Volver a la foto",
-"submit.faces_tip_1": "Parece que en la foto hay una cara. Te recomendamos cubrirla: si se aprueba, la foto será visible para todos."
+"submit.faces_tip_1": "Parece que en la foto hay una cara. Te recomendamos cubrirla: si se aprueba, la foto será visible para todos.",
+"search.unknown_1": "No reconozco {w}: busco con las demás palabras.",
+"search.unknown": "No reconozco estas palabras: {w}. Busco con las demás.",
+"search.none": "No se encontraron piedras para esta búsqueda.",
+"search.try": "Prueba con:",
+"search.unknown_all": "No reconozco {w}."
 }

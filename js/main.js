@@ -1,6 +1,6 @@
 import { CONFIG } from './config.js';
 import { $, $$, h, toast, debounce, isMobile } from './util.js';
-import { initI18n, setLang, onLangChange, t, nf, fmtDist, fillLangSelect, toggleUnits, countryName } from './i18n.js';
+import { initI18n, setLang, onLangChange, t, nf, fmtDist, fillLangSelect, toggleUnits } from './i18n.js';
 import * as C from './core.js';
 import * as M from './map.js';
 import { initPanel, rebuildLabels, renderResults, renderSummary, renderSelBar, syncInputs, refreshSortOptions, conceptLabel, tagCounts } from './panel.js';
@@ -19,13 +19,22 @@ async function loadJson(url, optional = false) {
   catch (e) { if (optional) return null; throw e; }
 }
 
+const LANGS = ['it', 'en', 'fr', 'de', 'es', 'pt', 'pl', 'ru', 'zh', 'ja', 'ar'];
+let _ctx = null;
 function ctx() {
-  return { tags: app.tags, vocab: app.vocab, children: app.children, countryNames: (s) => s.cc.map((c) => C.norm(countryName(c))).concat(s.cc.map((c) => c.toLowerCase())) };
+  if (!_ctx || _ctx.tags !== app.tags || _ctx.n !== app.stones.length) {
+    _ctx = { tags: app.tags, vocab: app.vocab, children: app.children, n: app.stones.length,
+      groups: new Set(app.stones.map((s) => C.norm(s.g))),
+      countryIndex: C.buildCountryIndex([...new Set(app.stones.flatMap((s) => s.cc))], LANGS) };
+  }
+  return _ctx;
 }
+const queryInfo = () => (app.q.trim() ? C.parseQuery(app.q, ctx()) : null);
 
 function update({ fit = false, keepList = false } = {}) {
   if (!keepList) {
     const r = C.filterStones(app.stones, app.f, app.q, ctx());
+    app.qInfo = queryInfo();
     let sort = app.q.trim() && !app.userSort ? 'relevance' : (app.sort === 'relevance' && !app.q.trim() ? 'last_desc' : app.sort);
     if (sort === 'near' && !app.userPos) sort = 'last_desc';
     app.list = C.sortStones(r.list, sort, r.scores, app.userPos); app.scores = r.scores; app.shown = CONFIG.PAGE_SIZE;
@@ -197,7 +206,7 @@ async function init() {
   app.tags = tags; app.vocabRaw = vocab; app.vocab = C.buildVocabIndex(vocab);
   for (const [c, v] of Object.entries(vocab?.concepts ?? {})) if (v.children) app.children.set(c, new Set(v.children));
 
-  initPanel(app, { update, open: openStone, focus: focusStone });
+  initPanel(app, { update, open: openStone, focus: focusStone, search: (q) => { app.q = q; $('#q').value = q; update({ fit: true }); } });
   initSheet(); initPanels(); initMenu(); initLightbox();
   $('#q').addEventListener('input', debounce((e) => { app.q = e.target.value; if (!app.q.trim()) app.userSort = false; update({ fit: true }); }, 200));
   onLangChange(() => { fillLangSelect(); rebuildLabels(); update({ keepList: true }); });

@@ -362,5 +362,10 @@
 "submit.faces_keep": "So lassen",
 "submit.faces_kept": "Du hast die Gesichter sichtbar gelassen: Ein Administrator prüft das Foto vor der Veröffentlichung.",
 "submit.faces_back": "Zurück zum Foto",
-"submit.faces_tip_1": "Auf dem Foto scheint ein Gesicht zu sein. Wir empfehlen, es abzudecken: Nach der Freigabe ist das Foto für alle sichtbar."
+"submit.faces_tip_1": "Auf dem Foto scheint ein Gesicht zu sein. Wir empfehlen, es abzudecken: Nach der Freigabe ist das Foto für alle sichtbar.",
+"search.unknown_1": "{w} kenne ich nicht: ich suche mit den anderen Wörtern.",
+"search.unknown": "Diese Wörter kenne ich nicht: {w}. Ich suche mit den anderen.",
+"search.none": "Keine Steine für diese Suche gefunden.",
+"search.try": "Versuche:",
+"search.unknown_all": "{w} kenne ich nicht."
 }

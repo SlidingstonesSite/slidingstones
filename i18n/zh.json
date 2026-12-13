@@ -362,5 +362,10 @@
 "submit.faces_keep": "保持不变",
 "submit.faces_kept": "你保留了可见的人脸：管理员会在发布前检查照片。",
 "submit.faces_back": "返回照片",
-"submit.faces_tip_1": "照片中似乎有一张人脸。建议遮挡：通过审核后，照片将对所有人可见。"
+"submit.faces_tip_1": "照片中似乎有一张人脸。建议遮挡：通过审核后，照片将对所有人可见。",
+"search.unknown_1": "无法识别 {w}：将用其他词搜索。",
+"search.unknown": "无法识别这些词：{w}。将用其他词搜索。",
+"search.none": "没有找到符合的石头。",
+"search.try": "试试：",
+"search.unknown_all": "无法识别 {w}。"
 }

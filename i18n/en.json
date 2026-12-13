@@ -362,5 +362,10 @@
 "submit.faces_keep": "Leave as is",
 "submit.faces_kept": "You left the faces visible: an administrator will check the photo before publishing it.",
 "submit.faces_back": "Back to the photo",
-"submit.faces_tip_1": "The photo seems to contain a face. We recommend covering it: once approved, the photo will be visible to everyone."
+"submit.faces_tip_1": "The photo seems to contain a face. We recommend covering it: once approved, the photo will be visible to everyone.",
+"search.unknown_1": "I don't recognise {w}: searching with the other words.",
+"search.unknown": "I don't recognise these words: {w}. Searching with the others.",
+"search.none": "No stones found for this search.",
+"search.try": "Try:",
+"search.unknown_all": "I don't recognise {w}."
 }

@@ -362,5 +362,10 @@
 "submit.faces_keep": "このままにする",
 "submit.faces_kept": "顔を隠さずに残しました。公開前に管理者が写真を確認します。",
 "submit.faces_back": "写真に戻る",
-"submit.faces_tip_1": "写真に顔が写っているようです。承認後は誰でも見られるため、隠すことをおすすめします。"
+"submit.faces_tip_1": "写真に顔が写っているようです。承認後は誰でも見られるため、隠すことをおすすめします。",
+"search.unknown_1": "{w} は認識できません。ほかの言葉で検索します。",
+"search.unknown": "次の言葉は認識できません：{w}。ほかの言葉で検索します。",
+"search.none": "この検索に合う石はありません。",
+"search.try": "おすすめ：",
+"search.unknown_all": "{w} は認識できません。"
 }

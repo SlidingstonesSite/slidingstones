@@ -362,5 +362,10 @@
 "submit.faces_keep": "Zostaw tak",
 "submit.faces_kept": "Twarze pozostały widoczne: administrator sprawdzi zdjęcie przed publikacją.",
 "submit.faces_back": "Wróć do zdjęcia",
-"submit.faces_tip_1": "Na zdjęciu prawdopodobnie widać twarz. Zalecamy jej zakrycie: po zatwierdzeniu zdjęcie będzie widoczne dla wszystkich."
+"submit.faces_tip_1": "Na zdjęciu prawdopodobnie widać twarz. Zalecamy jej zakrycie: po zatwierdzeniu zdjęcie będzie widoczne dla wszystkich.",
+"search.unknown_1": "Nie rozpoznaję {w}: szukam po pozostałych słowach.",
+"search.unknown": "Nie rozpoznaję tych słów: {w}. Szukam po pozostałych.",
+"search.none": "Brak kamieni dla tego wyszukiwania.",
+"search.try": "Spróbuj:",
+"search.unknown_all": "Nie rozpoznaję {w}."
 }

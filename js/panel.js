@@ -144,10 +144,25 @@ export function renderSummary() {
   $('#btn-reset').hidden = !act;
 }
 
+/** Sotto la barra di ricerca: parole non riconosciute e, se non trova nulla, cosa si può cercare. */
+function renderQHint() {
+  const box = $('#q-hint'); if (!box) return;
+  const qi = app.qInfo, parts = [];
+  if (qi?.unknown.length) parts.push(h('div', {}, t(qi.unknown.length === qi.terms.length ? 'search.unknown_all' : qi.unknown.length === 1 ? 'search.unknown_1' : 'search.unknown', { w: qi.unknown.map((w) => `«${w}»`).join(', ') })));
+  if (app.q.trim() && !app.list.length) {
+    parts.push(h('div', {}, t('search.none')));
+    const cnt = tagCounts(), col = app.children.get('colori') ?? new Set();
+    const top = [...cnt.keys()].filter((c) => c !== 'colori' && !col.has(c)).sort((a, b) => cnt.get(b) - cnt.get(a)).slice(0, 8);
+    if (top.length) parts.push(h('div', { class: 'q-try' }, h('span', {}, t('search.try')), ...top.map((c) => h('button', { type: 'button', class: 'chip', onclick: () => hooks.search(conceptLabel(c)) }, conceptLabel(c)))));
+  }
+  box.replaceChildren(...parts); box.hidden = !parts.length;
+}
+
 export function renderResults() {
   const ol = $('#results'); ol.replaceChildren();
   const slice = app.list.slice(0, app.shown);
-  if (!slice.length) { ol.append(h('li', { class: 'hint' }, t('list.empty'))); }
+  renderQHint();
+  if (!slice.length) ol.append(h('li', { class: 'hint' }, t(app.q.trim() ? 'search.none' : 'list.empty')));
   for (const s of slice) {
     const last = s.stops.at(-1), img = safeUrl(last.img);
     const cb = h('input', { type: 'checkbox', checked: app.selected.has(s.id), 'aria-label': t('stone.select') + ' ' + s.id });

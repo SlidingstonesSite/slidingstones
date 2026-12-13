@@ -99,3 +99,26 @@ test('rotazione libera: il ritaglio resta dentro l’immagine', () => {
   const a45 = Math.PI / 4, fit = C.fitRectInside({ x: -W / 2, y: -H / 2, w: W, h: H }, a45, W, H);
   assert.ok(fit.w < W * 0.8);   // a 45° il rettangolo si riduce parecchio
 });
+
+test('ricerca: plurali, diminutivi, errori, frasi, lingue, parole di contorno, OR', () => {
+  const vocab = C.buildVocabIndex({ concepts: {
+    gatto: { it: ['gatto', 'gatti', 'gattino'], en: ['cat', 'cats'], ja: ['猫'] },
+    cane: { it: ['cane', 'cani'], en: ['dog'], ja: ['犬'] },
+    farfalla: { it: ['farfalla', 'farfalle'], de: ['schmetterling'] },
+    natale: { it: ['natale', 'babbo natale'] },
+  } });
+  const tags = { ST010: { gatto: 0.9 }, ST011: { cane: 0.8 }, ST026: { farfalla: 0.7 }, ST037: { natale: 0.6 } };
+  const ctx = { vocab, tags, children: new Map(), groups: new Set(['st', 'sh']) };
+  const ids = (q) => C.filterStones(S, C.emptyFilters(), q, ctx).list.map((s) => s.id).sort();
+  for (const q of ['gattone', 'gattini', 'gato', 'una pietra con un gatto', 'rock with a cat', '猫']) assert.deepEqual(ids(q), ['ST010'], q);
+  assert.deepEqual(ids('farfala'), ['ST026']);
+  assert.deepEqual(ids('Schmetterlinge'), ['ST026']);
+  assert.deepEqual(ids('babbo natale'), ['ST037']);
+  assert.deepEqual(ids('gatto o cane'), ['ST010', 'ST011']);
+  assert.deepEqual(ids('猫と犬'), ['ST010', 'ST011']);
+  const p = C.parseQuery('gatto zzzqqq', ctx);
+  assert.deepEqual(p.unknown, ['zzzqqq']);
+  assert.deepEqual(ids('gatto zzzqqq'), ['ST010']);      // la parola sconosciuta non blocca la ricerca
+  assert.deepEqual(C.parseQuery('st0', ctx).unknown, []);  // i codici non sono «sconosciuti»
+  assert.equal(C.editDistance('farfala', 'farfalla'), 1);
+});

@@ -362,5 +362,10 @@
 "submit.faces_keep": "Lascia così",
 "submit.faces_kept": "Hai lasciato i volti visibili: un amministratore controllerà la foto prima di pubblicarla.",
 "submit.faces_back": "Torna alla foto",
-"submit.faces_tip_1": "Nella foto sembra esserci un volto. Ti consigliamo di coprirlo: se approvata, la foto sarà visibile a tutti."
+"submit.faces_tip_1": "Nella foto sembra esserci un volto. Ti consigliamo di coprirlo: se approvata, la foto sarà visibile a tutti.",
+"search.unknown_1": "Non riconosco {w}: provo con le altre parole.",
+"search.unknown": "Non riconosco queste parole: {w}. Provo con le altre.",
+"search.none": "Nessuna pietra trovata per questa ricerca.",
+"search.try": "Prova con:",
+"search.unknown_all": "Non riconosco {w}."
 }
