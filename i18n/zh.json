@@ -215,9 +215,9 @@
 "summary.nofilter": "未设置筛选",
 "unit.km": "公里",
 "unit.mi": "英里",
-"view.first": "起点",
-"view.last": "最后位置",
-"view.points": "地图上的点",
+"view.first": "最初",
+"view.last": "最新",
+"view.points": "地图上的位置",
 "view.trails": "路线",
 "view.trails_all": "全部已筛选",
 "view.trails_none": "无",
@@ -335,5 +335,11 @@
 "submit.e_bad_date": "日期无效（不能是将来的日期）。",
 "submit.e_bad_note": "备注含有不允许的字符或链接。",
 "submit.e_note_long": "备注太长了。",
-"submit.note_private": "🔒 仅管理员可见：不会公开发布。"
+"submit.note_private": "🔒 仅管理员可见：不会公开发布。",
+"view.all": "全部移动",
+"view.last_help": "每块石头现在的位置",
+"view.first_help": "每块石头最初被发现的位置",
+"view.all_help": "每块石头的每一站",
+"quick.all_stops": "全部移动",
+"summary.positions": "地图上的位置：{n}"
 }

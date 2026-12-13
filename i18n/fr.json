@@ -215,9 +215,9 @@
 "summary.nofilter": "Aucun filtre actif",
 "unit.km": "km",
 "unit.mi": "mi",
-"view.first": "Départ",
-"view.last": "Dernière position",
-"view.points": "Point sur la carte",
+"view.first": "Première",
+"view.last": "Dernière",
+"view.points": "Positions sur la carte",
 "view.trails": "Parcours",
 "view.trails_all": "Toutes les pierres filtrées",
 "view.trails_none": "Aucun",
@@ -335,5 +335,11 @@
 "submit.e_bad_date": "La date n'est pas valide (elle ne peut pas être dans le futur).",
 "submit.e_bad_note": "La note contient des caractères non autorisés ou un lien.",
 "submit.e_note_long": "La note est trop longue.",
-"submit.note_private": "🔒 Visible uniquement par les administrateurs : elle n’est jamais publiée."
+"submit.note_private": "🔒 Visible uniquement par les administrateurs : elle n’est jamais publiée.",
+"view.all": "Tous les déplacements",
+"view.last_help": "Où se trouve chaque pierre maintenant",
+"view.first_help": "Où chaque pierre a été trouvée la première fois",
+"view.all_help": "Chaque étape de chaque pierre",
+"quick.all_stops": "Tous les déplacements",
+"summary.positions": "{n} positions sur la carte"
 }

@@ -28,7 +28,7 @@ export const moveBucket = (m) => Math.min(MAX_MOVE_BUCKET, Math.max(0, m | 0));
 export function emptyFilters() {
   return {
     createdFrom: '', createdTo: '', lastFrom: '', lastTo: '',
-    stopsMin: '', stopsMax: '', onlyMoved: false, kmMin: 0,
+    stopsMin: '', stopsMax: '', onlyMoved: false, kmMin: 0, points: 'last',
     countries: new Set(), countryMode: 'current', groups: new Set(), tags: new Set(), moves: new Set(),
   };
 }
@@ -40,6 +40,7 @@ export function activeFilterCount(f) {
   if (f.stopsMin !== '' || f.stopsMax !== '') n++;
   if (f.onlyMoved) n++;
   if (f.kmMin) n++;
+  if (f.points && f.points !== 'last') n++;
   if (f.countries.size) n++;
   if (f.groups.size) n++;
   if (f.tags.size) n++;

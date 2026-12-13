@@ -215,9 +215,9 @@
 "summary.nofilter": "No active filters",
 "unit.km": "km",
 "unit.mi": "mi",
-"view.first": "Start",
-"view.last": "Last position",
-"view.points": "Point on the map",
+"view.first": "First",
+"view.last": "Latest",
+"view.points": "Positions on the map",
 "view.trails": "Routes",
 "view.trails_all": "All filtered stones",
 "view.trails_none": "None",
@@ -335,5 +335,11 @@
 "submit.e_bad_date": "The date is not valid (it can't be in the future).",
 "submit.e_bad_note": "The note contains characters that aren't allowed, or a link.",
 "submit.e_note_long": "The note is too long.",
-"submit.note_private": "🔒 Only administrators can see this: it is never published."
+"submit.note_private": "🔒 Only administrators can see this: it is never published.",
+"view.all": "All moves",
+"view.last_help": "Where each stone is now",
+"view.first_help": "Where each stone was first found",
+"view.all_help": "Every stop of every stone",
+"quick.all_stops": "All moves",
+"summary.positions": "{n} positions on the map"
 }

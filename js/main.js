@@ -10,7 +10,7 @@ import { openInfo } from './info.js';
 
 const app = {
   stones: [], byId: new Map(), meta: {}, tags: null, vocabRaw: null, vocab: null, children: new Map(),
-  q: '', sort: 'last_desc', userSort: false, pointMode: 'last', trails: 'selected', userPos: null,
+  q: '', sort: 'last_desc', userSort: false, trails: 'selected', userPos: null,
   f: C.emptyFilters(), selected: new Set(), list: [], scores: new Map(), shown: CONFIG.PAGE_SIZE, view: 'map',
 };
 
@@ -33,7 +33,7 @@ function update({ fit = false, keepList = false } = {}) {
     refreshSortOptions(); $('#sort').value = app.sort;
   }
   renderSummary(); renderResults(); renderSelBar(); buildLegend(); buildQuick();
-  if (!isOpen()) M.renderStones(app.list, { pointMode: app.pointMode, selected: app.selected, trails: app.trails, fit });
+  if (!isOpen()) M.renderStones(app.list, { pointMode: app.f.points, selected: app.selected, trails: app.trails, fit });
   if (app.view === 'stats') drawStats();
 }
 
@@ -63,7 +63,7 @@ function focusStone(id) {
   const s = app.byId.get(id); if (!s) return;
   if (isMobile()) setSheet('closed');
   M.getMap().closePopup();
-  M.focusStone(s, app.pointMode);
+  M.focusStone(s, app.f.points);
 }
 
 function toggleSel(id) { app.selected.has(id) ? app.selected.delete(id) : app.selected.add(id); M.getMap().closePopup(); update({ keepList: true }); }
@@ -93,6 +93,7 @@ function buildQuick() {
     { k: 'near', ico: '📍', on: app.sort === 'near' && !!app.userPos, run: () => (app.sort === 'near' ? (app.sort = 'last_desc', app.userSort = false, update({})) : locate(true)) },
     { k: 'recent', ico: '🆕', on: app.f.lastFrom === recent, run: () => { app.f.lastFrom = app.f.lastFrom === recent ? '' : recent; syncInputs(); update({ fit: true }); } },
     { k: 'moved', ico: '🧳', on: app.f.onlyMoved, run: () => { app.f.onlyMoved = !app.f.onlyMoved; syncInputs(); update({ fit: true }); } },
+    { k: 'all_stops', ico: '👣', on: app.f.points === 'all', run: () => { app.f.points = app.f.points === 'all' ? 'last' : 'all'; update({ fit: true }); } },
     { k: 'far', ico: '🚀', label: '≥ ' + fmtDist(FAR_KM, 0), on: app.f.kmMin === FAR_KM, run: () => { app.f.kmMin = app.f.kmMin === FAR_KM ? 0 : FAR_KM; update({ fit: true }); } },
   ];
   const cnt = app.tags ? tagCounts() : new Map();
@@ -163,7 +164,7 @@ function initMenu() {
   $('#btn-info').addEventListener('click', () => openInfo(app));
   $('#btn-stats').addEventListener('click', () => setView(app.view === 'stats' ? 'map' : 'stats'));
   $('#btn-locate').addEventListener('click', () => locate(false));
-  $('#btn-fit').addEventListener('click', () => M.fitList(app.list, app.pointMode));
+  $('#btn-fit').addEventListener('click', () => M.fitList(app.list, app.f.points));
 }
 
 function setTheme(th) {

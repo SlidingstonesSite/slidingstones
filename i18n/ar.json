@@ -215,9 +215,9 @@
 "summary.nofilter": "لا توجد مرشحات",
 "unit.km": "كم",
 "unit.mi": "ميل",
-"view.first": "البداية",
-"view.last": "آخر موقع",
-"view.points": "نقطة على الخريطة",
+"view.first": "الأول",
+"view.last": "الأخير",
+"view.points": "المواقع على الخريطة",
 "view.trails": "المسارات",
 "view.trails_all": "كل المصفّاة",
 "view.trails_none": "لا شيء",
@@ -335,5 +335,11 @@
 "submit.e_bad_date": "التاريخ غير صالح (لا يمكن أن يكون في المستقبل).",
 "submit.e_bad_note": "الملاحظة تحتوي على رموز غير مسموحة أو رابط.",
 "submit.e_note_long": "الملاحظة طويلة جدًا.",
-"submit.note_private": "🔒 يراها المشرفون فقط: لا تُنشر أبدًا."
+"submit.note_private": "🔒 يراها المشرفون فقط: لا تُنشر أبدًا.",
+"view.all": "كل التنقلات",
+"view.last_help": "مكان كل حجر الآن",
+"view.first_help": "المكان الذي وُجد فيه كل حجر أول مرة",
+"view.all_help": "كل محطة لكل حجر",
+"quick.all_stops": "كل التنقلات",
+"summary.positions": "المواقع على الخريطة: {n}"
 }

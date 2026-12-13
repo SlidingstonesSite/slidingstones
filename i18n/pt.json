@@ -215,9 +215,9 @@
 "summary.nofilter": "Sem filtros ativos",
 "unit.km": "km",
 "unit.mi": "mi",
-"view.first": "Partida",
-"view.last": "Última posição",
-"view.points": "Ponto no mapa",
+"view.first": "Primeira",
+"view.last": "Última",
+"view.points": "Posições no mapa",
 "view.trails": "Percursos",
 "view.trails_all": "Todas as filtradas",
 "view.trails_none": "Nenhum",
@@ -335,5 +335,11 @@
 "submit.e_bad_date": "A data não é válida (não pode ser no futuro).",
 "submit.e_bad_note": "A nota contém caracteres não permitidos ou um link.",
 "submit.e_note_long": "A nota é demasiado longa.",
-"submit.note_private": "🔒 Visível apenas para os administradores: nunca é publicada."
+"submit.note_private": "🔒 Visível apenas para os administradores: nunca é publicada.",
+"view.all": "Todos os movimentos",
+"view.last_help": "Onde cada pedra está agora",
+"view.first_help": "Onde cada pedra foi encontrada pela primeira vez",
+"view.all_help": "Cada paragem de cada pedra",
+"quick.all_stops": "Todos os movimentos",
+"summary.positions": "{n} posições no mapa"
 }

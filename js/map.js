@@ -31,21 +31,25 @@ export function donutSvg(counts, size, label) {
   return `<svg class="donut" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle r="${r}" cx="${c}" cy="${c}" class="donut-bg"/>${arcs}<text x="${c}" y="${c}" dy=".35em" text-anchor="middle" class="donut-n" font-size="${Math.round(size * (label.length > 3 ? 0.21 : label.length > 2 ? 0.25 : 0.32))}">${esc(label)}</text></svg>`;
 }
 
-function dotIcon(s, sel) {
-  const col = moveColor(s.moves);
+/* Con «tutti gli spostamenti» ogni tappa è un segnaposto (stop = indice della tappa): il colore resta quello
+   degli spostamenti della pietra, il numero diventa quello della tappa e le tappe passate sono più piccole. */
+function dotIcon(s, sel, stop = null) {
+  const col = moveColor(s.moves), old = stop !== null && stop < s.stops.length - 1, sz = old ? 20 : 26;
   return L.divIcon({
-    className: '', iconSize: [26, 26], iconAnchor: [13, 13],
-    html: `<span class="stone-pin${sel ? ' sel' : ''}" style="--c:${col}${sel ? ';--s:' + colorFor(s.id) : ''}">${s.moves}</span>`,
+    className: '', iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2],
+    html: `<span class="stone-pin${sel ? ' sel' : ''}${old ? ' old' : ''}" style="--c:${col}${sel ? ';--s:' + colorFor(s.id) : ''}">${stop === null ? s.moves : stop + 1}</span>`,
   });
 }
-function photoIcon(s, sel) {
-  const img = safeUrl(s.stops.at(-1).img);
-  if (!img) return dotIcon(s, sel);
+function photoIcon(s, sel, stop = null) {
+  const img = safeUrl(s.stops[stop ?? s.stops.length - 1].img);
+  if (!img) return dotIcon(s, sel, stop);
   return L.divIcon({
     className: '', iconSize: [54, 54], iconAnchor: [27, 27],
-    html: `<span class="stone-photo${sel ? ' sel' : ''}" style="--c:${moveColor(s.moves)}${sel ? ';--s:' + colorFor(s.id) : ''}"><img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer"><b>${s.moves}</b></span>`,
+    html: `<span class="stone-photo${sel ? ' sel' : ''}" style="--c:${moveColor(s.moves)}${sel ? ';--s:' + colorFor(s.id) : ''}"><img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer"><b>${stop === null ? s.moves : stop + 1}</b></span>`,
   });
 }
+const pointOf = (s, mode) => (mode === 'first' ? s.stops[0] : s.stops.at(-1));
+let allMarkers = [];
 
 export function createMap(hs) {
   handlers = hs;
@@ -90,19 +94,20 @@ function refreshPhotoMode() {
   cluster._featureGroup?.eachLayer((l) => { if (!l.getChildCount && l.options?.stone && b.contains(l.getLatLng())) singles.push(l); });
   const photo = singles.length <= PHOTO_MAX && map.getZoom() >= 8;
   const want = new Set(photo ? singles : []);
-  for (const m of markerById.values()) {
-    const mode = want.has(m) ? 'photo' : 'dot';
-    if (m._mode !== mode) { m._mode = mode; m.setIcon(mode === 'photo' ? photoIcon(m.options.stone, lastSel.has(m.options.stone.id)) : dotIcon(m.options.stone, lastSel.has(m.options.stone.id))); }
+  for (const m of allMarkers) {
+    const mode = want.has(m) ? 'photo' : 'dot', s = m.options.stone, st = m.options.stop ?? null;
+    if (m._mode !== mode) { m._mode = mode; m.setIcon(mode === 'photo' ? photoIcon(s, lastSel.has(s.id), st) : dotIcon(s, lastSel.has(s.id), st)); }
   }
 }
 
-function popupFor(s) {
-  const last = s.stops[s.stops.length - 1];
+function popupFor(s, stop = null) {
+  const last = s.stops[stop ?? s.stops.length - 1];
   const img = safeUrl(last.img);
   return h('div', { class: 'pop' },
     img && h('div', { class: 'pop-img' }, h('img', { src: img, alt: s.id, loading: 'lazy', referrerpolicy: 'no-referrer' })),
     h('h3', {}, `${flag(last.cc)} ${s.id}`, h('span', { class: 'mv', style: { background: moveColor(s.moves) } }, t('stone.moves_n', { n: s.moves }))),
-    h('p', {}, `${t('stone.stops_n', { n: s.n })} · ${fmtDist(s.km)} · ${fmtDate(last.d, last.a)}`),
+    stop !== null ? h('p', {}, `${t('history.stop')} ${stop + 1}/${s.stops.length} · ${fmtDate(last.d, last.a)}`) : null,
+    h('p', {}, `${t('stone.stops_n', { n: s.n })} · ${fmtDist(s.km)}${stop === null ? ' · ' + fmtDate(last.d, last.a) : ''}`),
     h('div', { class: 'row' },
       h('button', { class: 'p', onclick: () => handlers.onOpen(s.id) }, t('stone.history')),
       h('button', { onclick: () => handlers.onToggle(s.id) }, handlers.isSelected(s.id) ? t('stone.unselect') : t('stone.select'))));
@@ -111,28 +116,34 @@ function popupFor(s) {
 export function renderStones(list, { pointMode, selected, trails, fit }) {
   cluster.clearLayers(); trailLayer.clearLayers(); markerById.clear();
   lastSel = new Set(selected);
-  const markers = [];
-  for (const s of list) {
-    const p = pointMode === 'first' ? s.stops[0] : s.stops[s.stops.length - 1];
-    const m = L.marker([p.lat, p.lon], { icon: dotIcon(s, selected.has(s.id)), title: s.id, keyboard: true, riseOnHover: true, moves: s.moves, stone: s });
+  const markers = [], all = pointMode === 'all';
+  const add = (s, p, stop) => {
+    const m = L.marker([p.lat, p.lon], { icon: dotIcon(s, selected.has(s.id), stop), title: stop === null ? s.id : `${s.id} · ${t('history.stop')} ${stop + 1}/${s.stops.length}`,
+      keyboard: true, riseOnHover: true, moves: s.moves, stone: s, stop, zIndexOffset: stop !== null && stop < s.stops.length - 1 ? -100 : 0 });
     m._mode = 'dot';
-    m.bindPopup(() => popupFor(s), { maxWidth: 260, autoPanPadding: [40, 110] });
-    markerById.set(s.id, m); markers.push(m);
+    m.bindPopup(() => popupFor(s, stop), { maxWidth: 260, autoPanPadding: [40, 110] });
+    markers.push(m); return m;
+  };
+  for (const s of list) {
+    if (all) s.stops.forEach((p, i) => { const m = add(s, p, i); if (i === s.stops.length - 1) markerById.set(s.id, m); });
+    else markerById.set(s.id, add(s, pointOf(s, pointMode), null));
   }
+  allMarkers = markers;
   cluster.addLayers(markers);
   const showTrailsFor = trails === 'none' ? [] : trails === 'selected' ? list.filter((s) => selected.has(s.id)) : list.slice(0, handlers.maxTrails);
-  for (const s of showTrailsFor) drawTrail(s, trailLayer);
+  for (const s of showTrailsFor) drawTrail(s, trailLayer, false, -1, all);
   if (fit && list.length) fitList(list, pointMode);
   setTimeout(refreshPhotoMode, 50);
 }
 
 export function fitList(list, pointMode = 'last') {
   if (!list.length) return;
-  const b = L.latLngBounds(list.map((s) => (pointMode === 'first' ? s.stops[0] : s.stops.at(-1))).map((p) => [p.lat, p.lon]));
+  const pts = pointMode === 'all' ? list.flatMap((s) => s.stops) : list.map((s) => pointOf(s, pointMode));
+  const b = L.latLngBounds(pts.map((p) => [p.lat, p.lon]));
   map.fitBounds(b.pad(0.15), { maxZoom: 12, animate: false });
 }
 
-function drawTrail(s, layer, numbered = false, active = -1) {
+function drawTrail(s, layer, numbered = false, active = -1, lineOnly = false) {
   const col = colorFor(s.id);
   const pts = s.stops.map((p) => [p.lat, p.lon]);
   L.polyline(pts, { color: col, weight: 3.5, opacity: 0.85, dashArray: '8 6', lineJoin: 'round' }).addTo(layer);
@@ -144,14 +155,14 @@ function drawTrail(s, layer, numbered = false, active = -1) {
         icon: L.divIcon({ className: '', iconSize: on ? [30, 30] : [22, 22], iconAnchor: on ? [15, 15] : [11, 11], html: `<div class="stop-pin ${on ? 'on' : ''}" style="background:${col}">${i + 1}</div>` }),
         zIndexOffset: on ? 1000 : 0, keyboard: false,
       }).on('click', () => handlers.onStopClick?.(i)).addTo(layer);
-    } else {
+    } else if (!lineOnly) {
       L.circleMarker([p.lat, p.lon], { radius: last ? 6 : 4, color: '#fff', weight: 2, fillColor: col, fillOpacity: 1 }).addTo(layer);
     }
   });
 }
 
 export function focusStone(s, pointMode) {
-  const p = pointMode === 'first' ? s.stops[0] : s.stops.at(-1);
+  const p = pointOf(s, pointMode);
   const m = markerById.get(s.id);
   if (!m) { map.setView([p.lat, p.lon], 12); return; }
   cluster.zoomToShowLayer(m, () => m.openPopup());

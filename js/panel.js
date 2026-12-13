@@ -17,7 +17,6 @@ export function initPanel(appState, hs) {
   $$('input[name=cmode]').forEach((r) => r.addEventListener('change', (e) => { f().countryMode = e.target.value; buildCountries(); hooks.update({ fit: true }); }));
   on('#f-csearch', 'input', debounce(buildCountries, 120));
   on('#sort', 'change', (e) => { app.sort = e.target.value; app.userSort = true; hooks.update({}); });
-  on('#pointmode', 'change', (e) => { app.pointMode = e.target.value; hooks.update({ fit: true }); });
   on('#trails', 'change', (e) => { app.trails = e.target.value; hooks.update({}); });
   on('#btn-reset', 'click', () => { app.f = emptyFilters(); app.q = ''; $('#q').value = ''; syncInputs(); hooks.update({ fit: true }); });
   on('#btn-sel-all', 'click', () => { app.list.slice(0, CONFIG.MAX_TRAILS).forEach((s) => app.selected.add(s.id)); hooks.update({}); });
@@ -88,6 +87,12 @@ function buildPresets() {
     b._match = () => k === 'preset.all' ? !app.f.lastFrom && !app.f.lastTo && !app.f.createdFrom && !app.f.createdTo : !app.f.lastTo && !app.f.createdFrom && !app.f.createdTo && app.f.lastFrom === v.lastFrom;
     box.append(b);
   }
+  const pts = $('#points-presets'); pts.replaceChildren();
+  for (const v of POINT_MODES) {
+    const b = h('button', { class: 'chip', type: 'button', title: t('view.' + v + '_help'), onclick: () => { app.f.points = v; hooks.update({ fit: true }); } }, t('view.' + v));
+    b._match = () => (app.f.points || 'last') === v;
+    pts.append(b);
+  }
   const km = $('#km-presets'); km.replaceChildren();
   for (const v of KM_STEPS) {
     const b = h('button', { class: 'chip', type: 'button', onclick: () => { app.f.kmMin = v; hooks.update({ fit: true }); } }, v ? '≥ ' + fmtDist(v, 0) : t('filters.km_any'));
@@ -98,9 +103,10 @@ function buildPresets() {
 }
 
 export const KM_STEPS = [0, 10, 100, 500, 1000];
+export const POINT_MODES = ['last', 'first', 'all'];   // ultima posizione · prima · tutti gli spostamenti
 /** Evidenzia le scelte rapide attive: le scorciatoie sopra la mappa usano gli stessi filtri. */
 export function refreshPresets() {
-  for (const b of document.querySelectorAll('#date-presets .chip, #km-presets .chip')) b.setAttribute('aria-pressed', String(!!b._match?.()));
+  for (const b of document.querySelectorAll('#date-presets .chip, #km-presets .chip, #points-presets .chip')) b.setAttribute('aria-pressed', String(!!b._match?.()));
 }
 
 export function buildCountries() {
@@ -133,7 +139,8 @@ export function renderSummary() {
   refreshPresets();
   const el = $('#summary'); el.replaceChildren(
     h('span', {}, t('summary.count', { n: nf(n), total: nf(total) })),
-    h('small', {}, act ? t('summary.filters', { n: act }) : t('summary.nofilter')));
+    h('small', {}, act ? t('summary.filters', { n: act }) : t('summary.nofilter')),
+    ...(app.f.points === 'all' ? [h('small', {}, t('summary.positions', { n: nf(app.list.reduce((a, s) => a + s.stops.length, 0)) }))] : []));
   $('#btn-reset').hidden = !act;
 }
 

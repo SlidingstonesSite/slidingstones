@@ -215,9 +215,9 @@
 "summary.nofilter": "Brak aktywnych filtrów",
 "unit.km": "km",
 "unit.mi": "mi",
-"view.first": "Start",
-"view.last": "Ostatnia pozycja",
-"view.points": "Punkt na mapie",
+"view.first": "Pierwsza",
+"view.last": "Ostatnia",
+"view.points": "Pozycje na mapie",
 "view.trails": "Trasy",
 "view.trails_all": "Wszystkie przefiltrowane",
 "view.trails_none": "Brak",
@@ -335,5 +335,11 @@
 "submit.e_bad_date": "Data jest nieprawidłowa (nie może być z przyszłości).",
 "submit.e_bad_note": "Notatka zawiera niedozwolone znaki lub link.",
 "submit.e_note_long": "Notatka jest za długa.",
-"submit.note_private": "🔒 Widoczna tylko dla administratorów: nigdy nie jest publikowana."
+"submit.note_private": "🔒 Widoczna tylko dla administratorów: nigdy nie jest publikowana.",
+"view.all": "Wszystkie przemieszczenia",
+"view.last_help": "Gdzie jest teraz każdy kamień",
+"view.first_help": "Gdzie każdy kamień znaleziono po raz pierwszy",
+"view.all_help": "Każdy przystanek każdego kamienia",
+"quick.all_stops": "Wszystkie przemieszczenia",
+"summary.positions": "Pozycje na mapie: {n}"
 }

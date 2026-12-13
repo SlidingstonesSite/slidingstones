@@ -215,9 +215,9 @@
 "summary.nofilter": "Keine aktiven Filter",
 "unit.km": "km",
 "unit.mi": "mi",
-"view.first": "Start",
-"view.last": "Letzte Position",
-"view.points": "Punkt auf der Karte",
+"view.first": "Erste",
+"view.last": "Letzte",
+"view.points": "Positionen auf der Karte",
 "view.trails": "Routen",
 "view.trails_all": "Alle gefilterten Steine",
 "view.trails_none": "Keine",
@@ -335,5 +335,11 @@
 "submit.e_bad_date": "Das Datum ist ungültig (es darf nicht in der Zukunft liegen).",
 "submit.e_bad_note": "Die Notiz enthält unzulässige Zeichen oder einen Link.",
 "submit.e_note_long": "Die Notiz ist zu lang.",
-"submit.note_private": "🔒 Nur für Administratoren sichtbar: wird nie veröffentlicht."
+"submit.note_private": "🔒 Nur für Administratoren sichtbar: wird nie veröffentlicht.",
+"view.all": "Alle Ortswechsel",
+"view.last_help": "Wo jeder Stein jetzt ist",
+"view.first_help": "Wo jeder Stein zuerst gefunden wurde",
+"view.all_help": "Jede Station jedes Steins",
+"quick.all_stops": "Alle Ortswechsel",
+"summary.positions": "{n} Positionen auf der Karte"
 }

@@ -215,9 +215,9 @@
 "summary.nofilter": "フィルターなし",
 "unit.km": "km",
 "unit.mi": "マイル",
-"view.first": "出発地",
-"view.last": "最後の位置",
-"view.points": "地図上の点",
+"view.first": "最初",
+"view.last": "最新",
+"view.points": "地図上の位置",
 "view.trails": "ルート",
 "view.trails_all": "絞り込み結果すべて",
 "view.trails_none": "なし",
@@ -335,5 +335,11 @@
 "submit.e_bad_date": "日付が正しくありません（未来の日付は不可）。",
 "submit.e_bad_note": "メモに使えない文字かリンクが含まれています。",
 "submit.e_note_long": "メモが長すぎます。",
-"submit.note_private": "🔒 管理者のみが閲覧できます。公開されることはありません。"
+"submit.note_private": "🔒 管理者のみが閲覧できます。公開されることはありません。",
+"view.all": "すべての移動",
+"view.last_help": "各石の現在地",
+"view.first_help": "各石が最初に見つかった場所",
+"view.all_help": "各石のすべての立ち寄り地点",
+"quick.all_stops": "すべての移動",
+"summary.positions": "地図上の位置：{n}"
 }

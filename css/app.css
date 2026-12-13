@@ -392,6 +392,10 @@ table.t button{all:unset;cursor:pointer;color:var(--accent);text-decoration:unde
   .fab:active{transform:translateX(-50%) scale(.97)}
   #app:has(#history:not([hidden])) .map-tools{inset-inline-end:calc(var(--panelw) + 2*var(--gap))}
   #app:has(#history:not([hidden])) .fab{display:none}
+  /* pannello aperto: il pulsante «Aggiungi» va a destra per non coprire la legenda */
+  #app:has(#sidebar:not([data-panel=""])) .fab{inset-inline-start:auto;inset-inline-end:calc(var(--gap) + 58px);transform:none}
+  #app:has(#sidebar:not([data-panel=""])) .fab:hover{transform:translateY(-1px)}
+  #app:has(#sidebar:not([data-panel=""])) .fab:active{transform:scale(.97)}
 }
 @media (max-width:899px){
   #topbar{padding:0 4px 0 8px}
@@ -553,3 +557,5 @@ svg.viz{width:100%;height:auto;display:block;overflow:visible}
 .note-foot{display:flex;justify-content:space-between;gap:8px;margin-top:4px}
 .err-inline{color:#c62828;font-weight:600}
 .conf-note{white-space:pre-wrap;overflow-wrap:anywhere;font-style:italic}
+.stone-pin.old{width:20px;height:20px;border-width:2px;font:800 10px/16px system-ui,sans-serif;opacity:.88}
+.chips.seg .chip[aria-pressed=true]{font-weight:700}
