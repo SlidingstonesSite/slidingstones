@@ -401,7 +401,7 @@ table.t button{all:unset;cursor:pointer;color:var(--accent);text-decoration:unde
   #topbar{padding:0 4px 0 8px}
   .top-actions .btn.icon{width:36px;min-height:36px}
   .quick{top:calc(var(--top) + 8px);inset-inline:8px}
-  .map-tools{inset-inline-end:10px;top:calc(var(--top) + 54px)}
+  .map-tools{inset-inline-end:21px;bottom:164px}  /* in basso a destra, sopra il pulsante «＋» */
   .fab{inset-inline-end:14px;bottom:96px;height:56px;width:56px;padding:0;justify-content:center}
   .fab .lbl{display:none}
   .fab .plus{font-size:28px}
