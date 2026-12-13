@@ -7,7 +7,7 @@ import { exifGps, ID_OK, parseCoordInput } from './imgproc.js';
 
 const CONSENT_VERSION = '2026-12-v1';
 const L = window.L;
-const MAX_UPLOAD = 2_500_000;
+const MAX_UPLOAD = 1_700_000;
 
 export async function openSubmit(app) {
   const root = $('#submit-root');
@@ -145,7 +145,12 @@ export async function openSubmit(app) {
     if (!st.token) return void (err.textContent = t('submit.err_captcha'));
     st.busy = true; btnNext.disabled = true; btnBack.disabled = true; err.textContent = t('submit.sending');
     try {
-      const out = await st.editor.export({ maxEdge: 1600, quality: 0.9 });
+      // comprime finché sta nel limite (il server accetta al massimo ~1,8 MB)
+      let out = null;
+      for (const [edge, q] of [[1600, 0.9], [1600, 0.8], [1400, 0.75], [1200, 0.7], [1000, 0.65]]) {
+        out = await st.editor.export({ maxEdge: edge, quality: q });
+        if (out.blob.size <= MAX_UPLOAD) break;
+      }
       if (out.blob.size > MAX_UPLOAD) throw new Error('too_big');
       const fd = new FormData();
       fd.set('stone_id', st.id); fd.set('lat', String(st.lat)); fd.set('lon', String(st.lon));
