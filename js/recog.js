@@ -54,7 +54,7 @@ function decodeDb(j) {
   return { dim, V, n, M, ids, stops };
 }
 
-/* ---- le stesse 8 viste della pipeline (pipeline/vision.py: dino_views) ---- */
+/* ---- le stesse 12 viste della pipeline (pipeline/vision.py: dino_views) ---- */
 const PAD = 'rgb(124,116,104)';
 function tensorOf(src, sx, sy, sw, sh, ort, pad = false) {
   const c = new OffscreenCanvas(224, 224), g = c.getContext('2d', { willReadFrequently: true });
@@ -86,6 +86,54 @@ function fgBox(hs, dim, g = 16, keep = 0.3) {
   if (!xs.length) return [0, 0, 1, 1];
   return [quantile(xs, 0.05) / g, quantile(ys, 0.05) / g, (quantile(xs, 0.95) + 1) / g, (quantile(ys, 0.95) + 1) / g];
 }
+/** Punteggio «diverso dallo sfondo» per ogni patch (16×16), lisciato 3×3: come saliency() in Python. */
+function saliency(hs, dim, g = 16) {
+  const P = []; for (let i = 0; i < g * g; i++) P.push(unitOf(hs, (1 + i) * dim, dim));
+  const bg = new Float32Array(dim);
+  for (let y = 0; y < g; y++) for (let x = 0; x < g; x++) if (y === 0 || y === g - 1 || x === 0 || x === g - 1) { const p = P[y * g + x]; for (let k = 0; k < dim; k++) bg[k] += p[k]; }
+  let nb = 0; for (let k = 0; k < dim; k++) nb += bg[k] * bg[k]; nb = Math.sqrt(nb) || 1;
+  const sc = P.map((p) => { let s = 0; for (let k = 0; k < dim; k++) s += p[k] * bg[k]; return 1 - s / nb; });
+  const at = (y, x) => sc[Math.min(g - 1, Math.max(0, y)) * g + Math.min(g - 1, Math.max(0, x))];
+  const S = new Float32Array(g * g);
+  for (let y = 0; y < g; y++) for (let x = 0; x < g; x++) { let a = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) a += at(y + dy, x + dx); S[y * g + x] = a / 9; }
+  return S;
+}
+/** Fino a n zone: dal picco, crescita sui vicini sopra soglia; poi la zona si spegne. Come regions() in Python. */
+function regions(S0, n = 2, rel = 0.6, g = 16) {
+  const S = Float32Array.from(S0), out = [], lo = quantile(S0, 0.5);
+  for (let r = 0; r < n; r++) {
+    let best = 0; for (let i = 1; i < S.length; i++) if (S[i] > S[best]) best = i;
+    const peak = S[best]; if (!(peak > lo)) break;
+    const th = lo + rel * (peak - lo), seen = new Set([best]), st = [best];
+    while (st.length) {
+      const c = st.pop(), cy = Math.floor(c / g), cx = c % g;
+      for (const [dy, dx] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const ny = cy + dy, nx = cx + dx, k = ny * g + nx;
+        if (ny >= 0 && ny < g && nx >= 0 && nx < g && !seen.has(k) && S[k] >= th) { seen.add(k); st.push(k); }
+      }
+    }
+    let x0 = g, y0 = g, x1 = 0, y1 = 0;
+    for (const k of seen) { const y = Math.floor(k / g), x = k % g; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + 1); y1 = Math.max(y1, y + 1); }
+    out.push([x0 / g, y0 / g, x1 / g, y1 / g]);
+    for (const k of seen) { const y = Math.floor(k / g), x = k % g; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const yy = y + a, xx = x + b; if (yy >= 0 && yy < g && xx >= 0 && xx < g) S[yy * g + xx] = lo; } }
+  }
+  return out;
+}
+/** Quadrato centrato sulla zona (lato = scale × lato maggiore), fuori dalla foto colore neutro: come sq_crop(). */
+function sqTensor(src, W, H, box, scale, ort, minFrac = 0.12) {
+  const cx = (box[0] + box[2]) / 2 * W, cy = (box[1] + box[3]) / 2 * H;
+  let side = Math.max((box[2] - box[0]) * W, (box[3] - box[1]) * H) * scale;
+  side = Math.min(Math.max(side, minFrac * Math.min(W, H)), Math.max(W, H));
+  const l = cx - side / 2, t = cy - side / 2, k = 224 / side;
+  const c = new OffscreenCanvas(224, 224), g = c.getContext('2d', { willReadFrequently: true });
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.fillStyle = PAD; g.fillRect(0, 0, 224, 224);
+  const sx = Math.max(0, l), sy = Math.max(0, t), ex = Math.min(W, l + side), ey = Math.min(H, t + side);
+  if (ex > sx && ey > sy) g.drawImage(src, sx, sy, ex - sx, ey - sy, (sx - l) * k, (sy - t) * k, (ex - sx) * k, (ey - sy) * k);
+  const px = g.getImageData(0, 0, 224, 224).data, out = new Float32Array(3 * 224 * 224), P = 224 * 224;
+  for (let i = 0; i < P; i++) for (let ch = 0; ch < 3; ch++) out[ch * P + i] = (px[i * 4 + ch] / 255 - MEAN[ch]) / STD[ch];
+  return new ort.Tensor('float32', out, [1, 3, 224, 224]);
+}
 function cropRel(w, h, cx, cy, f) { const s = f * Math.min(w, h); const l = Math.min(Math.max(0, cx * w - s / 2), w - s), t = Math.min(Math.max(0, cy * h - s / 2), h - s); return [Math.round(l), Math.round(t), Math.round(s), Math.round(s)]; }
 
 async function queryViews(blob, ort, sess, dim) {
@@ -100,6 +148,10 @@ async function queryViews(blob, ort, sess, dim) {
   views.push([...fg, true]);
   const out = [];
   for (const [sx, sy, sw, sh, pad] of views) out.push(unitOf(await runDino(sess, tensorOf(bmp, sx, sy, sw, sh, ort, !!pad)), 0, dim));
+  // le 2 zone più «diverse dallo sfondo» (di solito la pietra), da vicino e un po' più larghe
+  let regs = regions(saliency(hs, dim)); if (!regs.length) regs = [[0, 0, 1, 1]];
+  regs = [...regs, ...regs].slice(0, 2);
+  for (const b of regs) for (const sc of [1.4, 2.2]) out.push(unitOf(await runDino(sess, sqTensor(bmp, W, H, b, sc, ort)), 0, dim));
   bmp.close?.();
   return out;
 }
