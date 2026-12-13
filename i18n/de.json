@@ -342,5 +342,21 @@
 "view.all_help": "Jede Station jedes Steins",
 "quick.all_stops": "Alle Ortswechsel",
 "summary.positions": "{n} Positionen auf der Karte",
-"filters.features_any": "Bei mehreren Auswahlen reicht es, wenn der Stein eine davon hat."
+"filters.features_any": "Bei mehreren Auswahlen reicht es, wenn der Stein eine davon hat.",
+"ps.title": "Suche per Foto",
+"ps.btn": "Stein anhand eines Fotos finden",
+"ps.intro": "Fotografiere den Stein (oder wähle ein Foto): Ich zeige dir die ähnlichsten Steine auf der Karte.",
+"ps.privacy": "Das Foto bleibt auf deinem Gerät: Der Vergleich erfolgt hier, nichts wird gesendet.",
+"ps.loading": "Erkennung wird vorbereitet… {p} %",
+"ps.analyzing": "Vergleich mit den Steinen…",
+"ps.results": "Am ähnlichsten",
+"ps.more": "Mehr anzeigen",
+"ps.near": "📍 Meinen Standort zur Verbesserung nutzen",
+"ps.near_on": "Dein Standort verbessert die Ergebnisse",
+"ps.near_photo": "Der im Foto gespeicherte Ort wird genutzt",
+"ps.none": "Keine ähnlichen Steine gefunden.",
+"ps.err": "Erkennung auf diesem Gerät nicht verfügbar.",
+"ps.not_found": "Keiner davon? Vielleicht ist es ein neuer Stein.",
+"ps.add": "Zur Karte hinzufügen",
+"ps.your_photo": "Dein Foto"
 }

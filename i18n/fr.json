@@ -342,5 +342,21 @@
 "view.all_help": "Chaque étape de chaque pierre",
 "quick.all_stops": "Tous les déplacements",
 "summary.positions": "{n} positions sur la carte",
-"filters.features_any": "Si vous en choisissez plusieurs, il suffit que la pierre en ait une."
+"filters.features_any": "Si vous en choisissez plusieurs, il suffit que la pierre en ait une.",
+"ps.title": "Recherche par photo",
+"ps.btn": "Trouver une pierre à partir d'une photo",
+"ps.intro": "Photographiez la pierre (ou choisissez une photo) : je vous montre les pierres les plus proches déjà sur la carte.",
+"ps.privacy": "La photo reste sur votre appareil : la comparaison se fait ici et rien n'est envoyé.",
+"ps.loading": "Préparation de la reconnaissance… {p} %",
+"ps.analyzing": "Comparaison avec les pierres…",
+"ps.results": "Les plus proches",
+"ps.more": "Afficher plus",
+"ps.near": "📍 Utiliser ma position pour améliorer",
+"ps.near_on": "Votre position est utilisée pour affiner les résultats",
+"ps.near_photo": "La position enregistrée dans la photo est utilisée",
+"ps.none": "Aucune pierre similaire trouvée.",
+"ps.err": "Reconnaissance indisponible sur cet appareil.",
+"ps.not_found": "Aucune de celles-ci ? C'est peut-être une nouvelle pierre.",
+"ps.add": "L'ajouter à la carte",
+"ps.your_photo": "Votre photo"
 }

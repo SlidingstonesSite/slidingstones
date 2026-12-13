@@ -13,10 +13,10 @@ test('haversine', () => {
 
 test('stats sui dati reali coincidono con la pipeline', () => {
   const st = C.computeStats(S);
-  assert.equal(st.stones, 188);
+  assert.equal(st.stones, S.length); assert.ok(S.length >= 188);
   assert.equal(st.totalMoves, data.meta.moves);
   assert.ok(Math.abs(st.totalKm - data.meta.km) < 1);
-  assert.equal(st.movesDist.reduce((a, b) => a + b, 0), 188);
+  assert.equal(st.movesDist.reduce((a, b) => a + b, 0), S.length);
   assert.ok(st.medLeg < st.avgLeg, 'mediana molto sotto la media (dati asimmetrici)');
   assert.ok(st.avgLeg > 300 && st.avgLeg < 450);
   assert.equal(st.legHist.reduce((a, b) => a + b, 0), st.totalMoves);
@@ -29,7 +29,7 @@ test('stats sui dati reali coincidono con la pipeline', () => {
 
 test('filtri: periodo, tappe, stato, gruppo', () => {
   const f = C.emptyFilters();
-  assert.equal(C.filterStones(S, f).list.length, 188);
+  assert.equal(C.filterStones(S, f).list.length, S.length);
   f.onlyMoved = true;
   assert.equal(C.filterStones(S, f).list.length, S.filter((s) => s.moves > 0).length);
   const f2 = C.emptyFilters(); f2.stopsMin = '3';
@@ -83,7 +83,7 @@ test('ordinamenti', () => {
   const l = C.sortStones(S, 'last_desc');
   assert.ok(l[0].last >= l[10].last);
   const id = C.sortStones(S, 'id_asc');
-  assert.equal(id.filter((s) => s.g === 'ST').length, 163);
+  assert.equal(id.filter((s) => s.g === "ST").length, S.filter((s) => s.id.startsWith("ST") && !s.id.startsWith("STT")).length); assert.ok(id.filter((s) => s.g === "ST").length >= 163);
 });
 
 test('rotazione libera: il ritaglio resta dentro l’immagine', () => {

@@ -342,5 +342,21 @@
 "view.all_help": "Cada paragem de cada pedra",
 "quick.all_stops": "Todos os movimentos",
 "summary.positions": "{n} posições no mapa",
-"filters.features_any": "Se escolher mais do que uma, basta que a pedra tenha uma delas."
+"filters.features_any": "Se escolher mais do que uma, basta que a pedra tenha uma delas.",
+"ps.title": "Pesquisar por foto",
+"ps.btn": "Encontrar uma pedra a partir de uma foto",
+"ps.intro": "Fotografe a pedra (ou escolha uma foto): mostro-lhe as mais parecidas que já estão no mapa.",
+"ps.privacy": "A foto fica no seu dispositivo: a comparação é feita aqui e nada é enviado.",
+"ps.loading": "A preparar o reconhecimento… {p}%",
+"ps.analyzing": "A comparar com as pedras…",
+"ps.results": "As mais parecidas",
+"ps.more": "Mostrar mais",
+"ps.near": "📍 Usar a minha localização para melhorar",
+"ps.near_on": "A usar a sua localização para melhorar os resultados",
+"ps.near_photo": "A usar a localização guardada na foto",
+"ps.none": "Não encontrei pedras parecidas.",
+"ps.err": "Reconhecimento indisponível neste dispositivo.",
+"ps.not_found": "Não é nenhuma destas? Pode ser uma pedra nova.",
+"ps.add": "Adicioná-la ao mapa",
+"ps.your_photo": "A sua foto"
 }

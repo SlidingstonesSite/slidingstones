@@ -342,5 +342,21 @@
 "view.all_help": "每块石头的每一站",
 "quick.all_stops": "全部移动",
 "summary.positions": "地图上的位置：{n}",
-"filters.features_any": "选择多个时，石头只需具备其中之一。"
+"filters.features_any": "选择多个时，石头只需具备其中之一。",
+"ps.title": "以图搜石",
+"ps.btn": "通过照片查找石头",
+"ps.intro": "拍摄石头（或选择照片）：我会显示地图上最相似的石头。",
+"ps.privacy": "照片保留在你的设备上：比对在本地进行，不会上传。",
+"ps.loading": "正在准备识别… {p}%",
+"ps.analyzing": "正在与石头比对…",
+"ps.results": "最相似",
+"ps.more": "显示更多",
+"ps.near": "📍 使用我的位置提高准确度",
+"ps.near_on": "正在使用你的位置改进结果",
+"ps.near_photo": "正在使用照片中保存的位置",
+"ps.none": "没有找到相似的石头。",
+"ps.err": "此设备无法使用识别功能。",
+"ps.not_found": "都不是？可能是一块新石头。",
+"ps.add": "添加到地图",
+"ps.your_photo": "你的照片"
 }

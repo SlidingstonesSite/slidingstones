@@ -206,6 +206,10 @@ async function init() {
   $('#map-loading').classList.add('done'); setTimeout(() => { $('#map-loading').hidden = true; }, 450);
   route();
 
+  $('#btn-photo-search').addEventListener('click', async () => (await import('./photosearch.js')).openPhotoSearch(app, {
+    onOpen: (id) => { setView('map'); openStone(id); },
+    onAdd: async () => { if (CONFIG.WORKER_URL) (await import('./submit.js')).openSubmit(app); },
+  }));
   if (CONFIG.WORKER_URL) {
     $('#btn-add').hidden = false;
     $('#btn-add').addEventListener('click', async () => (await import('./submit.js')).openSubmit(app));

@@ -342,5 +342,21 @@
 "view.all_help": "Każdy przystanek każdego kamienia",
 "quick.all_stops": "Wszystkie przemieszczenia",
 "summary.positions": "Pozycje na mapie: {n}",
-"filters.features_any": "Jeśli wybierzesz kilka, wystarczy, że kamień ma jedną z nich."
+"filters.features_any": "Jeśli wybierzesz kilka, wystarczy, że kamień ma jedną z nich.",
+"ps.title": "Szukaj po zdjęciu",
+"ps.btn": "Znajdź kamień na podstawie zdjęcia",
+"ps.intro": "Zrób zdjęcie kamienia (lub wybierz zdjęcie): pokażę najbardziej podobne kamienie z mapy.",
+"ps.privacy": "Zdjęcie zostaje na Twoim urządzeniu: porównanie odbywa się tutaj, nic nie jest wysyłane.",
+"ps.loading": "Przygotowuję rozpoznawanie… {p}%",
+"ps.analyzing": "Porównuję z kamieniami…",
+"ps.results": "Najbardziej podobne",
+"ps.more": "Pokaż więcej",
+"ps.near": "📍 Użyj mojej lokalizacji, aby poprawić wyniki",
+"ps.near_on": "Używam Twojej lokalizacji, aby poprawić wyniki",
+"ps.near_photo": "Używam lokalizacji zapisanej w zdjęciu",
+"ps.none": "Nie znaleziono podobnych kamieni.",
+"ps.err": "Rozpoznawanie niedostępne na tym urządzeniu.",
+"ps.not_found": "Żaden z tych? Może to nowy kamień.",
+"ps.add": "Dodaj go do mapy",
+"ps.your_photo": "Twoje zdjęcie"
 }

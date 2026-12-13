@@ -342,5 +342,21 @@
 "view.all_help": "Every stop of every stone",
 "quick.all_stops": "All moves",
 "summary.positions": "{n} positions on the map",
-"filters.features_any": "If you pick more than one, a stone only needs to have one of them."
+"filters.features_any": "If you pick more than one, a stone only needs to have one of them.",
+"ps.title": "Search by photo",
+"ps.btn": "Find a stone from a photo",
+"ps.intro": "Take a picture of the stone (or pick one): I'll show you the most similar stones already on the map.",
+"ps.privacy": "Your photo stays on your device: the comparison happens here and nothing is sent.",
+"ps.loading": "Preparing recognition… {p}%",
+"ps.analyzing": "Comparing with the stones…",
+"ps.results": "Most similar",
+"ps.more": "Show more",
+"ps.near": "📍 Use my location to improve",
+"ps.near_on": "Using your location to improve the results",
+"ps.near_photo": "Using the location saved in the photo",
+"ps.none": "No similar stones found.",
+"ps.err": "Recognition is not available on this device.",
+"ps.not_found": "None of these? It might be a new stone.",
+"ps.add": "Add it to the map",
+"ps.your_photo": "Your photo"
 }

@@ -342,5 +342,21 @@
 "view.all_help": "Ogni tappa di ogni pietra",
 "quick.all_stops": "Tutti gli spostamenti",
 "summary.positions": "{n} posizioni sulla mappa",
-"filters.features_any": "Se ne scegli più di una, basta che la pietra ne abbia una."
+"filters.features_any": "Se ne scegli più di una, basta che la pietra ne abbia una.",
+"ps.title": "Cerca da foto",
+"ps.btn": "Cerca una pietra da foto",
+"ps.intro": "Fotografa la pietra (o scegli una foto): ti mostro quelle più simili già sulla mappa.",
+"ps.privacy": "La foto resta sul tuo dispositivo: il confronto avviene qui e non viene inviata a nessuno.",
+"ps.loading": "Preparo il riconoscimento… {p}%",
+"ps.analyzing": "Confronto con le pietre…",
+"ps.results": "Le più simili",
+"ps.more": "Mostra altre",
+"ps.near": "📍 Usa la mia posizione per migliorare",
+"ps.near_on": "Uso la tua posizione per migliorare i risultati",
+"ps.near_photo": "Uso la posizione salvata nella foto",
+"ps.none": "Non ho trovato pietre simili.",
+"ps.err": "Riconoscimento non disponibile su questo dispositivo.",
+"ps.not_found": "Non è nessuna di queste? Potrebbe essere una pietra nuova.",
+"ps.add": "Aggiungila alla mappa",
+"ps.your_photo": "La tua foto"
 }

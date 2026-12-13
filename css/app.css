@@ -559,3 +559,13 @@ svg.viz{width:100%;height:auto;display:block;overflow:visible}
 .conf-note{white-space:pre-wrap;overflow-wrap:anywhere;font-style:italic}
 .stone-pin.old{width:20px;height:20px;border-width:2px;font:800 10px/16px system-ui,sans-serif;opacity:.88}
 .chips.seg .chip[aria-pressed=true]{font-weight:700}
+/* cerca da foto */
+.ps-btn{flex:none;display:grid;place-items:center;width:32px;height:32px;margin-inline-end:-6px;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
+.ps-btn:hover,.ps-btn:focus-visible{background:var(--accent-soft,rgba(0,0,0,.06));color:var(--accent)}
+.modal.ps{max-width:640px}
+.ps-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.ps-thumb{width:84px;height:84px;object-fit:cover;border-radius:14px;background:var(--panel2);flex:none}
+.ps-head>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.m-card.top{border-color:var(--accent)}
+.ps-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.ps-foot .hint{margin:0}
