@@ -1,16 +1,16 @@
 import { CONFIG } from './config.js';
 import { $, $$, h, toast, debounce, isMobile } from './util.js';
-import { initI18n, setLang, onLangChange, t, nf, fillLangSelect, applyDom, toggleUnits, getLang, countryName } from './i18n.js';
+import { initI18n, setLang, onLangChange, t, nf, fillLangSelect, toggleUnits, countryName } from './i18n.js';
 import * as C from './core.js';
 import * as M from './map.js';
-import { initPanel, rebuildLabels, renderResults, renderSummary, renderSelBar, syncInputs, refreshSortOptions, buildCountries } from './panel.js';
+import { initPanel, rebuildLabels, renderResults, renderSummary, renderSelBar, syncInputs, refreshSortOptions, conceptLabel, tagCounts } from './panel.js';
 import { openHistory, closeHistory, isOpen, initLightbox } from './history.js';
-import { renderStats } from './stats.js';
 import { startGuide, shouldAutoStart } from './guide.js';
+import { openInfo } from './info.js';
 
 const app = {
   stones: [], byId: new Map(), meta: {}, tags: null, vocabRaw: null, vocab: null, children: new Map(),
-  q: '', sort: 'last_desc', userSort: false, pointMode: 'last', trails: 'selected',
+  q: '', sort: 'last_desc', userSort: false, pointMode: 'last', trails: 'selected', userPos: null,
   f: C.emptyFilters(), selected: new Set(), list: [], scores: new Map(), shown: CONFIG.PAGE_SIZE, view: 'map',
 };
 
@@ -26,30 +26,30 @@ function ctx() {
 function update({ fit = false, keepList = false } = {}) {
   if (!keepList) {
     const r = C.filterStones(app.stones, app.f, app.q, ctx());
-    const sort = app.q.trim() && !app.userSort ? 'relevance' : (app.sort === 'relevance' && !app.q.trim() ? 'last_desc' : app.sort);
-    app.list = C.sortStones(r.list, sort, r.scores); app.scores = r.scores; app.shown = CONFIG.PAGE_SIZE;
+    let sort = app.q.trim() && !app.userSort ? 'relevance' : (app.sort === 'relevance' && !app.q.trim() ? 'last_desc' : app.sort);
+    if (sort === 'near' && !app.userPos) sort = 'last_desc';
+    app.list = C.sortStones(r.list, sort, r.scores, app.userPos); app.scores = r.scores; app.shown = CONFIG.PAGE_SIZE;
     if (sort !== app.sort && !app.userSort) { app.sort = sort; }
     refreshSortOptions(); $('#sort').value = app.sort;
   }
-  renderSummary(); renderResults(); renderSelBar();
+  renderSummary(); renderResults(); renderSelBar(); buildLegend(); buildQuick();
   if (!isOpen()) M.renderStones(app.list, { pointMode: app.pointMode, selected: app.selected, trails: app.trails, fit });
   if (app.view === 'stats') drawStats();
-  const sel = $('#legend'); void sel;
 }
 
-function drawStats() {
-  const st = C.computeStats(app.list);
-  renderStats($('#stats'), st, {
+async function drawStats() {
+  const { renderStats } = await import('./stats.js');
+  renderStats($('#stats'), app.list, {
     total: app.stones.length, filtered: app.list.length !== app.stones.length,
-    openStone: (id) => { setView('map'); openStone(id); },
+    openStone: (id) => { setView('map'); openStone(id); }, back: () => setView('map'),
   });
 }
 
 function setView(v) {
-  app.view = v; $('#app').dataset.view = v;
-  $$('.tabs [role=tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+  app.view = v; $('#app').dataset.view = v; document.body.dataset.view = v;
+  $('#btn-stats').setAttribute('aria-pressed', String(v === 'stats'));
   $('#stats').hidden = v !== 'stats';
-  if (v === 'stats') { closeHistory(); drawStats(); history.replaceState(null, '', '#/stats'); }
+  if (v === 'stats') { closeHistory(); drawStats(); history.replaceState(null, '', '#/stats'); $('#stats').scrollTop = 0; }
   else { if (location.hash === '#/stats') history.replaceState(null, '', location.pathname + location.search); setTimeout(M.invalidate, 60); update({}); }
 }
 
@@ -68,9 +68,54 @@ function focusStone(id) {
 
 function toggleSel(id) { app.selected.has(id) ? app.selected.delete(id) : app.selected.add(id); M.getMap().closePopup(); update({ keepList: true }); }
 
+/* ---- legenda: un colore per ogni numero di spostamenti, cliccabile come filtro ---- */
 function buildLegend() {
-  const lg = $('#legend'); lg.replaceChildren();
-  for (const [k, label] of M.legendItems()) lg.append(h('div', {}, h('i', { style: { background: M.MOVE_COLORS[k] } }), label));
+  const lg = $('#legend');
+  const base = C.filterStones(app.stones, { ...app.f, moves: new Set() }, app.q, ctx()).list;
+  const counts = new Array(C.MAX_MOVE_BUCKET + 1).fill(0);
+  for (const s of base) counts[C.moveBucket(s.moves)]++;
+  lg.replaceChildren(h('span', { class: 'lg-title' }, t('legend.title')),
+    ...counts.map((n, b) => {
+      const on = app.f.moves.has(b);
+      return h('button', { type: 'button', class: 'lg-item', 'aria-pressed': on, disabled: !n && !on, title: t('legend.tip', { n: nf(n), m: M.moveLabel(b) }),
+        onclick: () => { on ? app.f.moves.delete(b) : app.f.moves.add(b); update({ fit: true }); } },
+      h('i', { style: { background: M.MOVE_COLORS[b] } }), h('b', {}, M.moveLabel(b)), h('small', {}, nf(n)));
+    }));
+}
+
+/* ---- scorciatoie rapide sotto la ricerca ---- */
+function buildQuick() {
+  const box = $('#quick'); if (!box) return;
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const recent = iso(new Date(Date.now() - 30 * 86400000));
+  const items = [
+    { k: 'near', ico: '📍', on: app.sort === 'near' && !!app.userPos, run: () => (app.sort === 'near' ? (app.sort = 'last_desc', app.userSort = false, update({})) : locate(true)) },
+    { k: 'recent', ico: '🆕', on: app.f.lastFrom === recent, run: () => { app.f.lastFrom = app.f.lastFrom === recent ? '' : recent; syncInputs(); update({ fit: true }); } },
+    { k: 'moved', ico: '🧳', on: app.f.onlyMoved, run: () => { app.f.onlyMoved = !app.f.onlyMoved; syncInputs(); update({ fit: true }); } },
+    { k: 'far', ico: '🚀', on: app.sort === 'km_desc', run: () => { app.sort = app.sort === 'km_desc' ? 'last_desc' : 'km_desc'; app.userSort = app.sort === 'km_desc'; update({}); if (app.sort === 'km_desc') openList(); } },
+  ];
+  const cnt = app.tags ? tagCounts() : new Map();
+  const EMO = { animali: '🐾', natura: '🌿', cielo: '☀️', cuore: '❤️', personaggi: '🙂', mandala: '🌀', scritta: '✍️', feste: '🎉', colori: '🎨', casa: '🏠', musica: '🎵' };
+  const concepts = Object.keys(EMO).filter((c) => cnt.get(c) && c !== 'colori');
+  box.replaceChildren(
+    ...items.map((it) => h('button', { type: 'button', class: 'qchip', 'aria-pressed': it.on, onclick: it.run }, h('span', { 'aria-hidden': 'true' }, it.ico), t('quick.' + it.k))),
+    ...(concepts.length ? [h('span', { class: 'qsep', 'aria-hidden': 'true' })] : []),
+    ...concepts.map((c) => h('button', { type: 'button', class: 'qchip', 'aria-pressed': app.f.tags.has(c),
+      onclick: () => { app.f.tags.has(c) ? app.f.tags.delete(c) : app.f.tags.add(c); syncInputs(); update({ fit: true }); } },
+    h('span', { 'aria-hidden': 'true' }, EMO[c]), conceptLabel(c))));
+}
+
+function openList() { if (isMobile()) setSheet('open'); else setPanel('list'); }
+
+function locate(sortNear = false) {
+  if (!navigator.geolocation) return toast(t('map.no_geo'));
+  toast(t('map.locating'), 1500);
+  navigator.geolocation.getCurrentPosition((p) => {
+    app.userPos = { lat: p.coords.latitude, lon: p.coords.longitude };
+    M.showMe(app.userPos.lat, app.userPos.lon, p.coords.accuracy);
+    if (sortNear) { app.sort = 'near'; app.userSort = true; update({}); openList(); }
+    else update({ keepList: true });
+  }, () => toast(t('map.no_geo')), { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
 }
 
 /* ---- bottom sheet (telefono) ---- */
@@ -114,6 +159,10 @@ function initMenu() {
   $('#btn-guide').addEventListener('click', () => { close(); setView('map'); startGuide(); });
   $('#btn-units').addEventListener('click', () => { toggleUnits(); close(); });
   $('#lang').addEventListener('change', (e) => setLang(e.target.value));
+  $('#btn-info').addEventListener('click', () => openInfo(app));
+  $('#btn-stats').addEventListener('click', () => setView(app.view === 'stats' ? 'map' : 'stats'));
+  $('#btn-locate').addEventListener('click', () => locate(false));
+  $('#btn-fit').addEventListener('click', () => M.fitList(app.list, app.pointMode));
 }
 
 function setTheme(th) {
@@ -128,29 +177,31 @@ function route() {
 
 async function init() {
   const saved = localStorage.getItem('theme');
-  setTheme(saved ?? (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
-  await initI18n(); fillLangSelect();
-  let data;
-  try { data = await loadJson(CONFIG.DATA_URL); }
-  catch { $('#summary').textContent = t('error.load'); return; }
-  app.stones = data.stones; app.meta = data.meta; app.byId = new Map(data.stones.map((s) => [s.id, s]));
-  const [tags, vocab] = await Promise.all([loadJson(CONFIG.TAGS_URL, true), loadJson(CONFIG.VOCAB_URL, true)]);
-  app.tags = tags; app.vocabRaw = vocab; app.vocab = C.buildVocabIndex(vocab);
-  for (const [c, v] of Object.entries(vocab?.concepts ?? {})) if (v.children) app.children.set(c, new Set(v.children));
-
+  document.documentElement.dataset.theme = saved ?? (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+  // La mappa compare subito, con "caricamento in corso" sopra, mentre arrivano i dati.
   M.createMap({
     onOpen: (id) => openStone(id), onToggle: toggleSel, isSelected: (id) => app.selected.has(id), maxTrails: CONFIG.MAX_TRAILS,
     onStopClick: (i) => import('./history.js').then((m) => m.stepTo(i)), onMapClick: () => { if (isMobile()) setSheet('closed'); },
   });
   M.setDark(document.documentElement.dataset.theme === 'dark');
-  buildLegend();
+  const dataP = loadJson(CONFIG.DATA_URL);
+  const extraP = Promise.all([loadJson(CONFIG.TAGS_URL, true), loadJson(CONFIG.VOCAB_URL, true)]);
+  await initI18n(); fillLangSelect();
+  let data;
+  try { data = await dataP; }
+  catch { $('#ml-sub').textContent = t('error.load'); $('#map-loading').classList.add('err'); return; }
+  app.stones = data.stones; app.meta = data.meta; app.byId = new Map(data.stones.map((s) => [s.id, s]));
+  const [tags, vocab] = await extraP;
+  app.tags = tags; app.vocabRaw = vocab; app.vocab = C.buildVocabIndex(vocab);
+  for (const [c, v] of Object.entries(vocab?.concepts ?? {})) if (v.children) app.children.set(c, new Set(v.children));
+
   initPanel(app, { update, open: openStone, focus: focusStone });
   initSheet(); initPanels(); initMenu(); initLightbox();
   $('#q').addEventListener('input', debounce((e) => { app.q = e.target.value; if (!app.q.trim()) app.userSort = false; update({ fit: true }); }, 200));
-  $$('.tabs [role=tab]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
-  onLangChange(() => { fillLangSelect(); buildLegend(); rebuildLabels(); update({ keepList: true }); if (app.view === 'stats') drawStats(); });
+  onLangChange(() => { fillLangSelect(); rebuildLabels(); update({ keepList: true }); });
   window.addEventListener('hashchange', route);
   update({ fit: true });
+  $('#map-loading').classList.add('done'); setTimeout(() => { $('#map-loading').hidden = true; }, 450);
   route();
 
   if (CONFIG.WORKER_URL) {

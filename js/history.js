@@ -47,6 +47,7 @@ function render() {
   const img = safeUrl(p.img);
   const countries = s.cc.map((c) => `${flag(c)} ${countryName(c)}`).join(', ');
   const hero = h('div', { class: 'hero' },
+    img ? h('div', { class: 'hero-bg', style: { backgroundImage: `url("${img}")` }, 'aria-hidden': 'true' }) : null,
     img ? h('img', { src: img, alt: `${s.id} #${idx + 1}`, referrerpolicy: 'no-referrer', onclick: () => openLightbox(img, `${s.id} · ${fmtDate(p.d, p.a)}`) })
       : h('span', { class: 'hint' }, t('history.no_photo')),
     s.stops.length > 1 && h('button', { class: 'nav prev', 'aria-label': t('history.prev'), onclick: () => go(idx - 1) }, '‹'),

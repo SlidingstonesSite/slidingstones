@@ -5,11 +5,14 @@ const KEY = 'guideSeen.v2';
 // Ogni passo punta a un elemento reale dell'interfaccia (se è nascosto viene saltato).
 const STEPS = () => [
   { sel: '.searchbox', k: 'guide.search' },
+  { sel: '#quick', k: 'guide.quick' },
   { sel: isMobile() ? '#sheet-handle' : '#filters', k: 'guide.filters', before: () => { document.dispatchEvent(new CustomEvent(isMobile() ? 'sheet' : 'panel', { detail: isMobile() ? 'open' : 'filters' })); } },
   { sel: '#sort', k: 'guide.sort', before: () => { if (!isMobile()) document.dispatchEvent(new CustomEvent('panel', { detail: 'list' })); } },
+  { sel: '#legend', k: 'guide.legend' },
   { sel: '#map', k: 'guide.map', before: () => { document.dispatchEvent(new CustomEvent(isMobile() ? 'sheet' : 'panel', { detail: isMobile() ? 'closed' : '' })); } },
   { sel: '#results .card:first-child .go, #results .card:first-child', k: 'guide.history', before: () => { document.dispatchEvent(new CustomEvent(isMobile() ? 'sheet' : 'panel', { detail: isMobile() ? 'open' : 'list' })); } },
-  { sel: '#tab-stats', k: 'guide.stats' },
+  { sel: '#btn-stats', k: 'guide.stats' },
+  { sel: '#btn-locate', k: 'guide.locate' },
   { sel: '#btn-add', k: 'guide.add' },
   { sel: '#btn-menu', k: 'guide.menu' },
 ];

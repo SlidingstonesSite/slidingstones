@@ -32,9 +32,10 @@ function buildSort() {
   const sel = $('#sort'); const cur = app.sort; sel.replaceChildren();
   for (const k of SORTS) {
     if (k === 'relevance' && !app.q.trim()) continue;
+    if (k === 'near' && !app.userPos) continue;
     sel.append(h('option', { value: k }, t('sort.' + k)));
   }
-  sel.value = SORTS.includes(cur) && (cur !== 'relevance' || app.q.trim()) ? cur : 'last_desc';
+  sel.value = SORTS.includes(cur) && (cur !== 'relevance' || app.q.trim()) && (cur !== 'near' || app.userPos) ? cur : 'last_desc';
 }
 export const refreshSortOptions = buildSort;
 
@@ -54,18 +55,28 @@ function conceptLabel(c) {
   const w = app.vocabRaw?.concepts?.[c];
   return (w?.[getLang()]?.[0] ?? w?.en?.[0] ?? c);
 }
+export function tagCounts() {
+  const cnt = new Map();
+  for (const tg of Object.values(app.tags ?? {})) for (const c of Object.keys(tg)) cnt.set(c, (cnt.get(c) ?? 0) + 1);
+  for (const [cat, kids] of app.children) {
+    let n = 0; for (const tg of Object.values(app.tags ?? {})) if ([...kids].some((k) => tg[k] > 0)) n++;
+    if (n) cnt.set(cat, n);
+  }
+  return cnt;
+}
 function buildTags() {
   const box = $('#f-tags'); box.replaceChildren();
-  const have = new Set(); for (const tg of Object.values(app.tags ?? {})) for (const c of Object.keys(tg)) have.add(c);
-  const tops = Object.keys(app.vocabRaw?.concepts ?? {}).filter((c) => app.vocabRaw.concepts[c].top || have.has(c));
-  const shown = tops.filter((c) => have.has(c) || (app.children.get(c) && [...app.children.get(c)].some((k) => have.has(k))));
-  $('#sec-tags').hidden = !shown.length;
-  for (const c of shown) {
-    const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': app.f.tags.has(c) }, conceptLabel(c));
+  const cnt = tagCounts();
+  const cats = [...app.children.keys()].filter((c) => cnt.get(c));
+  const singles = [...cnt.keys()].filter((c) => !app.children.has(c)).sort((a, b) => cnt.get(b) - cnt.get(a));
+  $('#sec-tags').hidden = !cnt.size;
+  for (const c of [...cats, ...singles]) {
+    const b = h('button', { class: 'chip' + (app.children.has(c) ? ' cat' : ''), type: 'button', 'aria-pressed': app.f.tags.has(c) }, `${conceptLabel(c)} · ${nf(cnt.get(c))}`);
     b.addEventListener('click', () => { app.f.tags.has(c) ? app.f.tags.delete(c) : app.f.tags.add(c); b.setAttribute('aria-pressed', app.f.tags.has(c)); hooks.update({ fit: true }); });
     box.append(b);
   }
 }
+export { conceptLabel };
 
 function buildPresets() {
   const box = $('#date-presets'); box.replaceChildren();
@@ -108,7 +119,6 @@ export function renderSummary() {
     h('span', {}, t('summary.count', { n: nf(n), total: nf(total) })),
     h('small', {}, act ? t('summary.filters', { n: act }) : t('summary.nofilter')));
   $('#btn-reset').hidden = !act;
-  $('#sec-tags') && null;
 }
 
 export function renderResults() {

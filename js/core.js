@@ -21,11 +21,15 @@ export const mean = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.
 
 export const daysBetween = (d1, d2) => Math.round((Date.parse(d2) - Date.parse(d1)) / 86400000);
 
+/** Spostamenti 0..5 singolarmente, 6 = "6 o più". */
+export const MAX_MOVE_BUCKET = 6;
+export const moveBucket = (m) => Math.min(MAX_MOVE_BUCKET, Math.max(0, m | 0));
+
 export function emptyFilters() {
   return {
     createdFrom: '', createdTo: '', lastFrom: '', lastTo: '',
     stopsMin: '', stopsMax: '', onlyMoved: false,
-    countries: new Set(), countryMode: 'current', groups: new Set(), tags: new Set(),
+    countries: new Set(), countryMode: 'current', groups: new Set(), tags: new Set(), moves: new Set(),
   };
 }
 
@@ -38,6 +42,7 @@ export function activeFilterCount(f) {
   if (f.countries.size) n++;
   if (f.groups.size) n++;
   if (f.tags.size) n++;
+  if (f.moves?.size) n++;
   return n;
 }
 
@@ -45,7 +50,7 @@ export function activeFilterCount(f) {
 export function buildVocabIndex(vocab) {
   const idx = new Map();
   for (const [concept, langs] of Object.entries(vocab?.concepts ?? {})) {
-    for (const words of Object.values(langs)) if (Array.isArray(words)) for (const w of words) idx.set(norm(w), concept);
+    for (const [k, words] of Object.entries(langs)) if (k !== 'children' && Array.isArray(words)) for (const w of words) idx.set(norm(w), concept);
     idx.set(norm(concept), concept);
   }
   return idx;
@@ -92,6 +97,7 @@ export function filterStones(stones, f, query = '', ctx = {}) {
   const scores = new Map();
   for (const s of stones) {
     if (f.onlyMoved && s.moves < 1) continue;
+    if (f.moves?.size && !f.moves.has(moveBucket(s.moves))) continue;
     if (f.createdFrom && !(s.first && s.first >= f.createdFrom)) continue;
     if (f.createdTo && !(s.first && s.first <= f.createdTo)) continue;
     if (f.lastFrom && !(s.last && s.last >= f.lastFrom)) continue;
@@ -123,9 +129,9 @@ export function filterStones(stones, f, query = '', ctx = {}) {
   return { list: out, scores };
 }
 
-export const SORTS = ['relevance', 'last_desc', 'last_asc', 'first_desc', 'first_asc', 'moves_desc', 'km_desc', 'stops_desc', 'id_asc'];
+export const SORTS = ['relevance', 'near', 'last_desc', 'last_asc', 'first_desc', 'first_asc', 'moves_desc', 'km_desc', 'stops_desc', 'id_asc'];
 
-export function sortStones(list, sort, scores = new Map()) {
+export function sortStones(list, sort, scores = new Map(), pos = null) {
   const cmpStr = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
   const d = (v, dir) => (x, y) => {   // date null sempre in fondo
     const a = x[v], b = y[v];
@@ -140,6 +146,7 @@ export function sortStones(list, sort, scores = new Map()) {
     km_desc: (a, b) => b.km - a.km,
     stops_desc: (a, b) => b.n - a.n || b.km - a.km,
     id_asc: byId,
+    near: pos ? (a, b) => haversineKm(pos.lat, pos.lon, a.stops.at(-1).lat, a.stops.at(-1).lon) - haversineKm(pos.lat, pos.lon, b.stops.at(-1).lat, b.stops.at(-1).lon) : null,
   };
   return [...list].sort((a, b) => (fns[sort] ?? fns.last_desc)(a, b) || byId(a, b));
 }

@@ -1,14 +1,51 @@
 import { h, safeUrl, colorFor } from './util.js';
-import { t, fmtDist, fmtDate, countryName } from './i18n.js';
-import { flag } from './core.js';
+import { t, fmtDist, fmtDate, countryName, nf } from './i18n.js';
+import { flag, moveBucket, MAX_MOVE_BUCKET } from './core.js';
 
 const L = window.L;
-let map, cluster, trailLayer, routeLayer, tiles;
+let map, cluster, trailLayer, routeLayer, tiles, meLayer;
 let handlers = {};
 const markerById = new Map();
 
-export const MOVE_COLORS = { 0: '#64748b', 1: '#0f766e', 2: '#d97706', 4: '#7c3aed' };
-const bucket = (m) => (m >= 4 ? 4 : m >= 2 ? 2 : m >= 1 ? 1 : 0);
+/** Un colore per ogni numero di spostamenti (0..5, 6 = 6 o più): scala dal grigio (ferma) al viola (grande viaggiatrice). */
+export const MOVE_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2'];   // palette categorica validata (CVD), ordine fisso
+export const moveColor = (m) => MOVE_COLORS[moveBucket(m)];
+export const moveLabel = (b) => (b >= MAX_MOVE_BUCKET ? `${b}+` : String(b));
+
+const PHOTO_MAX = 24;          // se nella vista ci sono al massimo N pietre singole, mostro le foto
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/** Ciambella SVG: un arco per ogni numero di spostamenti, proporzionale a quante pietre lo hanno. */
+export function donutSvg(counts, size, label) {
+  const total = counts.reduce((a, b) => a + b, 0) || 1;
+  const r = size / 2 - 3, c = size / 2, sw = Math.max(4, Math.round(size * 0.14)), rr = r - sw / 2;
+  const circ = 2 * Math.PI * rr;
+  let off = 0, arcs = '';
+  counts.forEach((n, b) => {
+    if (!n) return;
+    const len = (n / total) * circ;
+    const gap = counts.filter(Boolean).length > 1 ? Math.min(1.5, len * 0.25) : 0;
+    arcs += `<circle r="${rr}" cx="${c}" cy="${c}" fill="none" stroke="${MOVE_COLORS[b]}" stroke-width="${sw}" stroke-dasharray="${Math.max(0, len - gap)} ${circ}" stroke-dashoffset="${-off}" transform="rotate(-90 ${c} ${c})"/>`;
+    off += len;
+  });
+  return `<svg class="donut" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle r="${r}" cx="${c}" cy="${c}" class="donut-bg"/>${arcs}<text x="${c}" y="${c}" dy=".35em" text-anchor="middle" class="donut-n" font-size="${Math.round(size * (label.length > 3 ? 0.21 : label.length > 2 ? 0.25 : 0.32))}">${esc(label)}</text></svg>`;
+}
+
+function dotIcon(s, sel) {
+  const col = moveColor(s.moves);
+  return L.divIcon({
+    className: '', iconSize: [26, 26], iconAnchor: [13, 13],
+    html: `<span class="stone-pin${sel ? ' sel' : ''}" style="--c:${col}${sel ? ';--s:' + colorFor(s.id) : ''}">${s.moves}</span>`,
+  });
+}
+function photoIcon(s, sel) {
+  const img = safeUrl(s.stops.at(-1).img);
+  if (!img) return dotIcon(s, sel);
+  return L.divIcon({
+    className: '', iconSize: [54, 54], iconAnchor: [27, 27],
+    html: `<span class="stone-photo${sel ? ' sel' : ''}" style="--c:${moveColor(s.moves)}${sel ? ';--s:' + colorFor(s.id) : ''}"><img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer"><b>${s.moves}</b></span>`,
+  });
+}
 
 export function createMap(hs) {
   handlers = hs;
@@ -19,55 +56,80 @@ export function createMap(hs) {
   }).addTo(map);
   cluster = L.markerClusterGroup({
     chunkedLoading: true, showCoverageOnHover: false, spiderfyOnMaxZoom: true, zoomToBoundsOnClick: true,
-    maxClusterRadius: (z) => (z < 7 ? 70 : z < 11 ? 50 : 34), spiderLegPolylineOptions: { weight: 1.5, color: '#475569', opacity: 0.6 },
+    maxClusterRadius: (z) => (z < 7 ? 64 : z < 11 ? 48 : 34), spiderLegPolylineOptions: { weight: 1.5, color: '#475569', opacity: 0.6 },
     iconCreateFunction: (c) => {
-      const n = c.getChildCount(), size = n < 10 ? 38 : n < 50 ? 46 : 56;
-      return L.divIcon({ html: `<div class="mc ${n < 10 ? '' : n < 50 ? 'm' : 'l'}" style="width:${size}px;height:${size}px">${n}</div>`, className: '', iconSize: [size, size] });
+      const kids = c.getAllChildMarkers(), counts = new Array(MAX_MOVE_BUCKET + 1).fill(0);
+      for (const m of kids) counts[moveBucket(m.options.moves)]++;
+      const n = kids.length, size = n < 10 ? 42 : n < 50 ? 50 : n < 200 ? 58 : 66;
+      return L.divIcon({ html: donutSvg(counts, size, nf(n)), className: 'mc-wrap', iconSize: [size, size] });
     },
   }).addTo(map);
   trailLayer = L.layerGroup().addTo(map);
   routeLayer = L.layerGroup();
+  meLayer = L.layerGroup().addTo(map);
   map.on('click', () => handlers.onMapClick?.());
+  let tm; const sched = () => { clearTimeout(tm); tm = setTimeout(refreshPhotoMode, 120); };
+  map.on('moveend zoomend', sched); cluster.on('animationend spiderfied unspiderfied', sched);
   return map;
 }
 
 export const getMap = () => map;
+
+// Foto non raggiungibile: niente handler inline (la CSP li blocca), uso un listener in cattura.
+document.addEventListener('error', (e) => {
+  const el = e.target;
+  if (el?.tagName === 'IMG' && el.closest?.('.stone-photo, .pop-img')) el.remove();
+}, true);
 export function invalidate() { map?.invalidateSize(); }
+
+let lastSel = new Set();
+/** Poche pietre singole in vista → miniature con foto; altrimenti pallini numerati. */
+function refreshPhotoMode() {
+  if (!map || !map.hasLayer(cluster)) return;
+  const b = map.getBounds().pad(0.05), singles = [];
+  cluster._featureGroup?.eachLayer((l) => { if (!l.getChildCount && l.options?.stone && b.contains(l.getLatLng())) singles.push(l); });
+  const photo = singles.length <= PHOTO_MAX && map.getZoom() >= 8;
+  const want = new Set(photo ? singles : []);
+  for (const m of markerById.values()) {
+    const mode = want.has(m) ? 'photo' : 'dot';
+    if (m._mode !== mode) { m._mode = mode; m.setIcon(mode === 'photo' ? photoIcon(m.options.stone, lastSel.has(m.options.stone.id)) : dotIcon(m.options.stone, lastSel.has(m.options.stone.id))); }
+  }
+}
 
 function popupFor(s) {
   const last = s.stops[s.stops.length - 1];
   const img = safeUrl(last.img);
-  const wrap = h('div', { class: 'pop' },
-    img && h('img', { src: img, alt: s.id, loading: 'lazy', referrerpolicy: 'no-referrer' }),
-    h('h3', {}, `${flag(last.cc)} ${s.id}`),
+  return h('div', { class: 'pop' },
+    img && h('div', { class: 'pop-img' }, h('img', { src: img, alt: s.id, loading: 'lazy', referrerpolicy: 'no-referrer' })),
+    h('h3', {}, `${flag(last.cc)} ${s.id}`, h('span', { class: 'mv', style: { background: moveColor(s.moves) } }, t('stone.moves_n', { n: s.moves }))),
     h('p', {}, `${t('stone.stops_n', { n: s.n })} · ${fmtDist(s.km)} · ${fmtDate(last.d, last.a)}`),
     h('div', { class: 'row' },
       h('button', { class: 'p', onclick: () => handlers.onOpen(s.id) }, t('stone.history')),
       h('button', { onclick: () => handlers.onToggle(s.id) }, handlers.isSelected(s.id) ? t('stone.unselect') : t('stone.select'))));
-  return wrap;
 }
 
 export function renderStones(list, { pointMode, selected, trails, fit }) {
   cluster.clearLayers(); trailLayer.clearLayers(); markerById.clear();
+  lastSel = new Set(selected);
   const markers = [];
   for (const s of list) {
     const p = pointMode === 'first' ? s.stops[0] : s.stops[s.stops.length - 1];
-    const sel = selected.has(s.id);
-    const icon = L.divIcon({
-      className: '', iconSize: [22, 22], iconAnchor: [11, 11],
-      html: `<span class="stone-pin" style="background:${MOVE_COLORS[bucket(s.moves)]};${sel ? 'outline:3px solid #fff;outline-offset:1px;box-shadow:0 0 0 5px ' + colorFor(s.id) : ''}"></span>`,
-    });
-    const m = L.marker([p.lat, p.lon], { icon, title: s.id, keyboard: true, riseOnHover: true });
-    m.bindPopup(() => popupFor(s), { maxWidth: 240, autoPanPadding: [40, 90] });
+    const m = L.marker([p.lat, p.lon], { icon: dotIcon(s, selected.has(s.id)), title: s.id, keyboard: true, riseOnHover: true, moves: s.moves, stone: s });
+    m._mode = 'dot';
+    m.bindPopup(() => popupFor(s), { maxWidth: 260, autoPanPadding: [40, 110] });
     markerById.set(s.id, m); markers.push(m);
   }
   cluster.addLayers(markers);
   const showTrailsFor = trails === 'none' ? [] : trails === 'selected' ? list.filter((s) => selected.has(s.id)) : list.slice(0, handlers.maxTrails);
   for (const s of showTrailsFor) drawTrail(s, trailLayer);
-  if (fit && list.length) {
-    const b = L.latLngBounds(list.flatMap((s) => (pointMode === 'first' ? [s.stops[0]] : [s.stops.at(-1)])).map((p) => [p.lat, p.lon]));
-    map.fitBounds(b.pad(0.15), { maxZoom: 12, animate: false });
-  }
+  if (fit && list.length) fitList(list, pointMode);
+  setTimeout(refreshPhotoMode, 50);
+}
+
+export function fitList(list, pointMode = 'last') {
+  if (!list.length) return;
+  const b = L.latLngBounds(list.map((s) => (pointMode === 'first' ? s.stops[0] : s.stops.at(-1))).map((p) => [p.lat, p.lon]));
+  map.fitBounds(b.pad(0.15), { maxZoom: 12, animate: false });
 }
 
 function drawTrail(s, layer, numbered = false, active = -1) {
@@ -90,8 +152,9 @@ function drawTrail(s, layer, numbered = false, active = -1) {
 
 export function focusStone(s, pointMode) {
   const p = pointMode === 'first' ? s.stops[0] : s.stops.at(-1);
-  cluster.zoomToShowLayer(markerById.get(s.id), () => { markerById.get(s.id)?.openPopup(); }) ?? map.setView([p.lat, p.lon], 12);
-  if (!markerById.has(s.id)) map.setView([p.lat, p.lon], 12);
+  const m = markerById.get(s.id);
+  if (!m) { map.setView([p.lat, p.lon], 12); return; }
+  cluster.zoomToShowLayer(m, () => m.openPopup());
 }
 
 export function enterRoute(s, active = 0) {
@@ -112,10 +175,15 @@ export function updateRoute(s, active, pan = true) {
 export function exitRoute() {
   routeLayer.clearLayers(); map.removeLayer(routeLayer);
   cluster.addTo(map); trailLayer.addTo(map);
+  setTimeout(refreshPhotoMode, 60);
 }
 
-export function legendItems() {
-  return [[0, t('legend.m0')], [1, t('legend.m1')], [2, t('legend.m2')], [4, t('legend.m4')]];
+/** Mostra la posizione dell'utente (solo sul suo dispositivo: non viene inviata a nessuno). */
+export function showMe(lat, lon, acc) {
+  meLayer.clearLayers();
+  if (acc) L.circle([lat, lon], { radius: acc, color: '#2563eb', weight: 1, fillOpacity: 0.08 }).addTo(meLayer);
+  L.circleMarker([lat, lon], { radius: 8, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 }).addTo(meLayer);
+  map.setView([lat, lon], Math.max(map.getZoom(), 11));
 }
 
 export function setDark(on) { tiles?.getContainer()?.style.setProperty('filter', on ? 'brightness(.78) contrast(1.1) saturate(.85)' : 'none'); }

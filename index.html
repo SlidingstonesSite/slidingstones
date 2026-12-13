@@ -19,27 +19,26 @@
 <header id="topbar">
   <div class="brand"><span class="brand-ico" aria-hidden="true">🪨</span><span class="brand-name" data-i18n="app.title">Mappa delle Pietre</span></div>
   <div class="searchbox">
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4-4"/></svg>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4-4"/></svg>
     <input id="q" type="search" autocomplete="off" enterkeyhint="search" data-i18n-attr="placeholder:search.placeholder" aria-label="Cerca" list="q-suggest">
     <datalist id="q-suggest"></datalist>
   </div>
-  <nav class="tabs" role="tablist" aria-label="Viste">
-    <button role="tab" id="tab-map" data-view="map" aria-selected="true" data-i18n="nav.map">Mappa</button>
-    <button role="tab" id="tab-stats" data-view="stats" aria-selected="false" data-i18n="nav.stats">Statistiche</button>
-  </nav>
-  <button id="btn-add" class="btn primary" hidden><span aria-hidden="true">＋</span><span class="lbl" data-i18n="nav.add">Aggiungi</span></button>
-  <div class="menu-wrap">
-    <button id="btn-menu" class="btn icon" aria-haspopup="true" aria-expanded="false" data-i18n-attr="aria-label:nav.menu" title="Menu">⋯</button>
-    <div id="menu" class="menu" hidden>
-      <label class="menu-row"><span data-i18n="menu.language">Lingua</span>
-        <select id="lang" aria-label="Lingua"></select></label>
-      <button class="menu-row" id="btn-theme"><span data-i18n="menu.theme">Tema chiaro/scuro</span></button>
-      <button class="menu-row" id="btn-guide"><span data-i18n="menu.guide">Guida</span></button>
-      <button class="menu-row" id="btn-units"><span data-i18n="menu.units">Unità: km / miglia</span></button>
-      <a class="menu-row" id="link-about" href="https://github.com/LucaComin/Mappa-pietre" target="_blank" rel="noopener noreferrer"><span data-i18n="menu.about">Informazioni</span></a>
+  <div class="top-actions">
+    <button id="btn-stats" class="btn icon ghost" data-i18n-attr="title:nav.stats;aria-label:nav.stats"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
+    <button id="btn-info" class="btn icon ghost" data-i18n-attr="title:menu.about;aria-label:menu.about"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-5M12 8h.01"/></svg></button>
+    <div class="menu-wrap">
+      <button id="btn-menu" class="btn icon ghost" aria-haspopup="true" aria-expanded="false" data-i18n-attr="aria-label:nav.menu;title:nav.menu"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <div id="menu" class="menu" hidden>
+        <label class="menu-row"><span data-i18n="menu.language">Lingua</span>
+          <select id="lang" aria-label="Lingua"></select></label>
+        <button class="menu-row" id="btn-theme"><span data-i18n="menu.theme">Tema chiaro/scuro</span><span aria-hidden="true">🌓</span></button>
+        <button class="menu-row" id="btn-units"><span data-i18n="menu.units">Unità: km / miglia</span><span aria-hidden="true">📏</span></button>
+        <button class="menu-row" id="btn-guide"><span data-i18n="menu.guide">Guida</span><span aria-hidden="true">🧭</span></button>
+      </div>
     </div>
   </div>
 </header>
+<div id="quick" class="quick" role="toolbar" data-i18n-attr="aria-label:quick.title"></div>
 
 <main id="app" data-view="map">
   <nav id="rail" aria-label="Pannelli">
@@ -102,7 +101,13 @@
 
   <section id="mapwrap" aria-label="Mappa">
     <div id="map" role="application" aria-label="Mappa"></div>
-    <div id="legend" class="legend" aria-hidden="false"></div>
+    <div id="map-loading" class="map-loading" role="status"><div class="ml-card"><span class="spin" aria-hidden="true"></span><b data-i18n="load.title">Caricamento in corso…</b><small id="ml-sub" data-i18n="load.sub">Stiamo posando le pietre sulla mappa</small></div></div>
+    <div id="legend" class="legend" role="group" data-i18n-attr="aria-label:legend.title"></div>
+    <div class="map-tools">
+      <button id="btn-locate" class="btn icon fab-s" data-i18n-attr="title:map.locate;aria-label:map.locate"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 2v3M12 19v3M2 12h3M19 12h3M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/></svg></button>
+      <button id="btn-fit" class="btn icon fab-s" data-i18n-attr="title:map.fit;aria-label:map.fit"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <button id="btn-add" class="fab" hidden><span aria-hidden="true" class="plus">＋</span><span class="lbl" data-i18n="nav.add">Aggiungi una pietra</span></button>
     <div id="sel-bar" class="selbar" hidden></div>
   </section>
 
@@ -114,6 +119,7 @@
 <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true"><button class="btn icon close" id="lb-close" aria-label="Chiudi">✕</button><img id="lb-img" alt=""><div id="lb-cap"></div></div>
 <div id="submit-root"></div>
 <div id="guide-root"></div>
+<div id="info-root"></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="vendor/leaflet/leaflet.js"></script>
