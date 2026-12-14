@@ -512,5 +512,9 @@
 "tg.waiting": "Waiting for you to press START in the bot chat…",
 "tg.enable": "Turn on Telegram notifications",
 "tg.why": "Link Telegram to get a message when a stone you follow is found again (place and date only, never the photo). The bot can’t message you until you start the chat.",
-"acct.profile": "Profile"
+"acct.profile": "Profile",
+"submit.id_hidden": "This stone has been released but isn't on the map yet: your find will put it there (after the admins check it)!",
+"submit.hid_card": "Not on the map yet",
+"search.hidden": "{id} has been released but isn't on the map yet. Did you find it?",
+"search.hidden_btn": "Report your find"
 }

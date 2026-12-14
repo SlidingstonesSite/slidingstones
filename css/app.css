@@ -815,3 +815,5 @@ a.btn.primary{color:var(--accent-ink)}
 .fol-ask{margin-top:14px;padding:12px;border-radius:14px;background:var(--accent-soft)}
 .fol-ask p{margin:0 0 8px}
 @media (max-width:899px){.hm-bg-veil{background:color-mix(in srgb,var(--bg) 88%,transparent)}}
+.q-hint .q-hidden{display:flex;flex-direction:column;gap:8px;padding:6px 0 8px;border-bottom:1px solid var(--line)}
+.q-hint .q-hidden .btn{align-self:flex-start}

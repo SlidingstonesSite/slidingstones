@@ -512,5 +512,9 @@
 "tg.waiting": "En attente que vous appuyiez sur DÉMARRER dans le bot…",
 "tg.enable": "Activer les notifications Telegram",
 "tg.why": "Connectez Telegram pour recevoir un message quand une pierre suivie est retrouvée (lieu et date seulement, jamais la photo). Le bot ne peut pas vous écrire tant que vous n’avez pas démarré la discussion.",
-"acct.profile": "Profil"
+"acct.profile": "Profil",
+"submit.id_hidden": "Ce caillou a été déposé mais n'est pas encore sur la carte : ta découverte l'y fera apparaître (après vérification des admins) !",
+"submit.hid_card": "Pas encore sur la carte",
+"search.hidden": "{id} a été déposé mais n'est pas encore sur la carte. L'as-tu trouvé ?",
+"search.hidden_btn": "Signaler la découverte"
 }

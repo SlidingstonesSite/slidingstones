@@ -512,5 +512,9 @@
 "tg.waiting": "In attesa che tu prema AVVIA nella chat del bot…",
 "tg.enable": "Attiva le notifiche Telegram",
 "tg.why": "Collega Telegram per ricevere un messaggio quando una pietra che segui viene ritrovata (solo luogo e data, mai la foto). Il bot non può scriverti finché non avvii tu la chat.",
-"acct.profile": "Profilo"
+"acct.profile": "Profilo",
+"submit.id_hidden": "Questa pietra è stata rilasciata ma non è ancora sulla mappa: con il tuo ritrovamento comparirà (dopo il controllo degli admin)!",
+"submit.hid_card": "Non ancora sulla mappa",
+"search.hidden": "{id} è stata rilasciata ma non è ancora sulla mappa. L'hai trovata?",
+"search.hidden_btn": "Segnala il ritrovamento"
 }

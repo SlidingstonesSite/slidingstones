@@ -428,3 +428,18 @@ export function fitRectInside(rect, angleRad, W, H) {
   r = attempt(rect.x + rect.w / 2, rect.y + rect.h / 2) ?? attempt(0, 0) ?? { x: -W / 4, y: -H / 4, w: W / 2, h: H / 2 };
   return r;
 }
+
+/** Applica le correzioni degli admin alle caratteristiche calcolate in automatico (solo concetti noti). */
+export function applyTagFix(tags, fix, vocab) {
+  if (!fix || !Object.keys(fix).length) return tags;
+  const known = new Set([...Object.keys(vocab?.concepts ?? {}), ...(vocab?.colors ?? [])]);
+  const out = { ...(tags ?? {}) };
+  for (const [id, f] of Object.entries(fix ?? {})) {
+    if (!f || typeof f !== 'object') continue;
+    const cur = { ...(out[id] ?? {}) };
+    for (const c of Array.isArray(f.d) ? f.d : []) delete cur[c];
+    for (const c of Array.isArray(f.a) ? f.a : []) if (known.has(c)) cur[c] = 1;
+    if (Object.keys(cur).length) out[id] = cur; else delete out[id];
+  }
+  return out;
+}

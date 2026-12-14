@@ -512,5 +512,9 @@
 "tg.waiting": "Warte darauf, dass du im Bot-Chat STARTEN drückst…",
 "tg.enable": "Telegram-Benachrichtigungen aktivieren",
 "tg.why": "Verbinde Telegram, um eine Nachricht zu erhalten, wenn ein gefolgter Stein wieder gefunden wird (nur Ort und Datum, nie das Foto). Der Bot kann dir erst schreiben, wenn du den Chat startest.",
-"acct.profile": "Profil"
+"acct.profile": "Profil",
+"submit.id_hidden": "Dieser Stein wurde ausgesetzt, ist aber noch nicht auf der Karte: Dein Fund bringt ihn dorthin (nach Prüfung durch die Admins)!",
+"submit.hid_card": "Noch nicht auf der Karte",
+"search.hidden": "{id} wurde ausgesetzt, ist aber noch nicht auf der Karte. Hast du ihn gefunden?",
+"search.hidden_btn": "Fund melden"
 }

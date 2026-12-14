@@ -14,7 +14,8 @@ const ICON = { home: '🏠', map: '🗺️', stats: '📊', records: '🏆', ter
 const LABEL = { home: 'nav.home', map: 'nav.map', stats: 'nav.stats', records: 'nav.records', terms: 'nav.terms', account: 'nav.account' };
 const ASK = ['off', 'optional', 'required'];
 const ACCT0 = { on: false, username: 'optional', names: 'off', contacts: true, delStones: false };
-const DEFAULT = { v: 1, start: 'home', screens: { home: 'all', map: 'all', stats: 'all', records: 'all' }, acct: ACCT0, google: '' };
+const HID0 = { code: false, photo: false };   // pietre nascoste: riconosciute dal codice / dalla foto (lo decide l'admin)
+const DEFAULT = { v: 1, start: 'home', screens: { home: 'all', map: 'all', stats: 'all', records: 'all' }, acct: ACCT0, google: '', hidden: HID0 };
 const KEY = 'siteCfg.v1';
 
 let cfg = load(), current = null, onGo = () => {};
@@ -31,7 +32,9 @@ function valid(c) {
     username: ASK.includes(x.username) ? x.username : ACCT0.username, names: ASK.includes(x.names) ? x.names : ACCT0.names };
   const google = typeof c.google === 'string' && /^[0-9A-Za-z.-]{3,120}\.apps\.googleusercontent\.com$/.test(c.google) ? c.google : '';
   if (!acct.on || !google) { acct.on = false; for (const v in screens) if (screens[v] === 'account') screens[v] = 'hidden'; }
-  return { v: 1, start, screens, acct, google };
+  const hd = c.hidden && typeof c.hidden === 'object' ? c.hidden : {};
+  const hidden = { code: hd.code === true, photo: hd.photo === true };
+  return { v: 1, start, screens, acct, google, hidden };
 }
 function load() { try { return valid(JSON.parse(localStorage.getItem(KEY))) ?? DEFAULT; } catch { return DEFAULT; } }
 
@@ -45,12 +48,16 @@ export async function refreshCfg() {
     const j = await r.json();
     const c = valid(j?.cfg && { ...j.cfg, google: j.google });
     if (c) { cfg = c; localStorage.setItem(KEY, JSON.stringify(c)); }
+    if (j?.tagfix && typeof j.tagfix === 'object' && !Array.isArray(j.tagfix)) tagFix = j.tagfix;
   } catch { /* offline o Worker lento: si usa l'ultima configurazione nota */ }
   render();
   return cfg;
 }
 
 export const getCfg = () => cfg;
+let tagFix = {};
+/** Correzioni manuali delle caratteristiche decise dagli admin: { ID: { a: [aggiunte], d: [tolte] } }. */
+export const getTagFix = () => tagFix;
 export const acctOn = () => cfg.acct.on;
 /** Schermata riservata a chi ha un account, ma non si è ancora fatto l'accesso. */
 export const locked = (v) => cfg.screens[v] === 'account' && !isSignedIn();

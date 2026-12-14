@@ -11,14 +11,15 @@ let camDenied = false;
 import { flag } from './core.js';
 import { geocode } from './geocode.js';
 import { followPrompt } from './follows.js';
+import { isHidden, matchHidden } from './hidden.js';
 
 const CONSENT_VERSION = '2026-12-v1';
 const L = window.L;
 const MAX_UPLOAD = 1_700_000;
 
-export async function openSubmit(app, { file = null } = {}) {
+export async function openSubmit(app, { file = null, id = '' } = {}) {
   const root = $('#submit-root');
-  const st = { step: 1, photo: null, id: '', lat: null, lon: null, gps: null, consent: false, token: '', busy: false, matches: null, recogErr: false, place: '', picked: false, day: '', note: '' };
+  const st = { step: 1, photo: null, id: String(id || '').toUpperCase(), hid: [], lat: null, lon: null, gps: null, consent: false, token: '', busy: false, matches: null, recogErr: false, place: '', picked: false, day: '', note: '' };
   const localToday = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   let pickMap = null, pickMarker = null, widgetId = null, recogP = null;
   const edRoot = h('div', { class: 'sub-editor' });
@@ -128,6 +129,9 @@ export async function openSubmit(app, { file = null } = {}) {
         const out = await editor.export({ maxEdge: 512, quality: 0.9 });
         const m = await recog;
         st.vis = await m.recognize(out.blob); st.rank = m.rank; st.matches = [];
+        // pietre rilasciate ma non ancora sulla mappa (se gli admin lo permettono): solo codici, mai foto
+        const top = st.vis.filter((x) => app.byId.has(x.id)).map((x) => x.score).sort((a, b) => b - a);
+        st.hid = (await matchHidden(st.vis.q, top[3] ?? 0)).filter((x) => !app.byId.has(x.id));
       } catch (e) { console.warn('riconoscimento', e); st.recogErr = true; st.vis = []; st.matches = []; }
       if (st.step === 2) renderMatches();
     })();
@@ -142,7 +146,8 @@ export async function openSubmit(app, { file = null } = {}) {
       return;
     }
     // ordine ricalcolato a ogni cambio di posizione: la vicinanza all'ultima tappa aiuta molto
-    const list = (st.rank ? st.rank(st.vis.filter((m) => app.byId.has(m.id)), { near: st.lat !== null ? { lat: st.lat, lon: st.lon } : null, stones: app.byId, k: 4 }) : []);
+    const pub = (st.rank ? st.rank(st.vis.filter((m) => app.byId.has(m.id)), { near: st.lat !== null ? { lat: st.lat, lon: st.lon } : null, stones: app.byId, k: 4 }) : []);
+    const list = [...pub, ...st.hid.map((x) => ({ id: x.id, adj: x.score, hidden: true }))].sort((a, b) => b.adj - a.adj).slice(0, 4);
     if (!list.length) {
       matchBox.replaceChildren(h('p', { class: 'hint' }, st.recogErr ? t('submit.recog_off') : t('submit.recog_none')));
       return;
@@ -151,6 +156,11 @@ export async function openSubmit(app, { file = null } = {}) {
     matchBox.replaceChildren(
       h('p', { class: 'm-q' }, t('submit.recog_q')),
       h('div', { class: 'm-grid' }, ...list.map((m) => {
+        if (m.hidden) {
+          const on = idIn && idIn.value.trim().toUpperCase() === m.id;
+          return h('button', { type: 'button', class: 'm-card' + (on ? ' on' : ''), 'aria-pressed': on, onclick: () => { idIn.value = m.id; idIn.dispatchEvent(new Event('input')); renderMatches(); } },
+            h('div', { class: 'noimg' }, '🙈'), h('b', {}, m.id), h('small', {}, t('submit.hid_card')));
+        }
         const s = app.byId.get(m.id), last = s.stops.at(-1), img = safeUrl((s.stops[m.stop] ?? s.stops[0]).img);
         const on = idIn && idIn.value.trim().toUpperCase() === m.id;
         return h('button', { type: 'button', class: 'm-card' + (on ? ' on' : ''), 'aria-pressed': on, onclick: () => { idIn.value = m.id; idIn.dispatchEvent(new Event('input')); renderMatches(); } },
@@ -169,6 +179,7 @@ export async function openSubmit(app, { file = null } = {}) {
       st.id = id;
       info.textContent = !id ? t('submit.id_help') : s ? t('submit.id_known', { n: s.n }) : ID_OK(id, CONFIG.ID_PATTERN) ? t('submit.id_new') : t('submit.err_id');
       info.classList.toggle('ok', !!s || ID_OK(id, CONFIG.ID_PATTERN));
+      if (!s && ID_OK(id, CONFIG.ID_PATTERN)) isHidden(id).then((yes) => { if (yes && st.id === id) info.textContent = t('submit.id_hidden'); });
       for (const c of matchBox.querySelectorAll('.m-card')) { const on = c.querySelector('b').textContent === id; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); }
     });
     // posizione

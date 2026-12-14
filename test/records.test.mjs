@@ -27,3 +27,13 @@ test('records: km, tappe, paesi, riposo, viaggio veloce, città', async () => {
   assert.equal(R.country.length, 2); assert.equal(R.country[0].v, 1);
   assert.ok(R.far[0].v > 600);
 });
+
+import { applyTagFix } from '../js/core.js';
+test('correzioni manuali delle caratteristiche', () => {
+  const vocab = { concepts: { gatto: {}, cane: {}, animali: { children: ['gatto', 'cane'] } }, colors: ['rosso'] };
+  const t0 = { ST1: { gatto: 0.4, rosso: 0.5 }, ST2: { cane: 0.3 } };
+  assert.equal(applyTagFix(t0, {}, vocab), t0);
+  const t = applyTagFix(t0, { ST1: { d: ['gatto'], a: ['cane', 'inventato'] }, ST2: { d: ['cane'] }, ST3: { a: ['rosso'] } }, vocab);
+  assert.deepEqual(t, { ST1: { rosso: 0.5, cane: 1 }, ST3: { rosso: 1 } });
+  assert.deepEqual(t0.ST1, { gatto: 0.4, rosso: 0.5 }, 'originale non modificato');
+});

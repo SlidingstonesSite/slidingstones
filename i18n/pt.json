@@ -512,5 +512,9 @@
 "tg.waiting": "À espera que prima INICIAR no chat do bot…",
 "tg.enable": "Ativar notificações do Telegram",
 "tg.why": "Ligue o Telegram para receber uma mensagem quando uma pedra que segue for encontrada de novo (só local e data, nunca a foto). O bot não lhe pode escrever até iniciar o chat.",
-"acct.profile": "Perfil"
+"acct.profile": "Perfil",
+"submit.id_hidden": "Esta pedra já foi libertada mas ainda não está no mapa: a tua descoberta vai fazê-la aparecer (depois da verificação dos admins)!",
+"submit.hid_card": "Ainda não está no mapa",
+"search.hidden": "{id} foi libertada mas ainda não está no mapa. Encontraste-a?",
+"search.hidden_btn": "Comunicar a descoberta"
 }

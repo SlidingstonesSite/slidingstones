@@ -1,5 +1,6 @@
 import { $, $$, h, safeUrl, debounce, isMobile } from './util.js';
 import { t, nf, fmtDate, fmtDist, countryName, getLang } from './i18n.js';
+import { isHidden } from './hidden.js';
 import { SORTS, flag, activeFilterCount, emptyFilters, photoIndex, smallImg } from './core.js';
 import { CONFIG } from './config.js';
 
@@ -157,6 +158,16 @@ function renderQHint() {
     if (top.length) parts.push(h('div', { class: 'q-try' }, h('span', {}, t('search.try')), ...top.map((c) => h('button', { type: 'button', class: 'chip', onclick: () => hooks.search(conceptLabel(c)) }, conceptLabel(c)))));
   }
   box.replaceChildren(...parts); box.hidden = !parts.length;
+  // codice di una pietra rilasciata ma non ancora sulla mappa (se gli admin lo permettono)
+  const code = app.q.trim().toUpperCase();
+  if (!app.list.length && hooks.found && new RegExp(CONFIG.ID_PATTERN).test(code) && !app.byId.has(code)) {
+    isHidden(code).then((yes) => {
+      if (!yes || app.q.trim().toUpperCase() !== code) return;
+      box.prepend(h('div', { class: 'q-hidden' }, h('div', {}, '🙈 ', t('search.hidden', { id: code })),
+        h('button', { type: 'button', class: 'btn primary', onclick: () => hooks.found(code) }, '📸 ', t('search.hidden_btn'))));
+      box.hidden = false;
+    });
+  }
 }
 
 export function renderResults() {

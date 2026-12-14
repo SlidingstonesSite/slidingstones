@@ -512,5 +512,9 @@
 "tg.waiting": "等待你在机器人聊天中点击「开始」…",
 "tg.enable": "开启 Telegram 通知",
 "tg.why": "连接 Telegram，当你关注的石头再次被发现时收到消息（只有地点和日期，没有照片）。在你开始聊天之前，机器人无法给你发消息。",
-"acct.profile": "个人资料"
+"acct.profile": "个人资料",
+"submit.id_hidden": "这块石头已被放出，但还不在地图上：你的发现会让它出现（经管理员审核后）！",
+"submit.hid_card": "尚未在地图上",
+"search.hidden": "{id} 已被放出，但还不在地图上。你找到它了吗？",
+"search.hidden_btn": "报告发现"
 }

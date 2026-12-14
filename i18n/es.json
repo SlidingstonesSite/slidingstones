@@ -512,5 +512,9 @@
 "tg.waiting": "Esperando a que pulses INICIAR en el chat del bot…",
 "tg.enable": "Activar notificaciones de Telegram",
 "tg.why": "Vincula Telegram para recibir un mensaje cuando una piedra que sigues vuelva a encontrarse (solo lugar y fecha, nunca la foto). El bot no puede escribirte hasta que inicies el chat.",
-"acct.profile": "Perfil"
+"acct.profile": "Perfil",
+"submit.id_hidden": "Esta piedra ya fue liberada pero aún no está en el mapa: ¡tu hallazgo la hará aparecer (tras la revisión de los admins)!",
+"submit.hid_card": "Aún no está en el mapa",
+"search.hidden": "{id} fue liberada pero aún no está en el mapa. ¿La has encontrado?",
+"search.hidden_btn": "Informar del hallazgo"
 }

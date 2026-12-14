@@ -273,10 +273,12 @@ async function init() {
   M.setThumbs(thumbs?.t);
   C.markGone(app.stones, thumbs?.x);
   C.setMinis(app.stones, thumbs?.m);
-  app.tags = tags; app.vocabRaw = vocab; app.vocab = C.buildVocabIndex(vocab);
+  await cfgP;                                        // le correzioni degli admin arrivano con le impostazioni
+  app.tags = C.applyTagFix(tags, N.getTagFix(), vocab); app.vocabRaw = vocab; app.vocab = C.buildVocabIndex(vocab);
   for (const [c, v] of Object.entries(vocab?.concepts ?? {})) if (v.children) app.children.set(c, new Set(v.children));
 
-  initPanel(app, { update, open: openStone, focus: focusStone, search: (q) => { app.q = q; $('#q').value = q; update({ fit: true }); } });
+  initPanel(app, { update, open: openStone, focus: focusStone, search: (q) => { app.q = q; $('#q').value = q; update({ fit: true }); },
+    found: CONFIG.WORKER_URL ? async (id) => (await import('./submit.js')).openSubmit(app, { id }) : null });
   initSheet(); initPanels(); initMenu(); initLightbox();
   N.initNav({ go });
   setFollowHooks({ acctOn: () => N.acctOn(), go: (v, o) => { app.accountNotice = o?.notice || ''; go(v); } });

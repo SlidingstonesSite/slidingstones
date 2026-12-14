@@ -1,7 +1,8 @@
 // Riconoscimento della pietra nel browser: la foto NON lascia il dispositivo.
 // Stesso modello (DINOv2-small, ONNX) usato dalla pipeline per calcolare le impronte delle foto pubblicate.
-const MODEL_URL = 'models/dinov2-small-q.onnx';
-const EMBED_URL = 'data/embed.json';
+// percorsi relativi a questo file: così funziona anche se il modulo viene caricato dal pannello admin
+const MODEL_URL = new URL('../models/dinov2-small-q.onnx', import.meta.url).href;
+const EMBED_URL = new URL('../data/embed.json', import.meta.url).href;
 const MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225];
 
 let sessP = null, dbP = null;
@@ -162,9 +163,29 @@ async function queryViews(blob, ort, sess, dim) {
  */
 export async function recognize(blob) {
   const [{ ort, sess }, db] = await preload();
+  const Q = await queryViews(blob, ort, sess, db?.dim ?? 384);
+  const res = scoreAll(Q, db);
+  res.q = packViews(Q);                 // impronta della foto (solo numeri): serve per cercare tra le pietre nascoste
+  return res;
+}
+
+/** Impronta della foto nel formato della pipeline (viste a 8 bit, base64). La foto non lascia il dispositivo. */
+export async function embedViews(blob) {
+  const [{ ort, sess }] = await preload();
+  return packViews(await queryViews(blob, ort, sess, 384));
+}
+function packViews(Q) {
+  let bin = '';
+  for (const v of Q) {
+    let m = 0; for (const x of v) m = Math.max(m, Math.abs(x)); m = m || 1;
+    for (const x of v) { const q = Math.max(-127, Math.min(127, Math.round(x / m * 127))); bin += String.fromCharCode(q & 255); }
+  }
+  return btoa(bin);
+}
+
+function scoreAll(Q, db) {
   if (!db) return [];
   const { dim, V } = db;
-  const Q = await queryViews(blob, ort, sess, dim);
   const best = new Map();
   for (let i = 0; i < db.n; i++) {
     let m = -1;

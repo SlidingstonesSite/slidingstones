@@ -512,5 +512,9 @@
 "tg.waiting": "Czekam, aż naciśniesz START w czacie bota…",
 "tg.enable": "Włącz powiadomienia Telegram",
 "tg.why": "Połącz Telegram, aby dostać wiadomość, gdy obserwowany kamień zostanie znów znaleziony (tylko miejsce i data, nigdy zdjęcie). Bot nie może do ciebie pisać, dopóki nie rozpoczniesz czatu.",
-"acct.profile": "Profil"
+"acct.profile": "Profil",
+"submit.id_hidden": "Ten kamień został już wypuszczony, ale nie ma go jeszcze na mapie: twoje znalezisko go tam doda (po sprawdzeniu przez adminów)!",
+"submit.hid_card": "Jeszcze nie na mapie",
+"search.hidden": "{id} został wypuszczony, ale nie ma go jeszcze na mapie. Znalazłeś go?",
+"search.hidden_btn": "Zgłoś znalezisko"
 }
