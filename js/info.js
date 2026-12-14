@@ -30,6 +30,6 @@ export function openInfo(app) {
         h('h3', {}, t('info.how')),
         h('ol', { class: 'info-steps' }, step('🎨', 'info.s1'), step('🌍', 'info.s2'), step('📸', 'info.s3'), step('🗺️', 'info.s4')),
         h('p', { class: 'hint' }, t('info.privacy')),
-        h('p', { class: 'hint small' }, t('info.credits'))))));
+        h('p', { class: 'hint small' }, t('info.credits'), ' ', h('a', { href: 'https://www.geonames.org', target: '_blank', rel: 'noopener noreferrer' }, 'GeoNames'), ' (CC BY 4.0).')))));
   root.querySelector('.modal .btn.icon').focus();
 }
