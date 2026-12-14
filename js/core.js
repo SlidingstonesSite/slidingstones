@@ -189,8 +189,12 @@ export function placeIds(tok, idx) {
   idx.cache.set(tok, ids);
   return ids;
 }
-/** Nome della località di una tappa (il primo della lista: quello locale). */
-export const placeName = (places, stop) => (stop?.pl?.length && places?.[stop.pl[0]]?.[0]) || '';
+/** Nome della località di una tappa, nella lingua del sito se GeoNames lo conosce (labels: [{it: 'Milano'}…]). */
+export function placeName(places, stop, labels, lang) {
+  const i = stop?.pl?.[0];
+  if (i === undefined || !places?.[i]) return '';
+  return (lang && labels?.[i]?.[lang]) || places[i][0];
+}
 
 /** Indice delle nazioni: codice -> nomi normalizzati (in tutte le lingue del sito). */
 export function buildCountryIndex(codes, langs) {

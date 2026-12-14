@@ -7,6 +7,9 @@ let stone = null, idx = 0, timer = null, onClose = () => {};
 const root = () => $('#history');
 
 export const isOpen = () => !!stone;
+let placeOf = () => '';
+/** Chi sa dare il nome della località di una tappa (dipende dalla lingua scelta). */
+export const setPlaceNamer = (fn) => { placeOf = fn; };
 
 export function openHistory(s, { index = 0, close } = {}) {
   stone = s; idx = Math.min(index, s.stops.length - 1); onClose = close ?? (() => {});
@@ -52,7 +55,7 @@ function render() {
       : h('span', { class: 'hint' }, p.gone ? '📷 ' + t('history.photo_gone') : t('history.no_photo')),
     s.stops.length > 1 && h('button', { class: 'nav prev', 'aria-label': t('history.prev'), onclick: () => go(idx - 1) }, '‹'),
     s.stops.length > 1 && h('button', { class: 'nav next', 'aria-label': t('history.next'), onclick: () => go(idx + 1) }, '›'),
-    h('div', { class: 'cap' }, `#${idx + 1}/${s.stops.length} · ${fmtDate(p.d, p.a)}${p.a === 2 ? ' ⚠' : ''}${p.place ? ' · ' + p.place : ''}`));
+    h('div', { class: 'cap' }, `#${idx + 1}/${s.stops.length} · ${fmtDate(p.d, p.a)}${p.a === 2 ? ' ⚠' : ''}${placeOf(p) ? ' · ' + placeOf(p) : ''}`));
   const kpi = (v, l) => h('div', { class: 'kpi' }, h('b', {}, v), h('span', {}, l));
   const dots = h('div', { class: 'tl-dots' }, ...s.stops.map((_, i) =>
     h('button', { class: 'tl-dot' + (i === idx ? ' on' : ''), 'aria-label': `${t('history.stop')} ${i + 1}`, 'aria-current': i === idx, onclick: () => go(i) }, String(i + 1))));
@@ -61,7 +64,7 @@ function render() {
     return h('li', { class: i === idx ? 'on' : '', onclick: () => go(i) },
       im ? h('img', { src: im, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('div'),
       h('div', {},
-        h('div', { class: 't' }, `${i + 1}. ${flag(q.cc)} ${q.place ? q.place + ', ' : ''}${countryName(q.cc)}`),
+        h('div', { class: 't' }, `${i + 1}. ${flag(q.cc)} ${placeOf(q) ? placeOf(q) + ', ' : ''}${countryName(q.cc)}`),
         h('div', { class: 's' }, `${fmtDate(q.d, q.a)} · ${q.lat.toFixed(4)}, ${q.lon.toFixed(4)}`),
         i ? h('div', { class: 's' }, `+${fmtDist(l.km)}${l.days !== null ? ' · ' + t('history.days_n', { n: nf(l.days) }) : ''}`) : h('div', { class: 's' }, t('history.start'))));
   }));

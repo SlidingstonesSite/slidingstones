@@ -1,10 +1,10 @@
 import { CONFIG } from './config.js';
 import { $, $$, h, toast, debounce, isMobile } from './util.js';
-import { initI18n, setLang, onLangChange, t, nf, fmtDist, fillLangSelect, toggleUnits } from './i18n.js';
+import { initI18n, setLang, onLangChange, t, nf, fmtDist, fillLangSelect, toggleUnits, getLang } from './i18n.js';
 import * as C from './core.js';
 import * as M from './map.js';
 import { initPanel, rebuildLabels, renderResults, renderSummary, renderSelBar, syncInputs, refreshSortOptions, conceptLabel, tagCounts } from './panel.js';
-import { openHistory, closeHistory, isOpen, initLightbox } from './history.js';
+import { openHistory, closeHistory, isOpen, initLightbox, setPlaceNamer } from './history.js';
 import { startGuide, shouldAutoStart } from './guide.js';
 import { openInfo } from './info.js';
 
@@ -213,7 +213,8 @@ async function init() {
   try { data = await dataP; }
   catch { $('#ml-sub').textContent = t('error.load'); $('#map-loading').classList.add('err'); return; }
   app.stones = data.stones; app.meta = data.meta; app.places = data.places ?? []; app.placeIndex = C.buildPlaceIndex(app.places);
-  for (const s of app.stones) for (const st of s.stops) { const n = C.placeName(app.places, st); if (n) st.place = n; } app.byId = new Map(data.stones.map((s) => [s.id, s]));
+  app.placeNames = data.placeNames ?? [];
+  setPlaceNamer((st) => C.placeName(app.places, st, app.placeNames, getLang())); app.byId = new Map(data.stones.map((s) => [s.id, s]));
   const [tags, vocab, thumbs] = await extraP;
   M.setThumbs(thumbs?.t);
   C.markGone(app.stones, thumbs?.x);
