@@ -730,3 +730,30 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;gap:4px}
 a.btn{color:inherit}
 a.btn.primary{color:var(--accent-ink)}
 .hm-foot a,.terms a:not(.btn){color:var(--accent)}
+
+/* ---- account ---- */
+.acct{max-width:640px;margin:0 auto;line-height:1.5}
+.acct h1{font-size:28px;margin:4px 0 8px}
+.acct h2{font-size:18px;margin:22px 0 4px}
+.acct-list{padding-inline-start:20px;margin:8px 0 14px}
+.acct-list li{margin:4px 0}
+.acct-gbtn{min-height:48px;margin:16px 0 8px}
+.acct-form{display:grid;gap:12px;margin-top:14px}
+.acct-field{display:grid;gap:4px}
+.acct-lbl{font-weight:600}
+.acct-field input,.acct-contact input,.acct-contact select{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);min-width:0}
+.acct-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acct-check{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.acct-check input{margin-top:4px;flex:none}
+.acct-contacts{display:grid;gap:8px}
+.acct-contact{display:flex;gap:6px;flex-wrap:wrap}
+.acct-contact select{flex:0 0 auto}
+.acct-contact input{flex:1 1 140px}
+.acct-tg{background:var(--accent-soft);padding:10px 12px;border-radius:12px;margin:4px 0}
+.acct-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acct-msg{min-height:1.4em}
+.acct-danger{margin-top:28px;border:1px solid #dc262655;border-radius:14px;padding:12px 14px}
+.acct-danger summary{cursor:pointer;font-weight:600;color:#dc2626}
+.btn.danger{background:#dc2626;color:#fff;border-color:#dc2626}
+@media (max-width:520px){.acct-two{grid-template-columns:1fr}}
+.acct a:not(.btn){color:var(--accent)}

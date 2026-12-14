@@ -7,6 +7,7 @@ import { initPanel, rebuildLabels, renderResults, renderSummary, renderSelBar, s
 import { openHistory, closeHistory, isOpen, initLightbox, setPlaceNamer } from './history.js';
 import { startGuide, shouldAutoStart } from './guide.js';
 import * as N from './nav.js';
+import { onAuth, isSignedIn } from './auth.js';
 import { renderHome } from './home.js';
 import { renderTerms } from './terms.js';
 
@@ -59,6 +60,7 @@ async function drawStats() {
 
 /** Va a una schermata creando una voce nella cronologia del browser (il tasto «indietro» funziona). */
 function go(v) {
+  if (N.locked(v)) { app.afterLogin = v; v = 'account'; }
   if (!N.allowed(v)) v = N.startView();
   if (location.hash === '#/' + v) setView(v); else location.hash = '#/' + v;
 }
@@ -71,16 +73,28 @@ function openOnMap(id) {
 
 const drawHome = () => renderHome($('#home'), app, { go, openStone: (id) => openOnMap(id), placeOf: (st) => C.placeName(app.places, st, app.placeNames, getLang()) });
 
+/** Schermata Account; dopo l'accesso torna alla schermata riservata che si voleva aprire. */
+function drawAccount() {
+  const want = app.afterLogin;
+  return import('./account.js').then((m) => m.renderAccount($('#account'), {
+    cfg: N.getCfg(), go, notice: want ? t('acct.need', { s: t('nav.' + want) }) : '',
+  }));
+}
+
 function setView(v) {
+  let notice = false;
+  if (N.locked(v) && N.acctOn()) { app.afterLogin = v; v = 'account'; notice = true; }
   if (!N.allowed(v)) v = N.startView();
+  if (v !== 'account' && !notice) app.afterLogin = null;
   const was = app.view;
   app.view = v; $('#app').dataset.view = v; document.body.dataset.view = v;
-  for (const id of ['home', 'stats', 'terms']) $('#' + id).hidden = v !== id;
+  for (const id of ['home', 'stats', 'terms', 'account']) $('#' + id).hidden = v !== id;
   N.setCurrent(v);
   if (v !== 'map') closeHistory();
   if (v === 'stats') { drawStats(); $('#stats').scrollTop = 0; }
   else if (v === 'home') { if (was !== 'home' || !$('#home').firstChild) drawHome(); $('#home').scrollTop = 0; }
   else if (v === 'terms') renderTerms($('#terms'));
+  else if (v === 'account') { drawAccount(); $('#account').scrollTop = 0; }
   else {
     setTimeout(() => { M.invalidate(); update({ fit: !app.mapShown }); app.mapShown = true; }, 60);
     if (shouldAutoStart() && !app.guided) { app.guided = true; setTimeout(startGuide, 900); }
@@ -255,7 +269,13 @@ async function init() {
   initSheet(); initPanels(); initMenu(); initLightbox();
   N.initNav({ go });
   $('#q').addEventListener('input', debounce((e) => { app.q = e.target.value; if (!app.q.trim()) app.userSort = false; update({ fit: true }); }, 200));
-  onLangChange(() => { fillLangSelect(); rebuildLabels(); update({ keepList: true }); N.render(); if (app.view === 'home') drawHome(); else if (app.view === 'terms') renderTerms($('#terms')); });
+  onLangChange(() => { fillLangSelect(); rebuildLabels(); update({ keepList: true }); N.render(); if (app.view === 'home') drawHome(); else if (app.view === 'terms') renderTerms($('#terms')); else if (app.view === 'account') drawAccount(); });
+  onAuth(() => {
+    N.render();
+    if (app.view === 'account' && isSignedIn() && app.afterLogin && N.allowed(app.afterLogin)) { const v = app.afterLogin; app.afterLogin = null; go(v); }
+    else if (app.view === 'account') drawAccount();
+    else if (!N.allowed(app.view)) go(N.startView());
+  });
   window.addEventListener('hashchange', route);
   await cfgP;
   $('#map-loading').classList.add('done'); setTimeout(() => { $('#map-loading').hidden = true; }, 450);

@@ -15,8 +15,9 @@ const TERMS = [
   ['3. Accettazione', [
     'Usando il sito accetti questi Termini e l’Informativa privacy qui sotto. Se non li accetti, non usare il sito.']],
   ['4. Età', [
-    'Per inviare foto o, quando disponibile, creare un account devi avere almeno 14 anni. Sotto questa età serve il consenso di chi esercita la responsabilità genitoriale.']],
-  ['5. Account (quando disponibili)', [
+    'Per inviare foto o creare un account devi avere almeno 14 anni. Sotto questa età serve il consenso di chi esercita la responsabilità genitoriale.']],
+  ['5. Account', [
+    'Quando gli amministratori li attivano, puoi creare un account accedendo con Google. È facoltativo: la mappa e l’invio delle foto funzionano anche senza. Alcune sezioni possono essere riservate a chi ha un account.',
     'Sei responsabile di ciò che avviene con il tuo account e delle informazioni che inserisci, che devono essere veritiere e non appartenere ad altri. Puoi chiedere in ogni momento l’eliminazione dell’account (vedi punto 11).',
     'Tutto ciò che appare sul sito è anonimo: email, nome e gli altri dati del tuo account non vengono mai mostrati. Il tuo nome utente può comparire accanto a una pietra solo se dai il consenso e gli amministratori decidono di mostrarlo per quella pietra.']],
   ['6. Contenuti che invii', [
@@ -33,14 +34,14 @@ const TERMS = [
   ['10. Sondaggi (quando disponibili)', [
     'I sondaggi sono solo per gioco: non prevedono premi né vantaggi economici. Possiamo annullare voti irregolari, chiudere o rimuovere un sondaggio e decidere se e come mostrarne i risultati.']],
   ['11. Eliminazione', [
-    'Puoi chiedere la rimozione di una tua foto o, quando disponibile, del tuo account. Dopo l’approvazione degli amministratori l’account viene subito disattivato; i suoi dati vengono conservati 7 giorni (per correggere errori o fermare abusi) e poi cancellati definitivamente.',
+    'Puoi chiedere la rimozione di una tua foto o del tuo account (dalla schermata Account). Dopo l’approvazione degli amministratori l’account viene subito disattivato; i suoi dati vengono conservati 7 giorni (per correggere errori o fermare abusi) e poi cancellati definitivamente.',
     'Le pietre già pubblicate e le loro tappe restano sulla mappa in forma anonima, perché il loro viaggio appartiene anche a chi le ha trovate. Quando l’opzione è disponibile puoi chiedere anche la rimozione delle pietre che hai creato: gli amministratori valutano la richiesta e possono rimuovere in tutto o in parte pietre e tappe, ma la rimozione non è garantita.',
     'I voti dati nei sondaggi restano conteggiati in forma anonima. Di un codice resta solo l’informazione che è già stato usato, senza dati personali, perché non venga mai riassegnato.']],
   ['12. Responsabilità', [
     'Posizioni, località, distanze, statistiche e riconoscimenti automatici delle foto sono indicativi e possono contenere errori.',
     'Nei limiti consentiti dalla legge, il Progetto e chi lo gestisce non sono responsabili per danni diretti o indiretti derivanti dall’uso del sito, dai contenuti inviati dagli utenti, dalle pietre o da servizi di terzi. Restano salvi i diritti che la legge riconosce ai consumatori e le responsabilità che la legge non permette di escludere.']],
   ['13. Servizi di terzi', [
-    'Il sito usa servizi esterni, ognuno con i propri termini: GitHub (ospita il sito), Cloudflare (riceve gli invii e protegge dai robot con Turnstile), OpenStreetMap (mappe), GeoNames (nomi delle località), Telegram (strumenti degli amministratori), Instagram (contatti) e i siti che ospitano alcune foto.']],
+    'Il sito usa servizi esterni, ognuno con i propri termini: GitHub (ospita il sito), Cloudflare (riceve gli invii, gestisce gli account e protegge dai robot con Turnstile), Google (accesso agli account), OpenStreetMap (mappe), GeoNames (nomi delle località), Telegram (strumenti degli amministratori), Instagram (contatti) e i siti che ospitano alcune foto.']],
   ['14. Modifiche', [
     'Possiamo modificare questi Termini o il sito in qualsiasi momento. Le modifiche importanti vengono segnalate sul sito; continuare a usarlo significa accettarle.']],
   ['15. Legge applicabile', [
@@ -53,16 +54,17 @@ const PRIVACY = [
     'Se invii una pietra: la foto (senza i dati nascosti del file, come la posizione GPS originale, che vengono tolti), il codice, la posizione e la data che indichi, l’eventuale nota.',
     'Per la sicurezza: un codice ricavato dal tuo indirizzo di rete in modo non reversibile, usato solo per limitare gli abusi; la verifica anti-robot di Cloudflare Turnstile.',
     'Sul tuo dispositivo restano solo le tue preferenze (lingua, tema, unità, guida già vista): non usiamo cookie di profilazione né statistiche di terze parti.',
-    'Quando disponibili, per gli account: i soli dati che sceglierai di inserire, con i limiti indicati in quel momento.']],
+    'Se crei un account: accedi con Google, ma di Google non conserviamo email, nome né foto; conserviamo solo un codice ricavato in modo non reversibile dal tuo identificativo Google, per riconoscerti agli accessi successivi. Poi solo ciò che scegli di inserire: nome utente, nome e cognome e contatti (quando richiesti dagli amministratori), il consenso a mostrare il nome utente e la data di creazione. Sul tuo dispositivo resta un codice di accesso casuale, valido al massimo 60 giorni, che viene cancellato quando esci.',
+    'Il pulsante «Accedi con Google» viene caricato da Google solo quando apri la schermata Account: in quel momento Google riceve il tuo indirizzo di rete e, se accedi, sa che hai usato il sito, secondo la propria informativa privacy.']],
   ['Perché', [
-    'Per mostrare il viaggio delle pietre (esecuzione del servizio che richiedi), per proteggere il sito da abusi (legittimo interesse) e, solo se lo chiedi, per inviarti aggiornamenti (consenso).']],
+    'Per mostrare il viaggio delle pietre e gestire il tuo account (esecuzione del servizio che richiedi), per proteggere il sito da abusi (legittimo interesse) e, solo se lo chiedi, per inviarti aggiornamenti (consenso).']],
   ['Cosa diventa pubblico', [
     'Dopo l’approvazione: la foto, il codice, la posizione e la data della tappa. La nota non è mai pubblica: la leggono solo gli amministratori. Le proposte rifiutate non vengono mai mostrate.',
     'Email, nome e gli altri dati dell’account non vengono mai mostrati. Il nome utente compare solo con il tuo consenso e solo sulle pietre per cui gli amministratori lo decidono; i voti sono sempre anonimi.']],
   ['Per quanto tempo', [
-    'Le proposte rifiutate o rimosse vengono cancellate dopo 30 giorni; il codice di sicurezza legato all’indirizzo di rete viene cancellato al più tardi dopo 30 giorni; le tappe pubblicate restano finché il Progetto è attivo o finché ne chiedi la rimozione.']],
+    'Le proposte rifiutate o rimosse vengono cancellate dopo 30 giorni; il codice di sicurezza legato all’indirizzo di rete viene cancellato al più tardi dopo 30 giorni; le tappe pubblicate restano finché il Progetto è attivo o finché ne chiedi la rimozione. I dati di un account eliminato vengono cancellati definitivamente 7 giorni dopo l’approvazione della richiesta.']],
   ['A chi arrivano', [
-    'Ai fornitori tecnici indicati nei Termini (GitHub, Cloudflare, Google per il foglio dati, Telegram per gli amministratori), solo per far funzionare il servizio. Nessun dato viene venduto.',
+    'Ai fornitori tecnici indicati nei Termini (GitHub, Cloudflare, Google per il foglio dati e per l’accesso agli account, Telegram per gli amministratori), solo per far funzionare il servizio. Nessun dato viene venduto.',
     'Aprendo la mappa il tuo browser scarica le immagini della mappa da OpenStreetMap e alcune foto dai siti che le ospitano: questi servizi vedono il tuo indirizzo di rete, come per qualsiasi sito.']],
   ['I tuoi diritti', [
     'Puoi chiedere di accedere ai tuoi dati, correggerli, cancellarli, limitarne l’uso od opporti, scrivendo a slidingstones.mail@gmail.com o su Instagram @slidingstones. Puoi anche presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).']],

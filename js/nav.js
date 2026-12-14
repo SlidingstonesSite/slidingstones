@@ -6,11 +6,14 @@
 import { $, h } from './util.js';
 import { t } from './i18n.js';
 import { CONFIG } from './config.js';
+import { isSignedIn } from './auth.js';
 
-export const VIEWS = ['home', 'map', 'stats', 'terms'];
-const ICON = { home: '🏠', map: '🗺️', stats: '📊', terms: '📜' };
-const LABEL = { home: 'nav.home', map: 'nav.map', stats: 'nav.stats', terms: 'nav.terms' };
-const DEFAULT = { v: 1, start: 'home', screens: { home: 'all', map: 'all', stats: 'all' } };
+export const VIEWS = ['home', 'map', 'stats', 'terms', 'account'];
+const ICON = { home: '🏠', map: '🗺️', stats: '📊', terms: '📜', account: '👤' };
+const LABEL = { home: 'nav.home', map: 'nav.map', stats: 'nav.stats', terms: 'nav.terms', account: 'nav.account' };
+const ASK = ['off', 'optional', 'required'];
+const ACCT0 = { on: false, username: 'optional', names: 'off', contacts: true, delStones: false };
+const DEFAULT = { v: 1, start: 'home', screens: { home: 'all', map: 'all', stats: 'all' }, acct: ACCT0, google: '' };
 const KEY = 'siteCfg.v1';
 
 let cfg = load(), current = null, onGo = () => {};
@@ -19,10 +22,15 @@ const trail = [];          // schermate visitate, per il pulsante «Indietro»
 function valid(c) {
   if (!c || typeof c !== 'object' || !c.screens || typeof c.screens !== 'object') return null;
   const screens = {};
-  for (const v of ['home', 'map', 'stats']) screens[v] = c.screens[v] === 'hidden' ? 'hidden' : 'all';
+  for (const v of ['home', 'map', 'stats']) screens[v] = ['hidden', 'account'].includes(c.screens[v]) ? c.screens[v] : 'all';
   if (!Object.values(screens).includes('all')) return null;
   const start = ['home', 'map', 'stats'].includes(c.start) && screens[c.start] === 'all' ? c.start : Object.keys(screens).find((v) => screens[v] === 'all');
-  return { v: 1, start, screens };
+  const x = c.acct && typeof c.acct === 'object' ? c.acct : {};
+  const acct = { on: x.on === true, contacts: x.contacts !== false, delStones: x.delStones === true,
+    username: ASK.includes(x.username) ? x.username : ACCT0.username, names: ASK.includes(x.names) ? x.names : ACCT0.names };
+  const google = typeof c.google === 'string' && /^[0-9A-Za-z.-]{3,120}\.apps\.googleusercontent\.com$/.test(c.google) ? c.google : '';
+  if (!acct.on || !google) { acct.on = false; for (const v in screens) if (screens[v] === 'account') screens[v] = 'hidden'; }
+  return { v: 1, start, screens, acct, google };
 }
 function load() { try { return valid(JSON.parse(localStorage.getItem(KEY))) ?? DEFAULT; } catch { return DEFAULT; } }
 
@@ -33,7 +41,8 @@ export async function refreshCfg() {
     const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 3000);
     const r = await fetch(CONFIG.WORKER_URL + '/api/config', { signal: ctl.signal, credentials: 'omit' });
     clearTimeout(tm);
-    const c = valid((await r.json())?.cfg);
+    const j = await r.json();
+    const c = valid(j?.cfg && { ...j.cfg, google: j.google });
     if (c) { cfg = c; localStorage.setItem(KEY, JSON.stringify(c)); }
   } catch { /* offline o Worker lento: si usa l'ultima configurazione nota */ }
   render();
@@ -41,9 +50,14 @@ export async function refreshCfg() {
 }
 
 export const getCfg = () => cfg;
-export const allowed = (v) => v === 'terms' || (VIEWS.includes(v) && cfg.screens[v] === 'all');
+export const acctOn = () => cfg.acct.on;
+/** Schermata riservata a chi ha un account, ma non si è ancora fatto l'accesso. */
+export const locked = (v) => cfg.screens[v] === 'account' && !isSignedIn();
+export const allowed = (v) => v === 'terms' || (v === 'account' && acctOn()) || (VIEWS.includes(v) && (cfg.screens[v] === 'all' || (cfg.screens[v] === 'account' && isSignedIn())));
 export const startView = () => cfg.start;
-const visible = () => VIEWS.filter(allowed);
+const visible = () => VIEWS.filter((v) => allowed(v) || locked(v));
+const label = (v) => (v === 'account' && !isSignedIn() ? t('nav.signin') : t(LABEL[v]));
+const icon = (v) => (locked(v) ? '🔒' : ICON[v]);
 
 export function initNav({ go }) {
   onGo = go;
@@ -75,11 +89,11 @@ export function render() {
   if (!$('#tabs')) return;
   const vis = visible();
   $('#tabs').replaceChildren(...vis.map((v) => h('button', { class: 'tab' + (v === current ? ' on' : ''), 'data-v': v, 'aria-current': v === current ? 'page' : 'false' },
-    h('span', { 'aria-hidden': 'true' }, ICON[v]), ' ', t(LABEL[v]))));
+    h('span', { 'aria-hidden': 'true' }, icon(v)), ' ', label(v))));
   if (current) {
-    $('#sb-title-txt').textContent = `${ICON[current]} ${t(LABEL[current])}`;
+    $('#sb-title-txt').textContent = `${ICON[current]} ${label(current)}`;
     $('#sb-back').hidden = current === cfg.start && trail.length <= 1;
   }
   $('#sb-menu').replaceChildren(...vis.map((v) => h('button', { class: 'menu-row' + (v === current ? ' on' : ''), 'data-v': v, 'aria-current': v === current ? 'page' : 'false' },
-    h('span', {}, t(LABEL[v])), h('span', { 'aria-hidden': 'true' }, ICON[v]))));
+    h('span', {}, label(v)), h('span', { 'aria-hidden': 'true' }, icon(v)))));
 }
