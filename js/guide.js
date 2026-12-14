@@ -11,7 +11,7 @@ const STEPS = () => [
   { sel: '#legend', k: 'guide.legend' },
   { sel: '#map', k: 'guide.map', before: () => { document.dispatchEvent(new CustomEvent(isMobile() ? 'sheet' : 'panel', { detail: isMobile() ? 'closed' : '' })); } },
   { sel: '#results .card:first-child .go, #results .card:first-child', k: 'guide.history', before: () => { document.dispatchEvent(new CustomEvent(isMobile() ? 'sheet' : 'panel', { detail: isMobile() ? 'open' : 'list' })); } },
-  { sel: '#btn-stats', k: 'guide.stats' },
+  { sel: isMobile() ? '#sb-title' : '#tabs', k: 'guide.screens' },
   { sel: '#btn-locate', k: 'guide.locate' },
   { sel: '#btn-add', k: 'guide.add' },
   { sel: '#btn-menu', k: 'guide.menu' },

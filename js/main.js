@@ -6,7 +6,9 @@ import * as M from './map.js';
 import { initPanel, rebuildLabels, renderResults, renderSummary, renderSelBar, syncInputs, refreshSortOptions, conceptLabel, tagCounts } from './panel.js';
 import { openHistory, closeHistory, isOpen, initLightbox, setPlaceNamer } from './history.js';
 import { startGuide, shouldAutoStart } from './guide.js';
-import { openInfo } from './info.js';
+import * as N from './nav.js';
+import { renderHome } from './home.js';
+import { renderTerms } from './terms.js';
 
 const app = {
   stones: [], byId: new Map(), meta: {}, tags: null, vocabRaw: null, vocab: null, children: new Map(),
@@ -51,16 +53,38 @@ async function drawStats() {
   const { renderStats } = await import('./stats.js');
   renderStats($('#stats'), app.list, {
     total: app.stones.length, filtered: app.list.length !== app.stones.length,
-    openStone: (id) => { setView('map'); openStone(id); }, back: () => setView('map'),
+    openStone: (id) => openOnMap(id), back: () => go('map'),
   });
 }
 
+/** Va a una schermata creando una voce nella cronologia del browser (il tasto «indietro» funziona). */
+function go(v) {
+  if (!N.allowed(v)) v = N.startView();
+  if (location.hash === '#/' + v) setView(v); else location.hash = '#/' + v;
+}
+
+/** Apre la scheda di una pietra sulla mappa, da qualsiasi schermata. */
+function openOnMap(id) {
+  if (app.view === 'map') openStone(id);
+  else location.hash = '#/s/' + id;           // route(): mostra la mappa e apre la pietra
+}
+
+const drawHome = () => renderHome($('#home'), app, { go, openStone: (id) => openOnMap(id), placeOf: (st) => C.placeName(app.places, st, app.placeNames, getLang()) });
+
 function setView(v) {
+  if (!N.allowed(v)) v = N.startView();
+  const was = app.view;
   app.view = v; $('#app').dataset.view = v; document.body.dataset.view = v;
-  $('#btn-stats').setAttribute('aria-pressed', String(v === 'stats'));
-  $('#stats').hidden = v !== 'stats';
-  if (v === 'stats') { closeHistory(); drawStats(); history.replaceState(null, '', '#/stats'); $('#stats').scrollTop = 0; }
-  else { if (location.hash === '#/stats') history.replaceState(null, '', location.pathname + location.search); setTimeout(M.invalidate, 60); update({}); }
+  for (const id of ['home', 'stats', 'terms']) $('#' + id).hidden = v !== id;
+  N.setCurrent(v);
+  if (v !== 'map') closeHistory();
+  if (v === 'stats') { drawStats(); $('#stats').scrollTop = 0; }
+  else if (v === 'home') { if (was !== 'home' || !$('#home').firstChild) drawHome(); $('#home').scrollTop = 0; }
+  else if (v === 'terms') renderTerms($('#terms'));
+  else {
+    setTimeout(() => { M.invalidate(); update({ fit: !app.mapShown }); app.mapShown = true; }, 60);
+    if (shouldAutoStart() && !app.guided) { app.guided = true; setTimeout(startGuide, 900); }
+  }
 }
 
 function openStone(id, index = 0) {
@@ -178,11 +202,9 @@ function initMenu() {
   btn.addEventListener('click', (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); });
   document.addEventListener('click', (e) => { if (!menu.contains(e.target)) close(); });
   $('#btn-theme').addEventListener('click', () => { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); close(); });
-  $('#btn-guide').addEventListener('click', () => { close(); setView('map'); startGuide(); });
+  $('#btn-guide').addEventListener('click', () => { close(); go('map'); setTimeout(startGuide, 120); });
   $('#btn-units').addEventListener('click', () => { toggleUnits(); close(); });
   $('#lang').addEventListener('change', (e) => setLang(e.target.value));
-  $('#btn-info').addEventListener('click', () => openInfo(app));
-  $('#btn-stats').addEventListener('click', () => setView(app.view === 'stats' ? 'map' : 'stats'));
   $('#btn-locate').addEventListener('click', () => locate(false));
   $('#btn-fit').addEventListener('click', () => M.fitList(app.list, app.f.points));
 }
@@ -192,9 +214,12 @@ function setTheme(th) {
 }
 
 function route() {
-  const m = location.hash.match(/^#\/s\/([A-Za-z0-9]+)$/);
-  if (m && app.byId.has(m[1].toUpperCase())) { setView('map'); openStone(m[1].toUpperCase()); }
-  else if (location.hash === '#/stats') setView('stats');
+  const hsh = location.hash;
+  const m = hsh.match(/^#\/s\/([A-Za-z0-9]+)$/);
+  if (m && app.byId.has(m[1].toUpperCase()) && N.allowed('map')) { setView('map'); openStone(m[1].toUpperCase()); return; }
+  const v = (hsh.match(/^#\/([a-z]+)$/) || [])[1];
+  if (!v && hsh.startsWith('#/s/')) return;            // scheda di una pietra appena chiusa
+  setView(N.VIEWS.includes(v) ? v : N.startView());
 }
 
 async function init() {
@@ -207,6 +232,10 @@ async function init() {
   });
   M.setDark(document.documentElement.dataset.theme === 'dark');
   const dataP = loadJson(CONFIG.DATA_URL);
+  const cfgP = N.refreshCfg();
+  { const v0 = (location.hash.match(/^#\/([a-z]+)$/) || [])[1];         // niente lampo della mappa se si parte da un'altra schermata
+    const first = location.hash.startsWith('#/s/') ? 'map' : N.VIEWS.includes(v0) && N.allowed(v0) ? v0 : N.startView();
+    $('#app').dataset.view = first; document.body.dataset.view = first; }
   const extraP = Promise.all([loadJson(CONFIG.TAGS_URL, true), loadJson(CONFIG.VOCAB_URL, true), loadJson(CONFIG.THUMBS_URL, true)]);
   await initI18n(); fillLangSelect();
   let data;
@@ -223,15 +252,16 @@ async function init() {
 
   initPanel(app, { update, open: openStone, focus: focusStone, search: (q) => { app.q = q; $('#q').value = q; update({ fit: true }); } });
   initSheet(); initPanels(); initMenu(); initLightbox();
+  N.initNav({ go });
   $('#q').addEventListener('input', debounce((e) => { app.q = e.target.value; if (!app.q.trim()) app.userSort = false; update({ fit: true }); }, 200));
-  onLangChange(() => { fillLangSelect(); rebuildLabels(); update({ keepList: true }); });
+  onLangChange(() => { fillLangSelect(); rebuildLabels(); update({ keepList: true }); N.render(); if (app.view === 'home') drawHome(); else if (app.view === 'terms') renderTerms($('#terms')); });
   window.addEventListener('hashchange', route);
-  update({ fit: true });
+  await cfgP;
   $('#map-loading').classList.add('done'); setTimeout(() => { $('#map-loading').hidden = true; }, 450);
   route();
 
   const photoSearch = async () => (await import('./photosearch.js')).openPhotoSearch(app, {
-    onOpen: (id) => { setView('map'); openStone(id); },
+    onOpen: (id) => openOnMap(id),
     onAdd: async (file) => { if (CONFIG.WORKER_URL) (await import('./submit.js')).openSubmit(app, { file }); },
   });
   for (const id of ['#btn-photo-search', '#btn-photo-search-2']) $(id).addEventListener('click', photoSearch);
@@ -239,7 +269,6 @@ async function init() {
     $('#btn-add').hidden = false;
     $('#btn-add').addEventListener('click', async () => (await import('./submit.js')).openSubmit(app));
   }
-  if (shouldAutoStart() && !location.hash) setTimeout(startGuide, 900);
   window.__app = app;           // utile per debug e test
   window.__ready = true;
 }
