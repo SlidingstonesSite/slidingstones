@@ -5,6 +5,7 @@ import { t, nf, fmtDist, fmtDate } from './i18n.js';
 import { flag, photoIndex } from './core.js';
 
 export const INSTAGRAM = 'https://www.instagram.com/slidingstones/';
+export const EMAIL = 'slidingstones.mail@gmail.com';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SVGNS = 'http://www.w3.org/2000/svg';
 const S = (tag, attrs = {}, ...kids) => { const el = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); el.append(...kids); return el; };
@@ -107,7 +108,8 @@ export function renderHome(root, app, { go, openStone, placeOf = () => '' }) {
       fun,
       h('button', { class: 'link', type: 'button', onclick: () => { funI = (funI + 1) % 8; fun.textContent = t('info.fun' + funI); } }, t('info.another')),
       h('div', { class: 'hm-cta' },
-        h('a', { class: 'btn primary', href: INSTAGRAM, target: '_blank', rel: 'noopener noreferrer' }, '📷 ', t('home.instagram')))),
+        h('a', { class: 'btn primary', href: INSTAGRAM, target: '_blank', rel: 'noopener noreferrer' }, '📷 ', t('home.instagram')),
+        h('a', { class: 'btn', href: 'mailto:' + EMAIL }, '✉️ ', EMAIL))),
     h('footer', { class: 'hm-foot' },
       h('button', { class: 'link', onclick: () => go('terms') }, t('nav.terms')),
       h('span', {}, ' · '),

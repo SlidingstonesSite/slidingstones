@@ -140,3 +140,11 @@ test('ricerca per città, anche in altre lingue e con piccoli errori', () => {
   assert.equal(C.placeName([['Milan']], { pl: [0] }, [{ it: 'Milano' }], 'it'), 'Milano');
   assert.equal(C.placeName([['Milan']], { pl: [0] }, [{ it: 'Milano' }], 'en'), 'Milan');
 });
+
+test('miniature: solo nomi validi, altrimenti la foto originale', () => {
+  const st = [{ id: 'ST001', stops: [{ img: 'https://a/1.jpg' }, { img: 'https://a/2.jpg' }, { img: '' }] }];
+  assert.equal(C.setMinis(st, { ST001: ['0123456789abcdef', '../../x', '0123456789abcdef'] }), 1);
+  assert.equal(C.smallImg(st[0].stops[0]), 'mini/0123456789abcdef.webp');
+  assert.equal(C.smallImg(st[0].stops[1]), 'https://a/2.jpg');
+  assert.equal(C.smallImg({ img: 'javascript:alert(1)' }), '');
+});

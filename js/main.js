@@ -247,6 +247,7 @@ async function init() {
   const [tags, vocab, thumbs] = await extraP;
   M.setThumbs(thumbs?.t);
   C.markGone(app.stones, thumbs?.x);
+  C.setMinis(app.stones, thumbs?.m);
   app.tags = tags; app.vocabRaw = vocab; app.vocab = C.buildVocabIndex(vocab);
   for (const [c, v] of Object.entries(vocab?.concepts ?? {})) if (v.children) app.children.set(c, new Set(v.children));
 

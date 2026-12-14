@@ -41,11 +41,12 @@ function dotIcon(s, sel, stop = null) {
   });
 }
 function photoIcon(s, sel, stop = null) {
-  const idx = photoIndex(s, stop ?? s.stops.length - 1), img = safeUrl(s.stops[idx].img);
-  if (!img) return dotIcon(s, sel, stop);
+  const idx = photoIndex(s, stop ?? s.stops.length - 1);
+  const { src, style } = iconImg(s, idx);
+  if (!src) return dotIcon(s, sel, stop);
   return L.divIcon({
     className: '', iconSize: [54, 54], iconAnchor: [27, 27],
-    html: `<span class="stone-photo${sel ? ' sel' : ''}" style="--c:${moveColor(s.moves)}${sel ? ';--s:' + colorFor(s.id) : ''}"><i class="ph"><img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer"${focusStyle(s, idx)}></i><b>${stop === null ? s.moves : stop + 1}</b></span>`,
+    html: `<span class="stone-photo${sel ? ' sel' : ''}" style="--c:${moveColor(s.moves)}${sel ? ';--s:' + colorFor(s.id) : ''}"><i class="ph"><img src="${esc(src)}" alt="" decoding="async" referrerpolicy="no-referrer"${style}></i><b>${stop === null ? s.moves : stop + 1}</b></span>`,
   });
 }
 const pointOf = (s, mode) => (mode === 'first' ? s.stops[0] : s.stops.at(-1));
@@ -55,6 +56,13 @@ let thumbs = {};
 export function setThumbs(t) { thumbs = t && typeof t === 'object' ? t : {}; }
 /** Stile dell'immagine per riempire il cerchio con il quadrato centrato sulla pietra. */
 export const focusStyleFor = (id, idx) => focusStyle({ id }, idx);
+/** Immagine per un'icona rotonda: la miniatura già ritagliata (nessuno stile) o la foto con il ritaglio calcolato. */
+export function iconImg(s, idx) {
+  const p = s.stops[idx];
+  if (p?.mini) return { src: p.mini, style: '' };
+  const img = safeUrl(p?.img);
+  return { src: img, style: img ? focusStyle(s, idx) : '' };
+}
 function focusStyle(s, idx) {
   const f = thumbs[s.id]?.[idx];
   if (!Array.isArray(f) || f.length !== 4 || !(f[2] > 0 && f[3] > 0)) return '';

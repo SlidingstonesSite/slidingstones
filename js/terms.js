@@ -1,14 +1,14 @@
 // Termini d'uso e informativa privacy. Il testo valido è quello italiano (nelle altre lingue compare un avviso).
 import { h } from './util.js';
 import { t, getLang } from './i18n.js';
-import { INSTAGRAM } from './home.js';
+import { INSTAGRAM, EMAIL } from './home.js';
 
 export const TERMS_DATE = '14 dicembre 2026';
 
 const TERMS = [
   ['1. Chi gestisce il sito', [
     'SlidingStones («il Progetto») è un progetto amatoriale, senza scopo di lucro. Non è un’azienda e non vende nulla.',
-    'Per qualsiasi comunicazione, compresi dubbi, segnalazioni e richieste sui tuoi dati, l’unico contatto ufficiale è il profilo Instagram @slidingstones.']],
+    'Per qualsiasi comunicazione, compresi dubbi, segnalazioni e richieste sui tuoi dati, i contatti ufficiali sono l’email slidingstones.mail@gmail.com e il profilo Instagram @slidingstones.']],
   ['2. Il servizio', [
     'Il sito mostra su una mappa il viaggio di pietre dipinte a mano e lasciate in luoghi pubblici. Chi trova una pietra può segnalarne la posizione con una foto. Quando sono disponibili, si possono anche partecipare a sondaggi e creare una propria pietra.',
     'Il servizio è gratuito e offerto «così com’è», senza garanzie di continuità, precisione o assenza di errori.']],
@@ -17,7 +17,8 @@ const TERMS = [
   ['4. Età', [
     'Per inviare foto o, quando disponibile, creare un account devi avere almeno 14 anni. Sotto questa età serve il consenso di chi esercita la responsabilità genitoriale.']],
   ['5. Account (quando disponibili)', [
-    'Sei responsabile di ciò che avviene con il tuo account e delle informazioni che inserisci, che devono essere veritiere e non appartenere ad altri. Puoi chiedere in ogni momento l’eliminazione dell’account (vedi punto 11).']],
+    'Sei responsabile di ciò che avviene con il tuo account e delle informazioni che inserisci, che devono essere veritiere e non appartenere ad altri. Puoi chiedere in ogni momento l’eliminazione dell’account (vedi punto 11).',
+    'Tutto ciò che appare sul sito è anonimo: email, nome e gli altri dati del tuo account non vengono mai mostrati. Il tuo nome utente può comparire accanto a una pietra solo se dai il consenso e gli amministratori decidono di mostrarlo per quella pietra.']],
   ['6. Contenuti che invii', [
     'Foto, testi, disegni e informazioni che invii restano tuoi. Inviandoli dichiari di averne i diritti e ci concedi gratuitamente il permesso, non esclusivo e valido in tutto il mondo, di pubblicarli sul sito e sui canali del Progetto finché restano pubblicati.',
     'È vietato inviare: volti o dati personali riconoscibili di altre persone senza il loro consenso; targhe, indirizzi privati o informazioni che permettano di rintracciare qualcuno; contenuti offensivi, violenti, sessuali, discriminatori, illegali o che violano diritti altrui; pubblicità, spam, link o codice informatico; tentativi di aggirare i controlli, alterare i voti o sovraccaricare il servizio.']],
@@ -32,7 +33,9 @@ const TERMS = [
   ['10. Sondaggi (quando disponibili)', [
     'I sondaggi sono solo per gioco: non prevedono premi né vantaggi economici. Possiamo annullare voti irregolari, chiudere o rimuovere un sondaggio e decidere se e come mostrarne i risultati.']],
   ['11. Eliminazione', [
-    'Puoi chiedere la rimozione di una tua foto o, quando disponibili, del tuo account e delle pietre che hai creato. Dopo l’approvazione l’account viene subito disattivato; i dati vengono conservati 7 giorni (per correggere errori o fermare abusi) e poi cancellati definitivamente. Di un codice eliminato resta solo l’informazione che è già stato usato, senza dati personali.']],
+    'Puoi chiedere la rimozione di una tua foto o, quando disponibile, del tuo account. Dopo l’approvazione degli amministratori l’account viene subito disattivato; i suoi dati vengono conservati 7 giorni (per correggere errori o fermare abusi) e poi cancellati definitivamente.',
+    'Le pietre già pubblicate e le loro tappe restano sulla mappa in forma anonima, perché il loro viaggio appartiene anche a chi le ha trovate. Quando l’opzione è disponibile puoi chiedere anche la rimozione delle pietre che hai creato: gli amministratori valutano la richiesta e possono rimuovere in tutto o in parte pietre e tappe, ma la rimozione non è garantita.',
+    'I voti dati nei sondaggi restano conteggiati in forma anonima. Di un codice resta solo l’informazione che è già stato usato, senza dati personali, perché non venga mai riassegnato.']],
   ['12. Responsabilità', [
     'Posizioni, località, distanze, statistiche e riconoscimenti automatici delle foto sono indicativi e possono contenere errori.',
     'Nei limiti consentiti dalla legge, il Progetto e chi lo gestisce non sono responsabili per danni diretti o indiretti derivanti dall’uso del sito, dai contenuti inviati dagli utenti, dalle pietre o da servizi di terzi. Restano salvi i diritti che la legge riconosce ai consumatori e le responsabilità che la legge non permette di escludere.']],
@@ -45,7 +48,7 @@ const TERMS = [
 ];
 
 const PRIVACY = [
-  ['Chi tratta i dati', ['Il Progetto SlidingStones, contattabile su Instagram @slidingstones.']],
+  ['Chi tratta i dati', ['Il Progetto SlidingStones, contattabile all’email slidingstones.mail@gmail.com o su Instagram @slidingstones.']],
   ['Quali dati', [
     'Se invii una pietra: la foto (senza i dati nascosti del file, come la posizione GPS originale, che vengono tolti), il codice, la posizione e la data che indichi, l’eventuale nota.',
     'Per la sicurezza: un codice ricavato dal tuo indirizzo di rete in modo non reversibile, usato solo per limitare gli abusi; la verifica anti-robot di Cloudflare Turnstile.',
@@ -54,14 +57,15 @@ const PRIVACY = [
   ['Perché', [
     'Per mostrare il viaggio delle pietre (esecuzione del servizio che richiedi), per proteggere il sito da abusi (legittimo interesse) e, solo se lo chiedi, per inviarti aggiornamenti (consenso).']],
   ['Cosa diventa pubblico', [
-    'Dopo l’approvazione: la foto, il codice, la posizione e la data della tappa. La nota non è mai pubblica: la leggono solo gli amministratori. Le proposte rifiutate non vengono mai mostrate.']],
+    'Dopo l’approvazione: la foto, il codice, la posizione e la data della tappa. La nota non è mai pubblica: la leggono solo gli amministratori. Le proposte rifiutate non vengono mai mostrate.',
+    'Email, nome e gli altri dati dell’account non vengono mai mostrati. Il nome utente compare solo con il tuo consenso e solo sulle pietre per cui gli amministratori lo decidono; i voti sono sempre anonimi.']],
   ['Per quanto tempo', [
     'Le proposte rifiutate o rimosse vengono cancellate dopo 30 giorni; il codice di sicurezza legato all’indirizzo di rete viene cancellato al più tardi dopo 30 giorni; le tappe pubblicate restano finché il Progetto è attivo o finché ne chiedi la rimozione.']],
   ['A chi arrivano', [
     'Ai fornitori tecnici indicati nei Termini (GitHub, Cloudflare, Google per il foglio dati, Telegram per gli amministratori), solo per far funzionare il servizio. Nessun dato viene venduto.',
     'Aprendo la mappa il tuo browser scarica le immagini della mappa da OpenStreetMap e alcune foto dai siti che le ospitano: questi servizi vedono il tuo indirizzo di rete, come per qualsiasi sito.']],
   ['I tuoi diritti', [
-    'Puoi chiedere di accedere ai tuoi dati, correggerli, cancellarli, limitarne l’uso od opporti, scrivendo su Instagram @slidingstones. Puoi anche presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).']],
+    'Puoi chiedere di accedere ai tuoi dati, correggerli, cancellarli, limitarne l’uso od opporti, scrivendo a slidingstones.mail@gmail.com o su Instagram @slidingstones. Puoi anche presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).']],
 ];
 
 export function renderTerms(root) {
@@ -74,6 +78,6 @@ export function renderTerms(root) {
     ...TERMS.map(sec),
     h('h2', {}, 'Informativa privacy'),
     ...PRIVACY.map(sec),
-    h('p', {}, h('a', { class: 'btn', href: INSTAGRAM, target: '_blank', rel: 'noopener noreferrer' }, '📷 @slidingstones'))));
+    h('p', { class: 'terms-contacts' }, h('a', { class: 'btn', href: 'mailto:' + EMAIL }, '✉️ ', EMAIL), ' ', h('a', { class: 'btn', href: INSTAGRAM, target: '_blank', rel: 'noopener noreferrer' }, '📷 @slidingstones'))));
   root.scrollTop = 0;
 }

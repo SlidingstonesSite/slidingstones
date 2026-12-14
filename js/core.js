@@ -41,6 +41,16 @@ export function markGone(stones, gone) {
   return n;
 }
 
+/** Miniature quadrate già ritagliate (mini/<nome>.webp, ~5 KB): {ID: [nome | 0 per ogni tappa]}. */
+export function setMinis(stones, m) {
+  if (!m || typeof m !== 'object') return 0;
+  let n = 0;
+  for (const s of stones) (m[s.id] ?? []).forEach((name, i) => { const p = s.stops[i]; if (p?.img && typeof name === 'string' && /^[0-9a-f]{16}$/.test(name)) { p.mini = `mini/${name}.webp`; n++; } });
+  return n;
+}
+/** Immagine piccola di una tappa: la miniatura se c'è, altrimenti la foto originale. */
+export const smallImg = (p) => p?.mini || (typeof p?.img === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(p.img) ? p.img : '');
+
 export function emptyFilters() {
   return {
     createdFrom: '', createdTo: '', lastFrom: '', lastTo: '',
