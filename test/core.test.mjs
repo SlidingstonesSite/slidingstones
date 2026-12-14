@@ -122,3 +122,19 @@ test('ricerca: plurali, diminutivi, errori, frasi, lingue, parole di contorno, O
   assert.deepEqual(C.parseQuery('st0', ctx).unknown, []);  // i codici non sono «sconosciuti»
   assert.equal(C.editDistance('farfala', 'farfalla'), 1);
 });
+
+test('ricerca per città, anche in altre lingue e con piccoli errori', () => {
+  const places = [['Milano', 'Milan', 'Mailand', '米兰'], ['Reggio Emilia', "Reggio nell'Emilia"], ['Sesto San Giovanni']];
+  const mk = (id, pl) => ({ id, g: 'ST', cc: ['IT'], moves: 1, km: 1, stops: [{ lat: 45, lon: 9, d: '2026-05-01', pl }] });
+  const st = [mk('ST001', [2, 0]), mk('ST002', [1]), mk('ST003', [])];
+  const ctx = { placeIndex: C.buildPlaceIndex(places) };
+  const find = (q) => st.filter((s) => C.searchScore(s, q, ctx) > 0).map((s) => s.id);
+  assert.deepEqual(find('milano'), ['ST001']);
+  assert.deepEqual(find('Mailand'), ['ST001']);
+  assert.deepEqual(find('米兰'), ['ST001']);
+  assert.deepEqual(find('milamo'), ['ST001']);          // errore di battitura
+  assert.deepEqual(find('reggio emilia'), ['ST002']);
+  assert.deepEqual(find('sesto'), ['ST001']);
+  assert.deepEqual(C.parseQuery('mailand', ctx).unknown, []);
+  assert.equal(C.placeName(places, st[0].stops[0]), 'Sesto San Giovanni');
+});

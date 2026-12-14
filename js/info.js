@@ -16,7 +16,7 @@ export function openInfo(app) {
   const step = (ico, k) => h('li', {}, h('span', { class: 'ico', 'aria-hidden': 'true' }, ico), h('span', {}, t(k)));
   root.replaceChildren(h('div', { class: 'modal-back', onclick: (e) => { if (e.target.classList.contains('modal-back')) close(); } },
     h('div', { class: 'modal info', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'info-title' },
-      h('header', {}, h('h2', { id: 'info-title' }, '🪨 ', t('info.title')), h('button', { class: 'btn icon', 'aria-label': t('common.close'), onclick: close }, '✕')),
+      h('header', {}, h('h2', { id: 'info-title' }, '🪨 SlidingStones', h('small', { class: 'info-sub' }, t('info.title'))), h('button', { class: 'btn icon', 'aria-label': t('common.close'), onclick: close }, '✕')),
       h('div', { class: 'body' },
         h('div', { class: 'info-hero' },
           h('div', { class: 'info-stone', 'aria-hidden': 'true' }, '🪨'),

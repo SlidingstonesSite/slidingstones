@@ -66,6 +66,7 @@ export function createMap(hs) {
   handlers = hs;
   map = L.map('map', { zoomControl: false, worldCopyJump: true, minZoom: 2, preferCanvas: true }).setView([45.2, 11], 6);
   L.control.zoom({ position: 'bottomright' }).addTo(map);
+  map.attributionControl.setPrefix('<b>SlidingStones</b> · <a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a>');
   tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
   }).addTo(map);

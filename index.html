@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mappa delle Pietre</title>
+<title>SlidingStones · Mappa delle Pietre</title>
 <meta name="description" content="Esplora i viaggi delle pietre su una mappa interattiva.">
 <meta name="theme-color" content="#0f766e">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; script-src 'self' https://challenges.cloudflare.com 'wasm-unsafe-eval'; connect-src 'self' https: ; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
@@ -17,7 +17,7 @@
 <a class="skip" href="#map" data-i18n="a11y.skip">Vai alla mappa</a>
 
 <header id="topbar">
-  <div class="brand"><span class="brand-ico" aria-hidden="true">🪨</span><span class="brand-name" data-i18n="app.title">Mappa delle Pietre</span></div>
+  <div class="brand"><span class="brand-ico" aria-hidden="true">🪨</span><span class="brand-txt"><span class="brand-name">SlidingStones</span><span class="brand-sub" data-i18n="app.title">Mappa delle Pietre</span></span></div>
   <div class="searchbox">
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4-4"/></svg>
     <input id="q" type="search" autocomplete="off" enterkeyhint="search" data-i18n-attr="placeholder:search.placeholder" aria-label="Cerca" list="q-suggest">
@@ -105,6 +105,7 @@
     <div id="map" role="application" aria-label="Mappa"></div>
     <div id="map-loading" class="map-loading" role="status"><div class="ml-card"><span class="spin" aria-hidden="true"></span><b data-i18n="load.title">Caricamento in corso…</b><small id="ml-sub" data-i18n="load.sub">Stiamo posando le pietre sulla mappa</small></div></div>
     <div id="legend" class="legend" role="group" data-i18n-attr="aria-label:legend.title"></div>
+    <div class="map-brand" aria-hidden="true">SlidingStones</div>
     <div class="map-tools">
       <button id="btn-photo-search-2" class="btn icon fab-s" data-i18n-attr="title:ps.btn;aria-label:ps.btn"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg></button>
       <button id="btn-locate" class="btn icon fab-s" data-i18n-attr="title:map.locate;aria-label:map.locate"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 2v3M12 19v3M2 12h3M19 12h3M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/></svg></button>

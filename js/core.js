@@ -1,7 +1,6 @@
 // Logica pura (senza DOM): geometria, ricerca, filtri, ordinamenti, statistiche.
 // Usata dal sito e testata con node:test.
 
-export const MOVE_MIN_KM = 0.05;
 
 export function haversineKm(lat1, lon1, lat2, lon2) {
   const p = Math.PI / 180;
@@ -144,7 +143,7 @@ let _pq = { key: null, val: null };
 /** Analizza la ricerca: termini riconosciuti e parole sconosciute. */
 export function parseQuery(query, ctx = {}) {
   const key = query;
-  if (_pq.key === key && _pq.vocab === ctx.vocab && _pq.cn === ctx.countryIndex) return _pq.val;
+  if (_pq.key === key && _pq.vocab === ctx.vocab && _pq.cn === ctx.countryIndex && _pq.pl === ctx.placeIndex) return _pq.val;
   let q = ` ${norm(query).replace(/[.,;:!?¿¡"'«»()[\]{}/\\+*_|-]+/g, ' ').replace(/\s+/g, ' ').trim()} `;
   const terms = [], unknown = [];
   // frasi di più parole del vocabolario («babbo natale», «arco iris», «light blue»)
@@ -157,13 +156,41 @@ export function parseQuery(query, ctx = {}) {
     const concepts = conceptsFor(tok, ctx.vocab);
     const t = { text: tok, concepts };
     const likeId = /\d/.test(tok) || (ctx.groups ? [...ctx.groups].some((g) => g.startsWith(tok) || tok.startsWith(g)) : /^[a-z]{1,4}$/.test(tok));
-    if (!concepts.length && !likeId && !(ctx.countryIndex && countryMatch(tok, ctx.countryIndex))) unknown.push(tok);
+    if (!concepts.length && !likeId && !(ctx.countryIndex && countryMatch(tok, ctx.countryIndex)) && !(ctx.placeIndex && placeIds(tok, ctx.placeIndex).size)) unknown.push(tok);
     terms.push(t);
   }
   const val = { terms, unknown };
-  _pq = { key, vocab: ctx.vocab, cn: ctx.countryIndex, val };
+  _pq = { key, vocab: ctx.vocab, cn: ctx.countryIndex, pl: ctx.placeIndex, val };
   return val;
 }
+
+/** Indice delle località (stones.json → places: [[nome, altri nomi…]]): nomi normalizzati e loro parole. */
+export function buildPlaceIndex(places) {
+  const idx = (places ?? []).map((names) => {
+    const full = [...new Set(names.map((n) => norm(String(n)).replace(/[-'’.,()]+/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean))];
+    return { full, words: [...new Set(full.flatMap((n) => n.split(' ')).filter((w) => w.length >= 4))] };
+  });
+  idx.cache = new Map();
+  return idx;
+}
+/** Località che corrispondono a una parola: nome intero, inizio del nome, una parola del nome, piccoli errori. */
+export function placeIds(tok, idx) {
+  let ids = idx.cache.get(tok);
+  if (ids) return ids;
+  ids = new Set();
+  const cjk = CJK.test(tok);
+  if (tok.length >= 2) idx.forEach((p, i) => {
+    const hit = cjk ? p.full.some((n) => n === tok || (tok.length >= 2 && n.includes(tok)))
+      : p.full.some((n) => n === tok || (tok.length >= 4 && n.startsWith(tok)))
+        || (tok.length >= 4 && p.words.includes(tok))
+        || (tok.length >= 5 && [...p.full, ...p.words].some((n) => n.length >= 5 && editDistance(tok, n, 1) <= 1));
+    if (hit) ids.add(i);
+  });
+  idx.cache.set(tok, ids);
+  return ids;
+}
+/** Nome della località di una tappa (il primo della lista: quello locale). */
+export const placeName = (places, stop) => (stop?.pl?.length && places?.[stop.pl[0]]?.[0]) || '';
 
 /** Indice delle nazioni: codice -> nomi normalizzati (in tutte le lingue del sito). */
 export function buildCountryIndex(codes, langs) {
@@ -205,6 +232,10 @@ export function searchScore(stone, query, ctx) {
     if (!best && tok.length >= 2 && !concepts.length) {
       if (ctx.countryIndex) { if (countryMatch(tok, ctx.countryIndex, stone.cc)) best = 30; }
       else if ((ctx.countryNames?.(stone) ?? []).some((n) => n.startsWith(tok))) best = 30;
+      if (ctx.placeIndex) {
+        const ids = placeIds(tok, ctx.placeIndex);
+        if (ids.size && stone.stops.some((st) => st.pl?.some((i) => ids.has(i)))) best = Math.max(best, 35);
+      }
     }
     if (best) { hits++; total += best; }
   }
@@ -296,7 +327,7 @@ export function computeStats(stones) {
       const okDates = p.d && t.d && p.a !== 2 && t.a !== 2;
       const days = okDates ? daysBetween(p.d, t.d) : null;
       if (days !== null && days >= 0) gaps.push(days);
-      if (km >= MOVE_MIN_KM) {
+      {   // ogni tappa dopo la prima è uno spostamento, anche con le stesse coordinate
         legs.push({ id: s.id, km, days, to: t.d, from: p.d, a: t.a });
         if (t.d && t.a !== 2) {
           const m = t.d.slice(0, 7);

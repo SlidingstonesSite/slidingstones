@@ -25,7 +25,8 @@ function ctx() {
   if (!_ctx || _ctx.tags !== app.tags || _ctx.n !== app.stones.length) {
     _ctx = { tags: app.tags, vocab: app.vocab, children: app.children, n: app.stones.length,
       groups: new Set(app.stones.map((s) => C.norm(s.g))),
-      countryIndex: C.buildCountryIndex([...new Set(app.stones.flatMap((s) => s.cc))], LANGS) };
+      countryIndex: C.buildCountryIndex([...new Set(app.stones.flatMap((s) => s.cc))], LANGS),
+      placeIndex: app.placeIndex };
   }
   return _ctx;
 }
@@ -211,7 +212,8 @@ async function init() {
   let data;
   try { data = await dataP; }
   catch { $('#ml-sub').textContent = t('error.load'); $('#map-loading').classList.add('err'); return; }
-  app.stones = data.stones; app.meta = data.meta; app.byId = new Map(data.stones.map((s) => [s.id, s]));
+  app.stones = data.stones; app.meta = data.meta; app.places = data.places ?? []; app.placeIndex = C.buildPlaceIndex(app.places);
+  for (const s of app.stones) for (const st of s.stops) { const n = C.placeName(app.places, st); if (n) st.place = n; } app.byId = new Map(data.stones.map((s) => [s.id, s]));
   const [tags, vocab, thumbs] = await extraP;
   M.setThumbs(thumbs?.t);
   C.markGone(app.stones, thumbs?.x);

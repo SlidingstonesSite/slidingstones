@@ -55,7 +55,7 @@ export function applyDom(root = document) {
       if (attr && key) el.setAttribute(attr, t(key));
     }
   }
-  document.title = t('app.title');
+  document.title = 'SlidingStones · ' + t('app.title');
 }
 
 export const nf = (n, o) => new Intl.NumberFormat(lang, o).format(n);
