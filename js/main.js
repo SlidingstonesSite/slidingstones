@@ -8,6 +8,7 @@ import { openHistory, closeHistory, isOpen, initLightbox, setPlaceNamer } from '
 import { startGuide, shouldAutoStart } from './guide.js';
 import * as N from './nav.js';
 import { onAuth, isSignedIn } from './auth.js';
+import { setFollowHooks } from './follows.js';
 import { renderHome } from './home.js';
 import { renderTerms } from './terms.js';
 
@@ -45,6 +46,7 @@ function update({ fit = false, keepList = false } = {}) {
     if (sort !== app.sort && !app.userSort) { app.sort = sort; }
     refreshSortOptions(); $('#sort').value = app.sort;
   }
+  app.listReady = true;
   renderSummary(); renderResults(); renderSelBar(); buildLegend(); buildQuick();
   if (!isOpen()) M.renderStones(app.list, { pointMode: app.f.points, selected: app.selected, trails: app.trails, fit });
   if (app.view === 'stats') drawStats();
@@ -52,8 +54,10 @@ function update({ fit = false, keepList = false } = {}) {
 
 async function drawStats() {
   const { renderStats } = await import('./stats.js');
-  renderStats($('#stats'), app.list, {
-    total: app.stones.length, filtered: app.list.length !== app.stones.length,
+  // se la mappa non è ancora stata aperta l'elenco filtrato non esiste: lo calcolo qui
+  const list = app.listReady ? app.list : C.filterStones(app.stones, app.f, app.q, ctx()).list;
+  renderStats($('#stats'), list, {
+    total: app.stones.length, filtered: list.length !== app.stones.length,
     openStone: (id) => openOnMap(id), back: () => go('map'),
   });
 }
@@ -71,13 +75,17 @@ function openOnMap(id) {
   else location.hash = '#/s/' + id;           // route(): mostra la mappa e apre la pietra
 }
 
-const drawHome = () => renderHome($('#home'), app, { go, openStone: (id) => openOnMap(id), placeOf: (st) => C.placeName(app.places, st, app.placeNames, getLang()) });
+const drawHome = () => renderHome($('#home'), app, { go, openStone: (id) => openOnMap(id), placeOf: (st) => C.placeName(app.places, st, app.placeNames, getLang()),
+  onFound: CONFIG.WORKER_URL ? async () => (await import('./submit.js')).openSubmit(app) : null });
+
+const placeOfStop = (st) => C.placeName(app.places, st, app.placeNames, getLang());
+const drawRecords = () => import('./records.js').then((m) => m.renderRecords($('#records'), app, { openStone: (id) => openOnMap(id), placeOf: placeOfStop }));
 
 /** Schermata Account; dopo l'accesso torna alla schermata riservata che si voleva aprire. */
 function drawAccount() {
   const want = app.afterLogin;
   return import('./account.js').then((m) => m.renderAccount($('#account'), {
-    cfg: N.getCfg(), go, notice: want ? t('acct.need', { s: t('nav.' + want) }) : '',
+    cfg: N.getCfg(), go, openStone: (id) => openOnMap(id), notice: want ? t('acct.need', { s: t('nav.' + want) }) : app.accountNotice || '',
   }));
 }
 
@@ -85,16 +93,17 @@ function setView(v) {
   let notice = false;
   if (N.locked(v) && N.acctOn()) { app.afterLogin = v; v = 'account'; notice = true; }
   if (!N.allowed(v)) v = N.startView();
-  if (v !== 'account' && !notice) app.afterLogin = null;
+  if (v !== 'account' && !notice) { app.afterLogin = null; app.accountNotice = ''; }
   const was = app.view;
   app.view = v; $('#app').dataset.view = v; document.body.dataset.view = v;
-  for (const id of ['home', 'stats', 'terms', 'account']) $('#' + id).hidden = v !== id;
+  for (const id of ['home', 'stats', 'records', 'terms', 'account']) $('#' + id).hidden = v !== id;
   N.setCurrent(v);
   if (v !== 'map') closeHistory();
   if (v === 'stats') { drawStats(); $('#stats').scrollTop = 0; }
   else if (v === 'home') { if (was !== 'home' || !$('#home').firstChild) drawHome(); $('#home').scrollTop = 0; }
   else if (v === 'terms') renderTerms($('#terms'));
   else if (v === 'account') { drawAccount(); $('#account').scrollTop = 0; }
+  else if (v === 'records') drawRecords();
   else {
     setTimeout(() => { M.invalidate(); update({ fit: !app.mapShown }); app.mapShown = true; }, 60);
     if (shouldAutoStart() && !app.guided) { app.guided = true; setTimeout(startGuide, 900); }
@@ -138,9 +147,9 @@ function buildQuick() {
   const iso = (d) => d.toISOString().slice(0, 10);
   const recent = iso(new Date(Date.now() - 30 * 86400000));
   const items = [
-    { k: 'journey', ico: '🎬', on: false, run: () => startJourney() },
     { k: 'near', ico: '📍', on: app.sort === 'near' && !!app.userPos, run: () => (app.sort === 'near' ? (app.sort = 'last_desc', app.userSort = false, update({})) : locate(true)) },
     { k: 'recent', ico: '🆕', on: app.f.lastFrom === recent, run: () => { app.f.lastFrom = app.f.lastFrom === recent ? '' : recent; syncInputs(); update({ fit: true }); } },
+    { k: 'intl', ico: '🌍', on: app.f.intl, run: () => { app.f.intl = !app.f.intl; syncInputs(); update({ fit: true }); } },
     { k: 'moved', ico: '🧳', on: app.f.onlyMoved, run: () => { app.f.onlyMoved = !app.f.onlyMoved; syncInputs(); update({ fit: true }); } },
     { k: 'all_stops', ico: '👣', on: app.f.points === 'all', run: () => { app.f.points = app.f.points === 'all' ? 'last' : 'all'; update({ fit: true }); } },
     { k: 'far', ico: '🚀', label: '≥ ' + fmtDist(FAR_KM, 0), on: app.f.kmMin === FAR_KM, run: () => { app.f.kmMin = app.f.kmMin === FAR_KM ? 0 : FAR_KM; update({ fit: true }); } },
@@ -218,9 +227,11 @@ function initMenu() {
   $('#btn-theme').addEventListener('click', () => { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); close(); });
   $('#btn-guide').addEventListener('click', () => { close(); go('map'); setTimeout(startGuide, 120); });
   $('#btn-units').addEventListener('click', () => { toggleUnits(); close(); });
+  $('#btn-terms').addEventListener('click', () => { close(); go('terms'); });
   $('#lang').addEventListener('change', (e) => setLang(e.target.value));
   $('#btn-locate').addEventListener('click', () => locate(false));
   $('#btn-fit').addEventListener('click', () => M.fitList(app.list, app.f.points));
+  $('#btn-journey').addEventListener('click', () => startJourney());
 }
 
 function setTheme(th) {
@@ -268,8 +279,9 @@ async function init() {
   initPanel(app, { update, open: openStone, focus: focusStone, search: (q) => { app.q = q; $('#q').value = q; update({ fit: true }); } });
   initSheet(); initPanels(); initMenu(); initLightbox();
   N.initNav({ go });
+  setFollowHooks({ acctOn: () => N.acctOn(), go: (v, o) => { app.accountNotice = o?.notice || ''; go(v); } });
   $('#q').addEventListener('input', debounce((e) => { app.q = e.target.value; if (!app.q.trim()) app.userSort = false; update({ fit: true }); }, 200));
-  onLangChange(() => { fillLangSelect(); rebuildLabels(); update({ keepList: true }); N.render(); if (app.view === 'home') drawHome(); else if (app.view === 'terms') renderTerms($('#terms')); else if (app.view === 'account') drawAccount(); });
+  onLangChange(() => { fillLangSelect(); rebuildLabels(); update({ keepList: true }); N.render(); if (app.view === 'home') drawHome(); else if (app.view === 'terms') renderTerms($('#terms')); else if (app.view === 'account') drawAccount(); else if (app.view === 'records') drawRecords(); });
   onAuth(() => {
     N.render();
     if (app.view === 'account' && isSignedIn() && app.afterLogin && N.allowed(app.afterLogin)) { const v = app.afterLogin; app.afterLogin = null; go(v); }

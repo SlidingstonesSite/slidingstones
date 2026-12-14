@@ -757,3 +757,61 @@ a.btn.primary{color:var(--accent-ink)}
 .btn.danger{background:#dc2626;color:#fff;border-color:#dc2626}
 @media (max-width:520px){.acct-two{grid-template-columns:1fr}}
 .acct a:not(.btn){color:var(--accent)}
+
+/* pulsante «Viaggio animato»: ben visibile, sopra gli strumenti della mappa */
+.jr-btn{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600;border-radius:999px;box-shadow:0 4px 14px #0003;align-self:flex-end;padding:8px 16px 8px 10px}
+.jr-btn:hover{background:var(--accent);filter:brightness(1.08)}
+.jr-ico{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff3;font-size:13px;padding-inline-start:2px}
+@media (max-width:899px){.jr-btn{width:52px;height:52px;padding:0;justify-content:center}.jr-btn .lbl{display:none}.jr-ico{background:none;font-size:20px}}
+
+/* ---- records ---- */
+.rc{max-width:1100px;margin:0 auto}
+.rc h1{font-size:30px;margin:4px 0}
+.rc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:14px}
+.rc-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.rc-card h2{font-size:17px;margin:0}
+.rc-first{position:relative;display:block;text-align:start;border:0;padding:0;background:none;color:inherit;cursor:pointer;border-radius:14px;overflow:hidden}
+.rc-ph{display:grid;place-items:center;background:var(--panel2);overflow:hidden}
+.rc-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.rc-ph.big{aspect-ratio:4/3;border-radius:14px;font-size:40px}
+.rc-first:hover img{transform:scale(1.03)}
+.rc-ph.big img{transition:transform .3s}
+.rc-medal{position:absolute;top:8px;inset-inline-start:8px;font-size:28px;filter:drop-shadow(0 2px 3px #0006)}
+.rc-tx{position:absolute;inset:auto 0 0 0;padding:28px 12px 10px;background:linear-gradient(transparent,#000c);color:#fff;display:grid;gap:1px}
+.rc-tx b{font-size:15px}
+.rc-val{font-size:24px;font-weight:800;line-height:1.1}
+.rc-tx small{opacity:.9;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-rest{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rc-rest button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:var(--panel2);border-radius:12px;padding:6px 8px;color:inherit;cursor:pointer;text-align:start}
+.rc-rest button:hover{filter:brightness(.97)}
+.rc-ph.sm{width:38px;height:38px;border-radius:9px;flex:none;font-size:18px}
+
+/* ---- sfondo della home: foto pubblicate ---- */
+#home{isolation:isolate}
+.hm-bg{position:fixed;inset:0;z-index:-1;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:0 10px;overflow:hidden;pointer-events:none}
+.hm-bg-col{display:flex;flex-direction:column;gap:10px;animation:hm-drift 90s linear infinite}
+.hm-bg-col.up{animation-direction:reverse;margin-top:-60px}
+.hm-bg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;filter:saturate(.9)}
+.hm-bg-veil{position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 90%,transparent))}
+.hm{position:relative}
+.hm-card,.hm-nums>div,.hm-steps li{background:color-mix(in srgb,var(--panel) 92%,transparent)}
+@keyframes hm-drift{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@media (max-width:899px){.hm-bg{grid-template-columns:repeat(3,1fr)}.hm-bg-col:nth-child(n+4){display:none}}
+@media (prefers-reduced-motion:reduce){.hm-bg-col{animation:none}}
+
+/* ---- pietre seguite ---- */
+.acct-tg h2,.acct-fol h2{margin-top:6px}
+.acct-tg .btn,.tg-open{margin-top:6px}
+.tg-open{font-size:16px}
+.acct-fol{margin-top:18px}
+.fol-list{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px}
+.fol-list li{display:flex;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 12px}
+.fol-list li.hint{border:0;background:none;padding:0}
+.fol-list .link{font-weight:600}
+.fol-list .btn.ghost{min-height:30px;padding:0 8px}
+.fol-add{display:flex;gap:8px;max-width:340px}
+.fol-add input{flex:1;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);text-transform:uppercase}
+.fol .btn.on{border-color:var(--accent);color:var(--accent)}
+.fol-ask{margin-top:14px;padding:12px;border-radius:14px;background:var(--accent-soft)}
+.fol-ask p{margin:0 0 8px}
+@media (max-width:899px){.hm-bg-veil{background:color-mix(in srgb,var(--bg) 88%,transparent)}}

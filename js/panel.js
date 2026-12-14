@@ -14,6 +14,7 @@ export function initPanel(appState, hs) {
   on('#f-smin', 'input', debounce((e) => { f().stopsMin = e.target.value; hooks.update({ fit: true }); }, 250));
   on('#f-smax', 'input', debounce((e) => { f().stopsMax = e.target.value; hooks.update({ fit: true }); }, 250));
   on('#f-moved', 'change', (e) => { f().onlyMoved = e.target.checked; hooks.update({ fit: true }); });
+  on('#f-intl', 'change', (e) => { f().intl = e.target.checked; hooks.update({ fit: true }); });
   $$('input[name=cmode]').forEach((r) => r.addEventListener('change', (e) => { f().countryMode = e.target.value; buildCountries(); hooks.update({ fit: true }); }));
   on('#f-csearch', 'input', debounce(buildCountries, 120));
   on('#sort', 'change', (e) => { app.sort = e.target.value; app.userSort = true; hooks.update({}); });
@@ -127,7 +128,7 @@ export function buildCountries() {
 export function syncInputs() {
   const f = app.f;
   $('#f-cfrom').value = f.createdFrom; $('#f-cto').value = f.createdTo; $('#f-lfrom').value = f.lastFrom; $('#f-lto').value = f.lastTo;
-  $('#f-smin').value = f.stopsMin; $('#f-smax').value = f.stopsMax; $('#f-moved').checked = f.onlyMoved;
+  $('#f-smin').value = f.stopsMin; $('#f-smax').value = f.stopsMax; $('#f-moved').checked = f.onlyMoved; $('#f-intl').checked = f.intl;
   $$('input[name=cmode]').forEach((r) => { r.checked = r.value === f.countryMode; });
   buildGroups(); buildTags(); buildCountries();
 }

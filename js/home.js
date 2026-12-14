@@ -2,7 +2,7 @@
 // Animazioni leggere (SVG e CSS); con «riduci movimento» attivo restano ferme.
 import { h, safeUrl } from './util.js';
 import { t, nf, fmtDist, fmtDate } from './i18n.js';
-import { flag, photoIndex } from './core.js';
+import { flag, photoIndex, smallImg } from './core.js';
 
 export const INSTAGRAM = 'https://www.instagram.com/slidingstones/';
 export const EMAIL = 'slidingstones.mail@gmail.com';
@@ -63,7 +63,19 @@ function latest(stones, n = 6) {
   return stones.filter((s) => s.moves > 0 && s.last).sort((a, b) => (b.last > a.last ? 1 : b.last < a.last ? -1 : 0)).slice(0, n);
 }
 
-export function renderHome(root, app, { go, openStone, placeOf = () => '' }) {
+/** Sfondo dell'intera pagina: un mosaico di foto pubblicate (miniature leggere), che scorre piano. */
+function backdrop(stones) {
+  const pics = [];
+  for (const s of stones) for (const p of s.stops) if (p.mini) pics.push(p.mini);
+  if (pics.length < 8) return null;
+  for (let i = pics.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pics[i], pics[j]] = [pics[j], pics[i]]; }
+  const n = Math.min(pics.length, 48);
+  const cols = [0, 1, 2, 3, 4, 5].map((c) => h('div', { class: 'hm-bg-col' + (c % 2 ? ' up' : '') },
+    ...[0, 1].flatMap(() => pics.slice(0, n).filter((_, i) => i % 6 === c).map((src) => h('img', { src, alt: '', loading: 'lazy', decoding: 'async', onerror: (e) => { e.target.remove(); } })))));
+  return h('div', { class: 'hm-bg', 'aria-hidden': 'true' }, ...cols, h('div', { class: 'hm-bg-veil' }));
+}
+
+export function renderHome(root, app, { go, openStone, placeOf = () => '', onFound = null }) {
   const stones = app.stones ?? [];
   const km = stones.reduce((a, s) => a + (s.km || 0), 0);
   const moves = stones.reduce((a, s) => a + (s.moves || 0), 0);
@@ -79,14 +91,15 @@ export function renderHome(root, app, { go, openStone, placeOf = () => '' }) {
   const last = latest(stones);
   const fun = h('p', { class: 'hm-fun', 'aria-live': 'polite' }, t('info.fun' + Math.floor(Math.random() * 8)));
   let funI = 0;
-  root.replaceChildren(h('div', { class: 'hm' },
+  root.replaceChildren(backdrop(stones) ?? '', h('div', { class: 'hm' },
     h('header', { class: 'hm-hero' },
       h('div', { class: 'hm-hero-txt' },
         h('p', { class: 'hm-kicker' }, '🪨 SlidingStones'),
         h('h1', {}, t('home.title')),
         h('p', { class: 'hm-lead' }, t('home.lead')),
         h('div', { class: 'hm-cta' },
-          h('button', { class: 'btn primary lg', onclick: () => go('map') }, '🗺️ ', t('home.cta_map')),
+          onFound ? h('button', { class: 'btn primary lg hm-found', onclick: onFound }, '📸 ', t('home.found')) : null,
+          h('button', { class: 'btn lg' + (onFound ? '' : ' primary'), onclick: () => go('map') }, '🗺️ ', t('home.cta_map')),
           h('a', { class: 'btn lg', href: '#about', onclick: (e) => { e.preventDefault(); root.querySelector('#about')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' }); } }, t('home.cta_about')))),
       heroArt()),
     h('section', { class: 'hm-nums rv' },
@@ -107,6 +120,7 @@ export function renderHome(root, app, { go, openStone, placeOf = () => '' }) {
       h('p', {}, t('home.about_2')),
       fun,
       h('button', { class: 'link', type: 'button', onclick: () => { funI = (funI + 1) % 8; fun.textContent = t('info.fun' + funI); } }, t('info.another')),
+      onFound ? h('p', {}, h('button', { class: 'btn primary', onclick: onFound }, '📸 ', t('home.found'))) : null,
       h('div', { class: 'hm-cta' },
         h('a', { class: 'btn primary', href: INSTAGRAM, target: '_blank', rel: 'noopener noreferrer' }, '📷 ', t('home.instagram')),
         h('a', { class: 'btn', href: 'mailto:' + EMAIL }, '✉️ ', EMAIL))),

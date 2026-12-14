@@ -8,12 +8,13 @@ import { t } from './i18n.js';
 import { CONFIG } from './config.js';
 import { isSignedIn } from './auth.js';
 
-export const VIEWS = ['home', 'map', 'stats', 'terms', 'account'];
-const ICON = { home: '🏠', map: '🗺️', stats: '📊', terms: '📜', account: '👤' };
-const LABEL = { home: 'nav.home', map: 'nav.map', stats: 'nav.stats', terms: 'nav.terms', account: 'nav.account' };
+export const VIEWS = ['home', 'map', 'stats', 'records', 'terms', 'account'];
+const SCREENS = ['home', 'map', 'stats', 'records'];
+const ICON = { home: '🏠', map: '🗺️', stats: '📊', records: '🏆', terms: '📜', account: '👤' };
+const LABEL = { home: 'nav.home', map: 'nav.map', stats: 'nav.stats', records: 'nav.records', terms: 'nav.terms', account: 'nav.account' };
 const ASK = ['off', 'optional', 'required'];
 const ACCT0 = { on: false, username: 'optional', names: 'off', contacts: true, delStones: false };
-const DEFAULT = { v: 1, start: 'home', screens: { home: 'all', map: 'all', stats: 'all' }, acct: ACCT0, google: '' };
+const DEFAULT = { v: 1, start: 'home', screens: { home: 'all', map: 'all', stats: 'all', records: 'all' }, acct: ACCT0, google: '' };
 const KEY = 'siteCfg.v1';
 
 let cfg = load(), current = null, onGo = () => {};
@@ -22,9 +23,9 @@ const trail = [];          // schermate visitate, per il pulsante «Indietro»
 function valid(c) {
   if (!c || typeof c !== 'object' || !c.screens || typeof c.screens !== 'object') return null;
   const screens = {};
-  for (const v of ['home', 'map', 'stats']) screens[v] = ['hidden', 'account'].includes(c.screens[v]) ? c.screens[v] : 'all';
+  for (const v of SCREENS) screens[v] = ['hidden', 'account'].includes(c.screens[v]) ? c.screens[v] : 'all';
   if (!Object.values(screens).includes('all')) return null;
-  const start = ['home', 'map', 'stats'].includes(c.start) && screens[c.start] === 'all' ? c.start : Object.keys(screens).find((v) => screens[v] === 'all');
+  const start = SCREENS.includes(c.start) && screens[c.start] === 'all' ? c.start : Object.keys(screens).find((v) => screens[v] === 'all');
   const x = c.acct && typeof c.acct === 'object' ? c.acct : {};
   const acct = { on: x.on === true, contacts: x.contacts !== false, delStones: x.delStones === true,
     username: ASK.includes(x.username) ? x.username : ACCT0.username, names: ASK.includes(x.names) ? x.names : ACCT0.names };
@@ -55,7 +56,8 @@ export const acctOn = () => cfg.acct.on;
 export const locked = (v) => cfg.screens[v] === 'account' && !isSignedIn();
 export const allowed = (v) => v === 'terms' || (v === 'account' && acctOn()) || (VIEWS.includes(v) && (cfg.screens[v] === 'all' || (cfg.screens[v] === 'account' && isSignedIn())));
 export const startView = () => cfg.start;
-const visible = () => VIEWS.filter((v) => allowed(v) || locked(v));
+// «Termini e privacy» non sta nella barra: è nel menu ⚙️ e in fondo all'introduzione (sempre raggiungibile)
+const visible = () => VIEWS.filter((v) => v !== 'terms' && (allowed(v) || locked(v)));
 const label = (v) => (v === 'account' && !isSignedIn() ? t('nav.signin') : t(LABEL[v]));
 const icon = (v) => (locked(v) ? '🔒' : ICON[v]);
 

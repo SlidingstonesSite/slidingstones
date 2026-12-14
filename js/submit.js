@@ -10,6 +10,7 @@ import { openCamera, cameraSupported } from './camera.js';
 let camDenied = false;
 import { flag } from './core.js';
 import { geocode } from './geocode.js';
+import { followPrompt } from './follows.js';
 
 const CONSENT_VERSION = '2026-12-v1';
 const L = window.L;
@@ -312,7 +313,7 @@ export async function openSubmit(app, { file = null } = {}) {
       if (!r.ok) throw Object.assign(new Error(j.error || 'http_' + r.status), { code: j.error });
       stepper.hidden = true;
       fill(body, h('div', { class: 'done' }, h('div', { class: 'done-ico', 'aria-hidden': 'true' }, '🎉'), h('h3', {}, t('submit.done_title')), h('p', {}, t('submit.done_text')),
-        h('p', { class: 'hint' }, t('submit.receipt'), ' ', h('b', {}, j.receipt ?? ''))));
+        h('p', { class: 'hint' }, t('submit.receipt'), ' ', h('b', {}, j.receipt ?? '')), followPrompt(st.id)));
       btnNext.hidden = true; btnBack.hidden = true; err.textContent = '';
       modal.querySelector('footer').append(h('button', { class: 'btn primary', onclick: close }, t('common.close')));
     } catch (e) {

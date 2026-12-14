@@ -2,6 +2,7 @@ import { $, h, safeUrl, toast, colorFor, isMobile } from './util.js';
 import { t, nf, fmtDate, fmtDist, countryName, onLangChange } from './i18n.js';
 import { flag, stopLegInfo } from './core.js';
 import * as M from './map.js';
+import { followButton } from './follows.js';
 
 let stone = null, idx = 0, timer = null, onClose = () => {};
 const root = () => $('#history');
@@ -84,6 +85,7 @@ function render() {
         h('div', { class: 'tl-track' }, dots)),
       list,
       h('div', { class: 'actions' },
+        followButton(s.id),
         h('button', { class: 'btn', onclick: () => { const q = s.stops[idx]; window.open(`https://www.openstreetmap.org/?mlat=${q.lat}&mlon=${q.lon}#map=15/${q.lat}/${q.lon}`, '_blank', 'noopener,noreferrer'); } }, t('history.open_osm')),
         s.stops.length > 1 && h('button', { class: 'btn', onclick: () => { const id = s.id; closeHistory(); window.dispatchEvent(new CustomEvent('journey', { detail: [id] })); } }, '🎬 ', t('quick.journey')),
         h('button', { class: 'btn', onclick: share }, t('history.share')))));

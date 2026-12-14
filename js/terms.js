@@ -41,7 +41,7 @@ const TERMS = [
     'Posizioni, località, distanze, statistiche e riconoscimenti automatici delle foto sono indicativi e possono contenere errori.',
     'Nei limiti consentiti dalla legge, il Progetto e chi lo gestisce non sono responsabili per danni diretti o indiretti derivanti dall’uso del sito, dai contenuti inviati dagli utenti, dalle pietre o da servizi di terzi. Restano salvi i diritti che la legge riconosce ai consumatori e le responsabilità che la legge non permette di escludere.']],
   ['13. Servizi di terzi', [
-    'Il sito usa servizi esterni, ognuno con i propri termini: GitHub (ospita il sito), Cloudflare (riceve gli invii, gestisce gli account e protegge dai robot con Turnstile), Google (accesso agli account), OpenStreetMap (mappe), GeoNames (nomi delle località), Telegram (strumenti degli amministratori), Instagram (contatti) e i siti che ospitano alcune foto.']],
+    'Il sito usa servizi esterni, ognuno con i propri termini: GitHub (ospita il sito), Cloudflare (riceve gli invii, gestisce gli account e protegge dai robot con Turnstile), Google (accesso agli account), OpenStreetMap (mappe), GeoNames (nomi delle località), Telegram (strumenti degli amministratori e, se le attivi, notifiche per gli utenti), Instagram (contatti) e i siti che ospitano alcune foto.']],
   ['14. Modifiche', [
     'Possiamo modificare questi Termini o il sito in qualsiasi momento. Le modifiche importanti vengono segnalate sul sito; continuare a usarlo significa accettarle.']],
   ['15. Legge applicabile', [
@@ -55,6 +55,7 @@ const PRIVACY = [
     'Per la sicurezza: un codice ricavato dal tuo indirizzo di rete in modo non reversibile, usato solo per limitare gli abusi; la verifica anti-robot di Cloudflare Turnstile.',
     'Sul tuo dispositivo restano solo le tue preferenze (lingua, tema, unità, guida già vista): non usiamo cookie di profilazione né statistiche di terze parti.',
     'Se crei un account: accedi con Google, ma di Google non conserviamo email, nome né foto; conserviamo solo un codice ricavato in modo non reversibile dal tuo identificativo Google, per riconoscerti agli accessi successivi. Poi solo ciò che scegli di inserire: nome utente, nome e cognome e contatti (quando richiesti dagli amministratori), il consenso a mostrare il nome utente e la data di creazione. Sul tuo dispositivo resta un codice di accesso casuale, valido al massimo 60 giorni, che viene cancellato quando esci.',
+    'Se segui delle pietre: l’elenco dei codici che segui. Se attivi le notifiche su Telegram: l’identificativo della chat con il nostro bot, usato solo per mandarti gli avvisi (codice della pietra, località e data della nuova tappa, mai la foto). Puoi scollegare il bot in ogni momento dal sito o scrivendo /stop al bot.',
     'Il pulsante «Accedi con Google» viene caricato da Google solo quando apri la schermata Account: in quel momento Google riceve il tuo indirizzo di rete e, se accedi, sa che hai usato il sito, secondo la propria informativa privacy.']],
   ['Perché', [
     'Per mostrare il viaggio delle pietre e gestire il tuo account (esecuzione del servizio che richiedi), per proteggere il sito da abusi (legittimo interesse) e, solo se lo chiedi, per inviarti aggiornamenti (consenso).']],
@@ -64,7 +65,7 @@ const PRIVACY = [
   ['Per quanto tempo', [
     'Le proposte rifiutate o rimosse vengono cancellate dopo 30 giorni; il codice di sicurezza legato all’indirizzo di rete viene cancellato al più tardi dopo 30 giorni; le tappe pubblicate restano finché il Progetto è attivo o finché ne chiedi la rimozione. I dati di un account eliminato vengono cancellati definitivamente 7 giorni dopo l’approvazione della richiesta.']],
   ['A chi arrivano', [
-    'Ai fornitori tecnici indicati nei Termini (GitHub, Cloudflare, Google per il foglio dati e per l’accesso agli account, Telegram per gli amministratori), solo per far funzionare il servizio. Nessun dato viene venduto.',
+    'Ai fornitori tecnici indicati nei Termini (GitHub, Cloudflare, Google per il foglio dati e per l’accesso agli account, Telegram per gli amministratori e per le notifiche agli utenti che le attivano), solo per far funzionare il servizio. Nessun dato viene venduto.',
     'Aprendo la mappa il tuo browser scarica le immagini della mappa da OpenStreetMap e alcune foto dai siti che le ospitano: questi servizi vedono il tuo indirizzo di rete, come per qualsiasi sito.']],
   ['I tuoi diritti', [
     'Puoi chiedere di accedere ai tuoi dati, correggerli, cancellarli, limitarne l’uso od opporti, scrivendo a slidingstones.mail@gmail.com o su Instagram @slidingstones. Puoi anche presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).']],

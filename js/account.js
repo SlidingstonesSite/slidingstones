@@ -3,6 +3,9 @@
 import { h, toast } from './util.js';
 import { t, getLang } from './i18n.js';
 import * as A from './auth.js';
+import { CONFIG } from './config.js';
+import { getFollows, setFollow } from './follows.js';
+import { ID_OK } from './imgproc.js';
 
 const PLATFORMS = ['instagram', 'telegram', 'email', 'tiktok', 'facebook', 'other'];
 const PLAT_LABEL = { instagram: 'Instagram', telegram: 'Telegram', email: 'Email', tiktok: 'TikTok', facebook: 'Facebook' };
@@ -101,7 +104,6 @@ function profileView(wrap, me, o) {
     add.hidden = list.children.length >= 3;
     parts.push(h('h2', {}, t('acct.contacts')), h('p', { class: 'hint' }, t('acct.contacts_hint')), list, add);
   }
-  parts.push(h('p', { class: 'acct-tg' }, '✈️ ', t('acct.telegram_soon')));
   const save = h('button', { class: 'btn primary', onclick: async () => {
     const body = {};
     if (inputs.username) { body.username = inputs.username.value; body.show_username = inputs.show.checked; }
@@ -128,7 +130,66 @@ function profileView(wrap, me, o) {
   wrap.replaceChildren(
     h('h1', {}, t('acct.title')),
     h('p', { class: 'hint' }, t('acct.since', { d: fmtDay(me.created_at) })),
+    o.notice ? h('p', { class: 'terms-note' }, o.notice) : null,
+    telegramBox(me),
+    followsBox(o),
+    h('h2', {}, t('acct.profile')),
     h('form', { class: 'acct-form', onsubmit: (e) => { e.preventDefault(); save.click(); } }, ...parts),
     h('div', { class: 'acct-actions' }, save, h('button', { class: 'btn', onclick: () => A.logout() }, t('acct.logout'))), msg,
     del);
+}
+
+/* ---------------- notifiche Telegram ---------------- */
+let poll = null;
+function telegramBox(me) {
+  const box = h('section', { class: 'acct-tg' }, h('h2', {}, '✈️ ', t('tg.title')));
+  if (!me.tg_on) { box.append(h('p', {}, t('tg.soon'))); return box; }
+  if (me.tg) {
+    box.append(h('p', {}, '✅ ', t('tg.linked')), h('p', { class: 'hint' }, t('tg.linked_d')),
+      h('button', { class: 'btn', onclick: async () => { if (!confirm(t('tg.unlink_q'))) return; const j = await A.api('/me/tg-unlink', {}); if (j.ok) A.setMe(j.me); } }, t('tg.unlink')));
+    return box;
+  }
+  const area = h('div', {});
+  const start = h('button', { class: 'btn primary', onclick: async () => {
+    start.disabled = true;
+    const j = await A.api('/me/tg-link', {});
+    if (!j.ok || !/^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\?start=[0-9a-f]{32}$/.test(j.url || '')) { start.disabled = false; toast(t('acct.err.' + (j.error === 'rate_limited' ? 'rate_limited' : 'generic'))); return; }
+    area.replaceChildren(
+      h('ol', { class: 'acct-list' }, h('li', {}, t('tg.step1')), h('li', {}, h('b', {}, t('tg.step2'))), h('li', {}, t('tg.step3'))),
+      h('a', { class: 'btn primary tg-open', href: j.url, target: '_blank', rel: 'noopener noreferrer' }, '✈️ ', t('tg.open', { bot: '@' + j.bot })),
+      h('p', { class: 'hint', role: 'status' }, '⏳ ', t('tg.waiting')));
+    clearInterval(poll);
+    const until = Date.now() + 15 * 60e3;
+    poll = setInterval(async () => {
+      if (Date.now() > until || !A.isSignedIn()) { clearInterval(poll); return; }
+      if (document.hidden) return;
+      const m = await A.loadMe();
+      if (m?.tg) { clearInterval(poll); toast('✅ ' + t('tg.linked')); A.setMe(m); }
+    }, 4000);
+  } }, '🔔 ', t('tg.enable'));
+  area.append(h('p', {}, t('tg.why')), start);
+  box.append(area);
+  return box;
+}
+
+/* ---------------- pietre seguite ---------------- */
+function followsBox(o) {
+  const list = h('ul', { class: 'fol-list' }, h('li', { class: 'hint' }, t('acct.loading')));
+  const inp = h('input', { type: 'text', maxlength: '8', autocapitalize: 'characters', spellcheck: 'false', placeholder: 'ST123', 'aria-label': t('fol.add_ph') });
+  const draw = (ids) => list.replaceChildren(...(ids.length ? ids.map((id) => h('li', {},
+    h('button', { class: 'link', onclick: () => o.openStone?.(id) }, '🪨 ', id),
+    h('button', { class: 'btn ghost', 'aria-label': t('fol.unfollow') + ' ' + id, title: t('fol.unfollow'), onclick: async () => { if (await setFollow(id, false)) draw(await getFollows()); } }, '✕')))
+    : [h('li', { class: 'hint' }, t('fol.none'))]));
+  getFollows().then(draw);
+  const add = async (e) => {
+    e?.preventDefault();
+    const id = inp.value.trim().toUpperCase();
+    if (!ID_OK(id, CONFIG.ID_PATTERN)) { toast(t('fol.bad_id')); inp.focus(); return; }
+    if (await setFollow(id, true)) { inp.value = ''; draw(await getFollows()); }
+  };
+  return h('section', { class: 'acct-fol' },
+    h('h2', {}, '🔔 ', t('fol.title')),
+    h('p', { class: 'hint' }, t('fol.hint')),
+    list,
+    h('form', { class: 'fol-add', onsubmit: add }, inp, h('button', { class: 'btn', type: 'submit' }, '＋ ', t('fol.follow'))));
 }
