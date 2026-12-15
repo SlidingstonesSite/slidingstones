@@ -8,10 +8,10 @@ import { t } from './i18n.js';
 import { CONFIG } from './config.js';
 import { isSignedIn, getMe } from './auth.js';
 
-export const VIEWS = ['home', 'map', 'stats', 'records', 'events', 'polls', 'create', 'terms', 'account'];
+export const VIEWS = ['home', 'map', 'stats', 'records', 'events', 'polls', 'create', 'about', 'terms', 'account'];
 const SCREENS = ['home', 'map', 'stats', 'records', 'create', 'events', 'polls'];
-const ICON = { home: '🏠', map: '🗺️', stats: '📊', records: '🏆', create: '🎨', events: '📅', polls: '🗳️', terms: '📜', account: '👤' };
-const LABEL = { home: 'nav.home', map: 'nav.map', stats: 'nav.stats', records: 'nav.records', create: 'nav.create', events: 'nav.events', polls: 'nav.polls', terms: 'nav.terms', account: 'nav.account' };
+const ICON = { home: '🏠', map: '🗺️', stats: '📊', records: '🏆', create: '🎨', events: '📅', polls: '🗳️', about: '🪨', terms: '📜', account: '👤' };
+const LABEL = { home: 'nav.home', map: 'nav.map', stats: 'nav.stats', records: 'nav.records', create: 'nav.create', events: 'nav.events', polls: 'nav.polls', about: 'home.cta_about', terms: 'nav.terms', account: 'nav.account' };
 const ASK = ['off', 'optional', 'required'];
 const ACCT0 = { on: false, username: 'optional', names: 'off', contacts: true, delStones: false };
 const HID0 = { code: false, photo: false };   // pietre nascoste: riconosciute dal codice / dalla foto (lo decide l'admin)
@@ -69,12 +69,16 @@ export async function refreshCfg() {
     if (c) { cfg = c; applyIdPattern(c); localStorage.setItem(KEY, JSON.stringify(c)); }
     if (j?.tagfix && typeof j.tagfix === 'object' && !Array.isArray(j.tagfix)) tagFix = j.tagfix;
     if (j?.credits && typeof j.credits === 'object' && !Array.isArray(j.credits)) credits = j.credits;
+    if (Number.isInteger(j?.consent?.v) && j.consent.v >= 1) { consentReq = { v: j.consent.v, at: Number.isInteger(j.consent.at) ? j.consent.at : 0 }; try { localStorage.setItem('consentReq', JSON.stringify(consentReq)); } catch { /* */ } }
   } catch { /* offline o Worker lento: si usa l'ultima configurazione nota */ }
   render();
   return cfg;
 }
 
 export const getCfg = () => cfg;
+/** Versione dei termini/privacy da accettare (decisa dagli admin); senza rete vale l'ultima nota, altrimenti la 1. */
+let consentReq = (() => { try { const c = JSON.parse(localStorage.getItem('consentReq')); if (Number.isInteger(c?.v) && c.v >= 1) return c; } catch { /* */ } return { v: 1, at: 0 }; })();
+export const getConsentReq = () => consentReq;
 let tagFix = {};
 /** Correzioni manuali delle caratteristiche decise dagli admin: { ID: { a: [aggiunte], d: [tolte] } }. */
 export const getTagFix = () => tagFix;
@@ -84,10 +88,10 @@ export const creditOf = (id) => { const u = credits[id]; return typeof u === 'st
 export const acctOn = () => cfg.acct.on;
 /** Schermata riservata a chi ha un account, ma non si è ancora fatto l'accesso. */
 export const locked = (v) => cfg.screens[v] === 'account' && !isSignedIn();
-export const allowed = (v) => v === 'terms' || (v === 'account' && acctOn()) || (VIEWS.includes(v) && (cfg.screens[v] === 'all' || (cfg.screens[v] === 'account' && isSignedIn())));
+export const allowed = (v) => v === 'terms' || v === 'about' || (v === 'account' && acctOn()) || (VIEWS.includes(v) && (cfg.screens[v] === 'all' || (cfg.screens[v] === 'account' && isSignedIn())));
 export const startView = () => cfg.start;
-// «Termini e privacy» non sta nella barra: è nel menu ⚙️ e in fondo all'introduzione (sempre raggiungibile)
-const visible = () => VIEWS.filter((v) => v !== 'terms' && v !== 'account' && (allowed(v) || locked(v)));
+// «Chi siamo» e «Termini e privacy» non stanno nella barra: è nel menu ⚙️ e in fondo all'introduzione (sempre raggiungibile)
+const visible = () => VIEWS.filter((v) => v !== 'terms' && v !== 'about' && v !== 'account' && (allowed(v) || locked(v)));
 const label = (v) => (v === 'account' && !isSignedIn() ? t('nav.signin') : t(LABEL[v]));
 const icon = (v) => (locked(v) ? '🔒' : ICON[v]);
 

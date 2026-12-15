@@ -87,25 +87,38 @@ export function renderRecords(root, app, { openStone, placeOf = () => '' }) {
     ['country', '🏳️', (x) => t('rec.n_stones', { n: nf(x.v) }), () => '', (x) => `${flag(x.cc)} ${countryName(x.cc)}`],
   ];
   const img = (x, cls) => {
-    const p = x.s.stops[x.i], src = cls === 'big' ? safeUrl(p?.img) || smallImg(p) : smallImg(p);
-    return h('span', { class: 'rc-ph ' + cls }, src ? h('img', { src, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', onerror: (e) => { e.target.remove(); } }) : h('span', { 'aria-hidden': 'true' }, '🪨'));
+    const p = x.s.stops[x.i], mini = smallImg(p), src = cls !== 'sm' ? safeUrl(p?.img) || mini : mini;
+    // se la foto grande non si carica, la miniatura
+    return h('span', { class: 'rc-ph ' + cls }, src ? h('img', { src, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', onerror: (e) => { if (mini && e.target.getAttribute('src') !== mini) e.target.src = mini; else e.target.remove(); } }) : h('span', { 'aria-hidden': 'true' }, '🪨'));
   };
-  const card = ([k, ico, val, sub, title]) => {
+  const podium = (rest, val, name) => (rest.length ? h('ol', { class: 'rc-rest', start: '2' }, ...rest.map((x, j) => h('li', {},
+    h('button', { type: 'button', onclick: () => openStone(x.s.id) }, h('span', { class: 'rc-pos', 'aria-hidden': 'true' }, j ? '🥉' : '🥈'), img(x, 'sm'),
+      h('span', { class: 'rc-rest-t' }, h('b', {}, name(x)), h('small', {}, val(x))))))) : null);
+  // i tre record principali: foto grande
+  const hero = ([k, ico, val, sub, title]) => {
     const list = R[k]; if (!list?.length) return null;
-    const [first, ...rest] = list;
-    const name = (x) => (title ? title(x) : x.s.id);
-    return h('article', { class: 'rc-card' },
-      h('h2', {}, h('span', { 'aria-hidden': 'true' }, ico), ' ', t('rec.' + k)),
-      h('button', { class: 'rc-first', onclick: () => openStone(first.s.id), 'aria-label': `${name(first)} · ${t('home.open_stone')}` },
+    const [first, ...rest] = list, name = (x) => (title ? title(x) : x.s.id);
+    return h('article', { class: 'rc-card rc-hero' },
+      h('h2', {}, h('span', { class: 'rc-ico', 'aria-hidden': 'true' }, ico), t('rec.' + k)),
+      h('button', { type: 'button', class: 'rc-first', onclick: () => openStone(first.s.id), 'aria-label': `${name(first)} · ${t('home.open_stone')}` },
         img(first, 'big'), h('span', { class: 'rc-medal', 'aria-hidden': 'true' }, '🥇'),
         h('span', { class: 'rc-tx' }, h('b', {}, name(first)), h('span', { class: 'rc-val' }, val(first)), h('small', {}, sub(first)))),
-      rest.length ? h('ol', { class: 'rc-rest', start: '2' }, ...rest.map((x, j) => h('li', {},
-        h('button', { onclick: () => openStone(x.s.id) }, h('span', { 'aria-hidden': 'true' }, j ? '🥉' : '🥈'), img(x, 'sm'),
-          h('span', {}, h('b', {}, name(x)), ' · ', val(x)))))) : null);
+      podium(rest, val, name));
   };
-  const cards = defs.map(card).filter(Boolean);
+  // gli altri: scheda compatta, foto a lato
+  const row = ([k, ico, val, sub, title]) => {
+    const list = R[k]; if (!list?.length) return null;
+    const [first, ...rest] = list, name = (x) => (title ? title(x) : x.s.id);
+    return h('article', { class: 'rc-card rc-row' },
+      h('button', { type: 'button', class: 'rc-thumb', onclick: () => openStone(first.s.id), 'aria-label': `${name(first)} · ${t('home.open_stone')}` }, img(first, 'mid'), h('span', { class: 'rc-medal', 'aria-hidden': 'true' }, '🥇')),
+      h('div', { class: 'rc-body' },
+        h('h2', {}, h('span', { class: 'rc-ico', 'aria-hidden': 'true' }, ico), t('rec.' + k)),
+        h('button', { type: 'button', class: 'rc-win', onclick: () => openStone(first.s.id) }, h('span', { class: 'rc-val' }, val(first)), h('b', {}, name(first)), h('small', {}, sub(first))),
+        podium(rest, val, name)));
+  };
+  const heroes = defs.slice(0, 3).map(hero).filter(Boolean), rows = defs.slice(3).map(row).filter(Boolean);
   root.replaceChildren(h('div', { class: 'rc' },
-    h('header', {}, h('h1', {}, '🏆 ', t('nav.records')), h('p', { class: 'hint' }, t('rec.lead'))),
-    cards.length ? h('div', { class: 'rc-grid' }, ...cards) : h('p', {}, t('list.empty'))));
+    h('header', { class: 'rc-head' }, h('h1', {}, '🏆 ', t('nav.records')), h('p', { class: 'hint' }, t('rec.lead'))),
+    heroes.length || rows.length ? [h('div', { class: 'rc-heroes' }, ...heroes), h('div', { class: 'rc-rows' }, ...rows)] : h('p', {}, t('list.empty'))));
   root.scrollTop = 0;
 }

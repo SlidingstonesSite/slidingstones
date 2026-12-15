@@ -119,7 +119,7 @@ function profileView(wrap, me, o) {
 
   // eliminazione
   const delStones = a.delStones ? h('input', { type: 'checkbox' }) : null;
-  const del = h('details', { class: 'acct-danger' }, h('summary', {}, t('acct.delete')),
+  const del = h('details', { class: 'acct-danger pf-del' }, h('summary', {}, t('acct.delete')),
     h('p', {}, t('acct.delete_d')),
     delStones ? h('label', { class: 'acct-check' }, delStones, ' ', t('acct.delete_stones')) : null,
     delStones ? h('p', { class: 'hint' }, t('acct.delete_stones_d')) : null,
@@ -131,28 +131,40 @@ function profileView(wrap, me, o) {
 
   const newbie = !!me.missing?.length || (a.username !== 'off' && !me.username);
   const name = me.username ? '@' + me.username : [me.first_name, me.last_name].filter(Boolean).join(' ') || t('acct.title');
-  const head = h('header', { class: 'acct-head' },
-    h('span', { class: 'acct-avatar', 'aria-hidden': 'true' }, [...(me.username || me.first_name || '?')][0].toUpperCase()),
-    h('div', { class: 'acct-who' }, h('h1', {}, name), h('p', { class: 'hint' }, t('acct.since', { d: fmtDay(me.created_at) }))),
-    h('button', { class: 'btn ghost', onclick: () => A.logout() }, t('acct.logout')));
-  const profile = h('section', { class: 'acct-card' + (newbie ? ' acct-new' : '') },
-    h('h2', {}, newbie ? '✨ ' + t('acct.complete') : '👤 ' + t('acct.profile')),
+  const createOn = o.cfg?.screens?.create && o.cfg.screens.create !== 'hidden';
+  // sezioni della pagina: un indice a lato (PC) o in alto (telefono) porta a ognuna
+  const secs = [];
+  const sec = (id, ico, title, ...body) => { const el = h('section', { class: 'acct-card pf-sec', id: 'pf-' + id }, h('h2', {}, h('span', { class: 'pf-ico', 'aria-hidden': 'true' }, ico), title), ...body); secs.push({ id, ico, title, el }); return el; };
+  const admin = adminBox(me, () => renderAccount(wrap.parentNode, o));
+  const profile = sec('profile', newbie ? '✨' : '👤', newbie ? t('acct.complete') : t('acct.profile'),
     newbie ? h('p', { class: 'hint' }, t('acct.complete_d')) : null,
     h('form', { class: 'acct-form', onsubmit: (e) => { e.preventDefault(); save.click(); } }, ...parts),
     h('div', { class: 'acct-actions' }, save), msg);
-  const createOn = o.cfg?.screens?.create && o.cfg.screens.create !== 'hidden';
-  wrap.classList.add('acct-on');
-  wrap.replaceChildren(...[
-    head,
+  if (newbie) profile.classList.add('acct-new');
+  const fol = sec('follow', '🔔', t('fol.title'), followsBox(o));
+  const tg = sec('tg', '✈️', t('tg.title'), telegramBox(me));
+  const mine = createOn ? h('button', { class: 'acct-card acct-link', type: 'button', onclick: () => o.go('create') }, h('span', { class: 'ico', 'aria-hidden': 'true' }, '🎨'), h('span', {}, h('b', {}, t('cr.mine')), h('small', {}, t('cr.intro'))), h('span', { 'aria-hidden': 'true' }, '→')) : null;
+  const acc = sec('account', '⚙️', t('acct.sec_account'),
+    h('div', { class: 'acct-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => A.logout() }, '↩ ', t('acct.logout'))),
+    del);
+  const order = newbie ? [profile, fol, tg] : [fol, tg, profile];
+  const go = (id) => wrap.querySelector('#pf-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const nav = h('nav', { class: 'pf-nav', 'aria-label': t('acct.title') },
+    ...(admin ? [h('button', { type: 'button', onclick: () => admin.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, h('span', { 'aria-hidden': 'true' }, '🛡'), 'Admin')] : []),
+    ...[...order.map((el) => secs.find((x) => x.el === el)), secs.find((x) => x.id === 'account')].map((x) => h('button', { type: 'button', onclick: () => go(x.id) }, h('span', { 'aria-hidden': 'true' }, x.ico), x.title)),
+    ...(mine ? [h('button', { type: 'button', onclick: () => o.go('create') }, h('span', { 'aria-hidden': 'true' }, '🎨'), t('cr.mine'))] : []));
+  const chips = h('div', { class: 'pf-chips' },
+    h('span', { class: 'pf-chip' + (me.tg ? ' on' : '') }, me.tg ? '✈️ ' + t('acct.chip_tg_on') : '✈️ ' + t('acct.chip_tg_off')),
+    me.username && me.show_username ? h('span', { class: 'pf-chip on' }, '🏷️ ' + t('acct.chip_credit')) : null);
+  const side = h('aside', { class: 'pf-side' },
+    h('div', { class: 'pf-id' },
+      h('span', { class: 'acct-avatar', 'aria-hidden': 'true' }, [...(me.username || me.first_name || '?')][0].toUpperCase()),
+      h('div', { class: 'acct-who' }, h('h1', {}, name), h('p', { class: 'hint' }, t('acct.since', { d: fmtDay(me.created_at) })))),
+    chips, nav);
+  wrap.classList.add('acct-on', 'pf');
+  wrap.replaceChildren(side, h('div', { class: 'pf-main' }, ...[
     o.notice ? h('p', { class: 'terms-note' }, o.notice) : null,
-    adminBox(me, () => renderAccount(wrap.parentNode, o)),
-    newbie ? profile : null,
-    h('div', { class: 'acct-grid' },
-      h('div', { class: 'acct-card' }, followsBox(o)),
-      h('div', { class: 'acct-card' }, telegramBox(me))),
-    createOn ? h('button', { class: 'acct-card acct-link', type: 'button', onclick: () => o.go('create') }, h('span', { class: 'ico', 'aria-hidden': 'true' }, '🎨'), h('span', {}, h('b', {}, t('cr.mine')), h('small', {}, t('cr.intro'))), h('span', { 'aria-hidden': 'true' }, '→')) : null,
-    newbie ? null : profile,
-    del].filter(Boolean));
+    admin, ...order, mine, acc].filter(Boolean)));
 }
 
 /* ---------------- admin: collegamento e porta del pannello (solo italiano: lo usano solo gli admin) ----------------
@@ -191,7 +203,7 @@ function adminBox(me, redraw) {
 /* ---------------- notifiche Telegram ---------------- */
 let poll = null;
 function telegramBox(me) {
-  const box = h('section', { class: 'acct-tg' }, h('h2', {}, '✈️ ', t('tg.title')));
+  const box = h('div', { class: 'acct-tg' });
   if (!me.tg_on) { box.append(h('p', {}, t('tg.soon'))); return box; }
   if (me.tg) {
     box.append(h('p', {}, '✅ ', t('tg.linked')), h('p', { class: 'hint' }, t('tg.linked_d')),
@@ -236,8 +248,7 @@ function followsBox(o) {
     if (!ID_OK(id, CONFIG.ID_PATTERN)) { toast(t('fol.bad_id')); inp.focus(); return; }
     if (await setFollow(id, true)) { inp.value = ''; draw(await getFollows()); }
   };
-  return h('section', { class: 'acct-fol' },
-    h('h2', {}, '🔔 ', t('fol.title')),
+  return h('div', { class: 'acct-fol' },
     h('p', { class: 'hint' }, t('fol.hint')),
     list,
     h('form', { class: 'fol-add', onsubmit: add }, inp, h('button', { class: 'btn', type: 'submit' }, '＋ ', t('fol.follow'))));

@@ -81,12 +81,17 @@ function photoStack(stones, { openStone, placeOf }) {
     const img = h('img', { src: full || mini, alt: '', draggable: 'false', referrerpolicy: 'no-referrer', decoding: 'async', loading: i < 3 ? 'eager' : 'lazy', onerror: (e) => { if (mini && e.target.getAttribute('src') !== mini) e.target.src = mini; else e.target.remove(); } });
     const b = h('button', { class: 'hm-stack-card', type: 'button', 'aria-label': `${s.id} · ${t('home.open_stone')}` }, img,
       h('span', { class: 'tag' }, h('b', {}, s.id), ' ', flag(last.cc), ' ', t('stone.moves_n', { n: s.moves })));
-    b.addEventListener('click', (e) => { if (drag?.moved) { e.preventDefault(); return; } if (i === front) openStone(s.id); else go(i); });
+    b.addEventListener('click', (e) => {
+      if (drag?.moved) { e.preventDefault(); return; }
+      const k = b.dataset.k;
+      if (k === '0') openStone(s.id); else go(front + (k === '-1' ? -1 : 1));
+    });
     return b;
   });
   const dots = h('div', { class: 'hm-stack-dots' }, ...items.map((s, i) => h('button', { type: 'button', 'aria-label': s.id, onclick: () => go(i) })));
   function lay() {
-    cards.forEach((c, i) => { const k = (i - front + cards.length) % cards.length; c.dataset.k = String(k === cards.length - 1 ? -1 : Math.min(k, 3)); c.tabIndex = k === 0 ? 0 : -1; });
+    // a destra la successiva, a sinistra la precedente: toccarle fa come le frecce
+    cards.forEach((c, i) => { const k = (i - front + cards.length) % cards.length; c.dataset.k = String(k === cards.length - 1 ? -1 : Math.min(k, 2)); c.tabIndex = k === 0 ? 0 : -1; });
     [...dots.children].forEach((d, i) => d.setAttribute('aria-current', i === front ? 'true' : 'false'));
     const s = items[front], last = s.stops[s.stops.length - 1];
     cap.textContent = `${s.id} · ${placeOf(last) || ''} · ${fmtDist(s.km)}`;
@@ -134,20 +139,17 @@ export function renderHome(root, app, { go, openStone, placeOf = () => '', onFou
       h('span', { class: 'tx' }, h('b', {}, s.id), h('span', {}, `${flag(p.cc)} ${place || ''}`), h('small', {}, `${fmtDate(p.d, p.a)} · ${fmtDist(s.km)}`)));
   };
   const last = latest(stones);
-  const fun = h('p', { class: 'hm-fun', 'aria-live': 'polite' }, t('info.fun' + Math.floor(Math.random() * 8)));
-  let funI = 0;
-  const toAbout = (e) => { e.preventDefault(); root.querySelector('#about')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' }); };
   root.replaceChildren(backdrop(stones) ?? '', h('div', { class: 'hm' },
     h('header', { class: 'hm-hero' },
-      h('div', { class: 'hm-hero-txt' },
-        h('p', { class: 'hm-kicker' }, '🪨 SlidingStones'),
-        h('h1', {}, t('home.title')),
+      h('div', { class: 'hm-brandbox' },
+        h('h1', { class: 'hm-name' }, h('span', { class: 'hm-name-ico', 'aria-hidden': 'true' }, '🪨'), 'SlidingStones'),
+        h('p', { class: 'hm-tag' }, t('home.title'))),
+      h('div', { class: 'hm-album' }, photoStack(stones, { openStone, placeOf })),
+      h('div', { class: 'hm-intro' },
         h('p', { class: 'hm-lead' }, t('home.lead')),
         h('div', { class: 'hm-cta' },
           onFound ? h('button', { class: 'btn primary xl hm-found', onclick: onFound }, '📸 ', t('home.found')) : null,
-          h('button', { class: 'btn xl' + (onFound ? '' : ' primary'), onclick: () => go('map') }, '🗺️ ', t('home.cta_map'))),
-        h('a', { class: 'hm-about-link', href: '#about', onclick: toAbout }, t('home.cta_about'), ' ↓')),
-      photoStack(stones, { openStone, placeOf })),
+          h('button', { class: 'btn xl' + (onFound ? '' : ' primary'), onclick: () => go('map') }, '🗺️ ', t('home.cta_map'))))),
     h('section', { class: 'hm-nums' },
       h('div', {}, counter(stones.length, (v) => nf(Math.round(v))), h('span', {}, t('info.n_stones'))),
       h('div', {}, counter(moves, (v) => nf(Math.round(v))), h('span', {}, t('info.n_moves'))),
@@ -159,20 +161,36 @@ export function renderHome(root, app, { go, openStone, placeOf = () => '', onFou
     h('section', { class: 'hm-sec' },
       h('h2', {}, t('info.how')),
       h('ol', { class: 'hm-steps' }, step('🎨', 'info.s1', 0), step('🌍', 'info.s2', 1), step('📸', 'info.s3', 2), step('🗺️', 'info.s4', 3))),
-    h('section', { class: 'hm-sec hm-about', id: 'about' },
-      h('div', {},
-        h('h2', {}, t('home.about_title')),
-        h('p', {}, t('home.about_1')),
-        h('p', {}, t('home.about_2'))),
+    footer(go)));
+  runCounters(root);
+}
+
+const footer = (go) => h('footer', { class: 'hm-foot' },
+  h('button', { class: 'link', type: 'button', onclick: () => go('about') }, t('home.cta_about')),
+  h('span', {}, ' · '),
+  h('button', { class: 'link', type: 'button', onclick: () => go('terms') }, t('nav.terms')),
+  h('span', {}, ' · '),
+  h('span', {}, t('info.credits'), ' ', h('a', { href: 'https://www.geonames.org', target: '_blank', rel: 'noopener noreferrer' }, 'GeoNames'), ' (CC BY 4.0).'));
+
+/** «Chi siamo»: si apre dal menu ⚙️ (sopra «Termini e privacy») e dal fondo dell'introduzione. */
+export function renderAbout(root, { go }) {
+  const fun = h('p', { class: 'hm-fun', 'aria-live': 'polite' }, t('info.fun' + Math.floor(Math.random() * 8)));
+  let funI = 0;
+  root.replaceChildren(h('article', { class: 'hm ab' },
+    h('header', { class: 'ab-head' }, h('span', { class: 'ab-ico', 'aria-hidden': 'true' }, '🪨'),
+      h('div', {}, h('p', { class: 'hm-kicker' }, 'SlidingStones'), h('h1', {}, t('home.about_title')))),
+    h('section', { class: 'hm-about' },
+      h('div', {}, h('p', {}, t('home.about_1')), h('p', {}, t('home.about_2'))),
       h('div', { class: 'hm-about-side' },
         h('div', { class: 'hm-fun-box' }, fun,
           h('button', { class: 'link', type: 'button', onclick: () => { funI = (funI + 1) % 8; fun.textContent = t('info.fun' + funI); } }, t('info.another'), ' ↻')),
         h('div', { class: 'hm-contacts' },
           h('a', { class: 'btn primary', href: INSTAGRAM, target: '_blank', rel: 'noopener noreferrer' }, '📷 ', t('home.instagram')),
           h('a', { class: 'btn', href: 'mailto:' + EMAIL }, '✉️ ', EMAIL)))),
-    h('footer', { class: 'hm-foot' },
-      h('button', { class: 'link', onclick: () => go('terms') }, t('nav.terms')),
-      h('span', {}, ' · '),
-      h('span', {}, t('info.credits'), ' ', h('a', { href: 'https://www.geonames.org', target: '_blank', rel: 'noopener noreferrer' }, 'GeoNames'), ' (CC BY 4.0).'))));
-  runCounters(root);
+    h('section', { class: 'hm-sec' },
+      h('h2', {}, t('info.how')),
+      h('ol', { class: 'hm-steps' }, ...[['🎨', 'info.s1'], ['🌍', 'info.s2'], ['📸', 'info.s3'], ['🗺️', 'info.s4']].map(([ico, k], i) =>
+        h('li', {}, h('span', { class: 'n', 'aria-hidden': 'true' }, String(i + 1)), h('span', { class: 'ico', 'aria-hidden': 'true' }, ico), h('span', {}, t(k)))))),
+    footer(go)));
+  root.scrollTop = 0;
 }

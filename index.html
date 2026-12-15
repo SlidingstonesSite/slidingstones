@@ -41,6 +41,7 @@
         <button class="menu-row" id="btn-theme"><span data-i18n="menu.theme">Tema chiaro/scuro</span><span aria-hidden="true">🌓</span></button>
         <button class="menu-row" id="btn-units"><span data-i18n="menu.units">Unità: km / miglia</span><span aria-hidden="true">📏</span></button>
         <button class="menu-row" id="btn-guide"><span data-i18n="menu.guide">Guida</span><span aria-hidden="true">🧭</span></button>
+        <button class="menu-row" id="btn-about"><span data-i18n="home.cta_about">Chi siamo</span><span aria-hidden="true">🪨</span></button>
         <button class="menu-row" id="btn-terms"><span data-i18n="nav.terms">Termini e privacy</span><span aria-hidden="true">📜</span></button>
       </div>
     </div>
@@ -66,46 +67,54 @@
           <select id="sort"></select></label>
       </div>
       <div class="pg pg-filters">
-      <div class="field"><span data-i18n="view.points">Posizioni sulla mappa</span><div class="chips seg" id="points-presets" role="group" data-i18n-attr="aria-label:view.points"></div></div>
-      <div class="row2">
-        <label class="field"><span data-i18n="view.trails">Percorsi</span>
-          <select id="trails"><option value="selected" data-i18n="view.trails_sel">Solo pietre selezionate</option><option value="filtered" data-i18n="view.trails_all">Tutte quelle filtrate</option><option value="none" data-i18n="view.trails_none">Nessuno</option></select></label>
-        <label class="field"><span data-i18n="view.photos">Foto sulla mappa</span>
-          <select id="map-photos"><option value="yes" data-i18n="view.photos_yes">Sì, foto delle pietre</option><option value="no" data-i18n="view.photos_no">No, solo quante sono</option></select></label>
-      </div>
+      <section class="fl-box fl-view">
+        <h3 class="fl-h"><span aria-hidden="true">👁️</span> <span data-i18n="view.title">Cosa vedere sulla mappa</span></h3>
+        <div class="field"><span data-i18n="view.points">Posizioni sulla mappa</span><div class="chips seg" id="points-presets" role="group" data-i18n-attr="aria-label:view.points"></div></div>
+        <div class="row2">
+          <label class="field"><span data-i18n="view.trails">Percorsi</span>
+            <select id="trails"><option value="selected" data-i18n="view.trails_sel">Solo pietre selezionate</option><option value="filtered" data-i18n="view.trails_all">Tutte quelle filtrate</option><option value="none" data-i18n="view.trails_none">Nessuno</option></select></label>
+          <label class="field"><span data-i18n="view.photos">Foto sulla mappa</span>
+            <select id="map-photos"><option value="yes" data-i18n="view.photos_yes">Sì, foto delle pietre</option><option value="no" data-i18n="view.photos_no">No, solo quante sono</option></select></label>
+        </div>
+      </section>
 
+      <h3 class="fl-h fl-h2"><span aria-hidden="true">🔎</span> <span data-i18n="filters.title">Filtri</span></h3>
       <div id="filters" class="filters">
-        <details open class="sec"><summary data-i18n="filters.dates">Date</summary>
-          <fieldset><legend data-i18n="filters.created">Creazione (prima tappa)</legend>
-            <div class="row2"><input type="date" id="f-cfrom" aria-label="Da"><input type="date" id="f-cto" aria-label="A"></div></fieldset>
+        <details class="sec" data-sec="dates"><summary><span class="sec-ico" aria-hidden="true">📅</span><span class="sec-t" data-i18n="filters.dates">Date</span><span class="sec-on" hidden></span></summary>
+          <div class="chips" id="date-presets"></div>
           <fieldset><legend data-i18n="filters.updated">Ultima tappa</legend>
             <div class="row2"><input type="date" id="f-lfrom" aria-label="Da"><input type="date" id="f-lto" aria-label="A"></div></fieldset>
-          <div class="chips" id="date-presets"></div>
+          <fieldset><legend data-i18n="filters.created">Creazione (prima tappa)</legend>
+            <div class="row2"><input type="date" id="f-cfrom" aria-label="Da"><input type="date" id="f-cto" aria-label="A"></div></fieldset>
         </details>
-        <details class="sec"><summary data-i18n="filters.stops">Tappe e spostamenti</summary>
-          <div class="row2"><label class="field"><span data-i18n="filters.min">Minimo</span><input type="number" min="1" id="f-smin" inputmode="numeric"></label>
-          <label class="field"><span data-i18n="filters.max">Massimo</span><input type="number" min="1" id="f-smax" inputmode="numeric"></label></div>
+        <details class="sec" data-sec="stops"><summary><span class="sec-ico" aria-hidden="true">👣</span><span class="sec-t" data-i18n="filters.stops">Tappe e spostamenti</span><span class="sec-on" hidden></span></summary>
           <label class="check"><input type="checkbox" id="f-moved"> <span data-i18n="filters.only_moved">Si sono spostate (almeno 1 spostamento)</span></label>
           <label class="check"><input type="checkbox" id="f-intl"> <span data-i18n="filters.intl">Solo viaggi internazionali (almeno 2 paesi)</span></label>
+          <fieldset class="fl-fs"><legend data-i18n="filters.n_stops">Numero di tappe</legend>
+          <div class="row2"><label class="field"><span data-i18n="filters.min">Minimo</span><input type="number" min="1" id="f-smin" inputmode="numeric"></label>
+          <label class="field"><span data-i18n="filters.max">Massimo</span><input type="number" min="1" id="f-smax" inputmode="numeric"></label></div></fieldset>
           <div class="field"><span data-i18n="filters.km">Distanza percorsa in totale</span><div class="chips" id="km-presets"></div></div>
         </details>
-        <details class="sec"><summary data-i18n="filters.country">Stato</summary>
-          <div class="row2 seg" role="radiogroup">
+        <details class="sec" data-sec="country"><summary><span class="sec-ico" aria-hidden="true">🌍</span><span class="sec-t" data-i18n="filters.country">Stato</span><span class="sec-on" hidden></span></summary>
+          <div class="row2 seg seg2" role="radiogroup">
             <label><input type="radio" name="cmode" value="current" checked> <span data-i18n="filters.c_now">Dove si trova ora</span></label>
             <label><input type="radio" name="cmode" value="visited"> <span data-i18n="filters.c_visited">Ha attraversato</span></label></div>
           <input type="search" id="f-csearch" data-i18n-attr="placeholder:filters.c_search" aria-label="Cerca stato">
           <div id="f-countries" class="checklist"></div>
         </details>
-        <details class="sec"><summary data-i18n="filters.group">Gruppo</summary><div id="f-groups" class="chips"></div></details>
-        <details class="sec" id="sec-tags" hidden><summary data-i18n="filters.features">Caratteristiche</summary><p class="hint" data-i18n="filters.features_any">Se ne scegli più di una, basta che la pietra ne abbia una.</p><div id="f-tags" class="chips"></div></details>
+        <details class="sec" data-sec="group"><summary><span class="sec-ico" aria-hidden="true">🏷️</span><span class="sec-t" data-i18n="filters.group">Gruppo</span><span class="sec-on" hidden></span></summary><div id="f-groups" class="chips"></div></details>
+        <details class="sec" id="sec-tags" data-sec="tags" hidden><summary><span class="sec-ico" aria-hidden="true">✨</span><span class="sec-t" data-i18n="filters.features">Caratteristiche</span><span class="sec-on" hidden></span></summary><p class="hint" data-i18n="filters.features_any">Se ne scegli più di una, basta che la pietra ne abbia una.</p><div id="f-tags" class="chips"></div></details>
       </div>
-
+      <div class="fl-foot">
+        <button id="btn-reset2" class="btn" type="button" hidden data-i18n="filters.reset">Azzera filtri</button>
+        <button id="btn-show" class="btn primary" type="button"></button>
+      </div>
       </div>
       <div class="pg pg-list">
       <div class="list-head"><span data-i18n="list.title">Pietre</span>
         <span class="list-actions"><button class="link" id="btn-sel-all" data-i18n="list.sel_all">Seleziona tutte</button><button class="link" id="btn-sel-none" data-i18n="list.sel_none">Deseleziona</button></span></div>
       <ol id="results" class="results"></ol>
-      <button id="btn-more" class="btn" hidden data-i18n="list.more">Mostra altre</button>
+      <button id="btn-more" class="btn more" hidden></button>
       </div>
     </div>
   </aside>
@@ -133,6 +142,7 @@
   <section id="events" class="page" hidden data-i18n-attr="aria-label:nav.events" aria-label="Eventi"></section>
   <section id="polls" class="page" hidden data-i18n-attr="aria-label:nav.polls" aria-label="Sondaggi"></section>
   <section id="create" class="page" hidden data-i18n-attr="aria-label:nav.create" aria-label="Crea la tua pietra"></section>
+  <section id="about" class="page" hidden data-i18n-attr="aria-label:home.cta_about" aria-label="Chi siamo"></section>
   <section id="terms" class="page" hidden data-i18n-attr="aria-label:nav.terms" aria-label="Termini e privacy"></section>
   <section id="account" class="page" hidden data-i18n-attr="aria-label:nav.account" aria-label="Account"></section>
 

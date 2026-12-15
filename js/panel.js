@@ -23,10 +23,14 @@ export function initPanel(appState, hs) {
   on('#sort', 'change', (e) => { app.sort = e.target.value; app.userSort = true; hooks.update({}); });
   on('#trails', 'change', (e) => { app.trails = e.target.value; hooks.update({}); });
   { const sel = document.querySelector('#map-photos'); if (sel) { sel.value = photosOn() ? 'yes' : 'no'; sel.addEventListener('change', () => setShowPhotos(sel.value === 'yes')); } }
-  on('#btn-reset', 'click', () => { app.f = emptyFilters(); app.q = ''; $('#q').value = ''; syncInputs(); hooks.update({ fit: true }); });
+  const reset = () => { app.f = emptyFilters(); app.q = ''; $('#q').value = ''; syncInputs(); hooks.update({ fit: true }); };
+  on('#btn-reset', 'click', reset); on('#btn-reset2', 'click', reset);
+  // «Vedi le N pietre»: dai filtri all'elenco (sul telefono filtri ed elenco stanno nello stesso foglio)
+  on('#btn-show', 'click', () => { if (isMobile()) $('.pg-list .list-head')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); else document.dispatchEvent(new CustomEvent('panel', { detail: 'list' })); });
   on('#btn-sel-all', 'click', () => { app.list.slice(0, CONFIG.MAX_TRAILS).forEach((s) => app.selected.add(s.id)); hooks.update({}); });
   on('#btn-sel-none', 'click', () => { app.selected.clear(); hooks.update({}); });
-  on('#btn-more', 'click', () => { app.shown += CONFIG.PAGE_SIZE; renderResults(); });
+  // dopo le prime pietre, un solo pulsante le mostra tutte (sono solo quelle pubblicate: mai le nascoste)
+  on('#btn-more', 'click', () => { app.shown = Infinity; renderResults(); });
   buildSort(); buildGroups(); buildTags(); buildPresets(); buildCountries();
 }
 
@@ -150,6 +154,20 @@ export function renderSummary() {
     ...(app.f.ids?.size && app.f.evName ? [h('small', {}, '📅 ', app.f.evName)] : []),
     ...(app.f.points === 'all' ? [h('small', {}, t('summary.positions', { n: nf(app.list.reduce((a, s) => a + s.stops.length, 0)) }))] : []));
   $('#btn-reset').hidden = !act;
+  $('#btn-reset2').hidden = !act;
+  $('#btn-show').textContent = t('filters.show', { n: nf(n) });
+  // quanti filtri sono attivi in ogni sezione (si vede anche a sezione chiusa)
+  const f = app.f;
+  const per = {
+    dates: [f.createdFrom, f.createdTo, f.lastFrom, f.lastTo].filter(Boolean).length,
+    stops: [f.stopsMin, f.stopsMax, f.onlyMoved, f.intl, f.kmMin].filter(Boolean).length,
+    country: f.countries.size, group: f.groups.size, tags: f.tags.size,
+  };
+  for (const d of document.querySelectorAll('#filters details[data-sec]')) {
+    const n = per[d.dataset.sec] || 0, b = d.querySelector('.sec-on');
+    b.hidden = !n; b.textContent = n ? String(n) : '';
+    d.classList.toggle('on', !!n);
+  }
 }
 
 /** Sotto la barra di ricerca: parole non riconosciute e, se non trova nulla, cosa si può cercare. */

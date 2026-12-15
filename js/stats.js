@@ -140,12 +140,59 @@ const tile = (label, value, u, sub, cls = '') => h('div', { class: 'kpi-tile ' +
 const card = (title, sub, ...body) => h('section', { class: 'viz-card' }, h('h3', {}, title), sub ? h('p', { class: 'viz-sub' }, sub) : null, ...body);
 const legendMoves = () => h('div', { class: 'viz-legend' }, ...MOVE_COLORS.map((c, b) => h('span', {}, h('i', { style: { background: c } }), moveLabel(b))));
 
+/* ---- il viaggio: giri della Terra e mete nello spazio (dalla Luna ai pianeti, distanza minima dalla Terra) ---- */
+const EARTH = 40075;
+export const GOALS = [
+  ['moon', 384400], ['venus', 38.2e6], ['mars', 54.6e6], ['mercury', 77.3e6],
+  ['jupiter', 588e6], ['saturn', 1195e6], ['uranus', 2581e6], ['neptune', 4305e6]];
+/** Meta attuale: l'ultima raggiunta e la prossima (le percentuali si calcolano sulla prossima). */
+export function spaceProgress(km) {
+  let i = GOALS.findIndex(([, d]) => km < d);
+  if (i < 0) i = GOALS.length;
+  const prev = i ? GOALS[i - 1][1] : 0, next = GOALS[i]?.[1] ?? null;
+  return { done: GOALS.slice(0, i).map(([k]) => k), next: GOALS[i]?.[0] ?? null, pct: next ? (km / next) * 100 : 100, left: next ? next - km : 0, seg: next ? (km - prev) / (next - prev) : 1, i };
+}
+const pName = (k) => t('stats.p_' + k);
+const pct = (v) => nf(v, { maximumFractionDigits: v < 1 ? 2 : v < 10 ? 1 : 0 });
+
+function journeyCard(totalKm, st) {
+  const laps = Math.floor(totalKm / EARTH), lapPct = ((totalKm % EARTH) / EARTH) * 100;
+  // anello: avanzamento del giro in corso
+  const R = 52, C = 2 * Math.PI * R;
+  const ring = S('svg', { viewBox: '0 0 128 128', class: 'jy-ring', role: 'img', 'aria-label': t('stats.lap_pct', { p: pct(lapPct) }) },
+    S('circle', { cx: 64, cy: 64, r: R, class: 'jy-ring-bg' }),
+    S('circle', { cx: 64, cy: 64, r: R, class: 'jy-ring-fg', 'stroke-dasharray': `${(lapPct / 100) * C} ${C}`, transform: 'rotate(-90 64 64)' }));
+  const sp = spaceProgress(totalKm);
+  // percorso: Terra → Luna → pianeti; la pietra sta tra l'ultima meta raggiunta e la prossima
+  const nodes = [['earth', 0], ...GOALS];
+  const pos = ((sp.i + Math.min(1, Math.max(0, sp.seg))) / (nodes.length - 1)) * 100;
+  const track = h('div', { class: 'jy-track', role: 'list' },
+    h('div', { class: 'jy-line' }, h('div', { class: 'jy-fill', style: { width: pos + '%' } })),
+    h('span', { class: 'jy-me', style: { insetInlineStart: pos + '%' }, title: dist(totalKm), 'aria-hidden': 'true' }, '🪨'),
+    ...nodes.map(([k, d], i) => h('div', { class: 'jy-node' + (i <= sp.i ? ' ok' : '') + (i === sp.i + 1 ? ' next' : ''), role: 'listitem', style: { insetInlineStart: (i / (nodes.length - 1)) * 100 + '%' }, title: d ? `${pName(k)} · ${dist(d)}` : pName(k) },
+      h('span', { class: 'jy-planet p-' + k, 'aria-hidden': 'true' }), h('small', {}, pName(k)))));
+  return h('section', { class: 'viz-card jy' },
+    h('div', { class: 'jy-top' },
+      h('div', { class: 'jy-total' },
+        h('span', { class: 'kpi-l' }, t('stats.k_total_km')),
+        h('div', { class: 'jy-big' }, h('b', {}, nf(conv(totalKm), { maximumFractionDigits: 0 })), h('small', {}, unit())),
+        h('span', { class: 'kpi-s' }, t('stats.per_stone_km', { v: dist(st.avgKmStone) }), ' · ', t('stats.eq_milan_rome', { n: nf(totalKm / 477, { maximumFractionDigits: 0 }) }))),
+      h('div', { class: 'jy-earth' }, h('div', { class: 'jy-ring-box' }, ring, h('span', { class: 'jy-globe', 'aria-hidden': 'true' }, '🌍')),
+        h('div', {}, h('span', { class: 'kpi-l' }, t('stats.laps')), h('b', { class: 'jy-laps' }, nf(laps)), h('span', { class: 'kpi-s' }, t('stats.lap_pct', { p: pct(lapPct) }))))),
+    h('div', { class: 'jy-space' },
+      h('div', { class: 'jy-space-head' },
+        h('h3', {}, '🚀 ', t('stats.space')),
+        sp.next ? h('p', { class: 'jy-goal' }, h('b', {}, t('stats.space_next', { p: pName(sp.next) })), ' · ', t('stats.space_pct', { p: pct(sp.pct), x: pName(sp.next) }), ' · ', t('stats.space_left', { km: dist(sp.left) }))
+          : h('p', { class: 'jy-goal' }, h('b', {}, t('stats.all_done')))),
+      h('div', { class: 'jy-scroll' }, track),
+      sp.done.length ? h('p', { class: 'kpi-s' }, '✅ ', t('stats.space_done', { list: sp.done.map(pName).join(', ') })) : null,
+      h('p', { class: 'hint small' }, t('stats.space_note'))));
+}
+
 export function renderStats(root, stones, { total, openStone, filtered, back }) {
   const st = computeStats(stones);
   const none = !stones.length;
   const val = (km) => nf(conv(km), { maximumFractionDigits: conv(km) >= 100 ? 0 : 1 });
-  const EARTH = 40075, MOON = 384400;
-  const earthPct = (st.totalKm / EARTH) * 100;
   const legBins = usesMiles() ? ['<0.6', '0.6–6', '6–62', '62–620', '≥620'] : ['<1', '1–10', '10–100', '100–1000', '≥1000'];
   const gapBins = ['0–1', '2–7', '8–30', '31–90', '91+'];
   const days = stones.filter((s) => s.days > 0).map((s) => s.days);
@@ -153,54 +200,51 @@ export function renderStats(root, stones, { total, openStone, filtered, back }) 
   // distanza media dal punto di partenza (in linea d'aria) delle pietre che si sono mosse
   const fromHome = stones.filter((s) => s.moves).map((s) => haversineKm(s.stops[0].lat, s.stops[0].lon, s.stops.at(-1).lat, s.stops.at(-1).lon));
   const avgHome = fromHome.length ? fromHome.reduce((a, b) => a + b, 0) / fromHome.length : 0;
+  const sec = (title, ...cards) => h('section', { class: 'st4-sec' }, h('h2', {}, title), h('div', { class: 'viz-grid2' }, ...cards.filter(Boolean)));
 
-  root.replaceChildren(h('div', { class: 'st3' },
-    h('div', { class: 'st3-head' },
-      h('button', { class: 'btn', type: 'button', onclick: back }, '← ', t('nav.map')),
-      h('div', {}, h('h2', {}, t('stats.title')),
-        h('p', { class: 'st-note' }, filtered ? t('stats.on_filtered', { n: nf(st.stones), total: nf(total) }) : t('stats.on_all', { n: nf(st.stones) })))),
+  root.replaceChildren(h('div', { class: 'st3 st4' },
+    h('header', { class: 'st4-head' },
+      h('div', {}, h('h1', {}, '📊 ', t('stats.title')),
+        h('p', { class: 'st-note' }, filtered ? t('stats.on_filtered', { n: nf(st.stones), total: nf(total) }) : t('stats.on_all', { n: nf(st.stones) }))),
+      h('button', { class: 'btn', type: 'button', onclick: back }, '🗺️ ', t('nav.map'))),
     none ? h('p', {}, t('list.empty')) : null,
-    none ? null : h('div', { class: 'kpi-grid' },
-      tile(t('stats.k_stones'), nf(st.stones), '', t('stats.moved_pct', { n: nf(st.moved), p: nf((st.moved / Math.max(1, st.stones)) * 100, { maximumFractionDigits: 0 }) })),
-      tile(t('stats.k_moves'), nf(st.totalMoves), '', t('stats.per_stone', { v: nf(st.avgMoves, { maximumFractionDigits: 1 }) })),
-      tile(t('stats.k_total_km'), val(st.totalKm), unit(), t('stats.per_stone_km', { v: dist(st.avgKmStone) }), 'big'),
-      tile(t('stats.k_km_move'), val(st.avgLeg), unit(), t('stats.median', { v: dist(st.medLeg) })),
-      tile(t('stats.k_home'), val(avgHome), unit(), t('stats.k_home_sub')),
-      tile(t('stats.k_gap'), nf(st.gapMed), t('stats.d'), t('stats.avg', { v: nf(st.gapAvg, { maximumFractionDigits: 0 }) })),
-      tile(t('stats.k_journey'), nf(days.length ? Math.max(...days) : 0), t('stats.d'), t('stats.k_journey_sub')),
-      tile(t('stats.k_countries'), nf(st.countriesVisited.length), '', st.countriesVisited.slice(0, 5).map(([c]) => flag(c)).join(' '))),
-    none ? null : h('section', { class: 'viz-card earth' },
-      h('div', { class: 'earth-top' }, h('span', { class: 'earth-ico', 'aria-hidden': 'true' }, '🌍'),
-        h('div', {}, h('h3', {}, t('stats.earth_title')), h('p', { class: 'viz-sub' }, earthPct >= 100 ? t('stats.earth_sub_x', { km: dist(st.totalKm), n: nf(earthPct / 100, { maximumFractionDigits: 1 }) }) : t('stats.earth_sub', { km: dist(st.totalKm), p: nf(earthPct, { maximumFractionDigits: 1 }) })))),
-      h('div', { class: 'earth-bar', role: 'img', 'aria-label': `${nf(earthPct, { maximumFractionDigits: 1 })}%` }, h('div', { style: { width: `${Math.min(100, earthPct % 100 || (earthPct ? 100 : 0))}%` } })),
-      h('div', { class: 'earth-eq' },
-        h('span', {}, '🏙️ ', t('stats.eq_milan_rome', { n: nf(st.totalKm / 477, { maximumFractionDigits: 1 }) })),
-        h('span', {}, '🌙 ', t('stats.eq_moon', { p: nf((st.totalKm / MOON) * 100, { maximumFractionDigits: 2 }) })),
-        h('span', {}, '🚶 ', t('stats.eq_walk', { n: nf(st.totalKm / 5 / 24, { maximumFractionDigits: 0 }) })))),
-    none ? null : h('div', { class: 'viz-grid2' },
+    none ? null : h('div', { class: 'st4-top' },
+      journeyCard(st.totalKm, st),
+      h('div', { class: 'kpi-grid st4-kpis' },
+        tile(t('stats.k_stones'), nf(st.stones), '', t('stats.moved_pct', { n: nf(st.moved), p: nf((st.moved / Math.max(1, st.stones)) * 100, { maximumFractionDigits: 0 }) })),
+        tile(t('stats.k_moves'), nf(st.totalMoves), '', t('stats.per_stone', { v: nf(st.avgMoves, { maximumFractionDigits: 1 }) })),
+        tile(t('stats.k_countries'), nf(st.countriesVisited.length), '', st.countriesVisited.slice(0, 5).map(([c]) => flag(c)).join(' ')),
+        tile(t('stats.k_km_move'), val(st.avgLeg), unit(), t('stats.median', { v: dist(st.medLeg) })),
+        tile(t('stats.k_home'), val(avgHome), unit(), t('stats.k_home_sub')),
+        tile(t('stats.k_gap'), nf(st.gapMed), t('stats.d'), t('stats.avg', { v: nf(st.gapAvg, { maximumFractionDigits: 0 }) })),
+        tile(t('stats.k_journey'), nf(days.length ? Math.max(...days) : 0), t('stats.d'), t('stats.k_journey_sub')),
+        tile(t('stats.r_busiest'), busiest?.moves ? nf(busiest.moves) : '–', '', busiest?.moves ? busiest.id : ''))),
+    none ? null : sec('🧭 ' + t('stats.sec_moves'),
       card(t('stats.h_moves_dist'), t('stats.h_moves_sub'),
         columns(st.movesDist.map((v, b) => ({ label: moveLabel(b), v, tip: t('stats.tip_moves', { m: moveLabel(b) }) })), { colorOf: (i) => MOVE_COLORS[i], unitLabel: t('stats.stones') }),
         legendMoves(),
         table(st.movesDist.map((v, b) => [moveLabel(b), nf(v)]), [t('stats.moves'), t('stats.stones')])),
+      card(t('stats.h_leg_hist'), t('stats.h_leg_sub', { u: unit() }),
+        columns(st.legHist.map((v, i) => ({ label: legBins[i], v, tip: `${legBins[i]} ${unit()}` })), { unitLabel: t('stats.moves') }),
+        table(st.legHist.map((v, i) => [`${legBins[i]} ${unit()}`, nf(v)]), [unit(), t('stats.moves')]))),
+    none ? null : sec('⏳ ' + t('stats.sec_time'),
       card(t('stats.h_cum'), t('stats.h_cum_sub', { u: unit() }),
         areaCum(st.monthly.map((m) => ({ x: m.month, v: conv(m.cumKm) }))),
         table(st.monthly.map((m) => [fmtMonth(m.month), dist(m.cumKm)]), [t('stats.month'), t('stats.k_total_km')])),
-      card(t('stats.h_leg_hist'), t('stats.h_leg_sub', { u: unit() }),
-        columns(st.legHist.map((v, i) => ({ label: legBins[i], v, tip: `${legBins[i]} ${unit()}` })), { unitLabel: t('stats.moves') }),
-        table(st.legHist.map((v, i) => [`${legBins[i]} ${unit()}`, nf(v)]), [unit(), t('stats.moves')])),
       card(t('stats.h_gap_hist'), t('stats.h_gap_sub'),
         columns(st.gapHist.map((v, i) => ({ label: gapBins[i], v, tip: `${gapBins[i]} ${t('stats.d')}` })), { unitLabel: t('stats.moves') }),
-        table(st.gapHist.map((v, i) => [`${gapBins[i]} ${t('stats.d')}`, nf(v)]), [t('stats.d'), t('stats.moves')])),
-      card(t('stats.h_scatter'), t('stats.h_scatter_sub'), scatter(stones, openStone), legendMoves()),
+        table(st.gapHist.map((v, i) => [`${gapBins[i]} ${t('stats.d')}`, nf(v)]), [t('stats.d'), t('stats.moves')]))),
+    none ? null : sec('🏅 ' + t('stats.sec_rank'),
+      h('div', { class: 'st4-wide' }, card(t('stats.h_scatter'), t('stats.h_scatter_sub'), scatter(stones, openStone), legendMoves())),
       card(t('stats.h_top_km'), t('stats.click_hint'),
         hbars(st.topKm.filter((s) => s.km > 0).map((s) => ({ label: s.id, v: s.km, text: dist(s.km), onClick: () => openStone(s.id) })))),
       card(t('stats.h_countries_now'), null,
         hbars(st.countriesNow.slice(0, 10).map(([cc, n]) => ({ label: `${flag(cc)} ${countryName(cc)}`, v: n, text: nf(n) })))),
-      card(t('stats.h_records'), null, h('div', { class: 'records' },
+      h('div', { class: 'st4-wide' }, card(t('stats.h_records'), null, h('div', { class: 'records' },
         longest ? rec('📏', t('stats.r_longest'), dist(longest.km), longest.id, openStone) : null,
         fastest ? rec('⚡', t('stats.r_fastest'), `${dist(fastest.v)}/${t('stats.d')}`, fastest.id, openStone) : null,
         oldest?.days ? rec('⏳', t('stats.r_oldest'), `${nf(oldest.days)} ${t('stats.d')}`, oldest.id, openStone) : null,
-        busiest?.moves ? rec('🔁', t('stats.r_busiest'), t('stone.moves_n', { n: busiest.moves }), busiest.id, openStone) : null))),
+        busiest?.moves ? rec('🔁', t('stats.r_busiest'), t('stone.moves_n', { n: busiest.moves }), busiest.id, openStone) : null)))),
     h('p', { class: 'hint' }, t('stats.method'))));
 }
 
