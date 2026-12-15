@@ -929,3 +929,24 @@ a.btn.primary{color:var(--accent-ink)}
 .cr-canvas{max-width:640px;align-self:center}
 a.btn{text-decoration:none}
 @media (max-width:720px){.cr-ico{font-size:26px}.cr-card{padding:14px}}
+
+/* ===== eventi ===== */
+.ev{max-width:880px;margin:0 auto;line-height:1.5}
+.ev h1{font-size:clamp(28px,4vw,40px);margin:4px 0 4px}
+.ev>.hint{margin:0 0 16px;font-size:16px}
+.ev-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 0 14px}
+.ev-card.ev-live{border:2px solid var(--accent);box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 15%,transparent)}
+.ev-card.ev-past{opacity:.85}
+.ev-head{display:flex;gap:14px;align-items:center}
+.ev-head h2{margin:0;font-size:22px}
+.ev-ico{font-size:40px;line-height:1}
+.ev-when{margin:2px 0 0;color:var(--muted);font-size:14px}
+.ev-badge{display:inline-block;padding:1px 10px;border-radius:999px;background:var(--panel2);font-weight:700;font-size:12.5px;color:var(--ink)}
+.ev-live .ev-badge{background:var(--accent);color:var(--accent-ink)}
+.ev-text{white-space:pre-line;margin:12px 0 6px}
+.ev-nums{font-weight:600;margin:10px 0 8px}
+.ev-pics{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.ev-pics button{flex:none;width:72px;height:72px;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--panel2);cursor:pointer}
+.ev-pics img{width:100%;height:100%;object-fit:cover;display:block}
+.ev-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+@media (max-width:720px){.ev-ico{font-size:32px}.ev-head h2{font-size:19px}.ev-acts .btn{flex:1 1 auto;justify-content:center}}

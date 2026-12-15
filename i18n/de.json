@@ -565,5 +565,19 @@
 "submit.e_already_requested": "Du hast die Veröffentlichung dieses Steins bereits beantragt.",
 "hist.by": "erstellt von {u}",
 "acct.complete": "Vervollständige dein Profil",
-"acct.complete_d": "Es dauert nur Sekunden. Dein Benutzername ist nur öffentlich, wenn du es willst; Name und Kontakte sehen nur die Admins."
+"acct.complete_d": "Es dauert nur Sekunden. Dein Benutzername ist nur öffentlich, wenn du es willst; Name und Kontakte sehen nur die Admins.",
+"nav.events": "Events",
+"ev.live": "Läuft",
+"ev.soon": "Demnächst",
+"ev.past": "Beendet",
+"ev.range": "vom {a} bis {b}",
+"ev.nums": "{n} Steine · {km} zurückgelegt · {c} Länder",
+"ev.none": "Keine Steine für dieses Event.",
+"ev.none_yet": "Die Steine kommen mit dem Event.",
+"ev.map": "Steine auf der Karte ansehen",
+"ev.create": "Einen Stein für das Event gestalten",
+"ev.lead": "Besondere Steine, Aktionen und Anlässe.",
+"ev.empty": "Derzeit keine Events: schau bald wieder vorbei!",
+"cr.reserve_ev": "Einen „{e}“-Code reservieren",
+"cr.err.event_closed": "Dieses Event nimmt keine Reservierungen mehr an."
 }

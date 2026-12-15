@@ -565,5 +565,19 @@
 "submit.e_already_requested": "You already requested publication of this stone.",
 "hist.by": "created by {u}",
 "acct.complete": "Complete your profile",
-"acct.complete_d": "It only takes a few seconds. Your username is public only if you choose so; name and contacts are seen only by the admins."
+"acct.complete_d": "It only takes a few seconds. Your username is public only if you choose so; name and contacts are seen only by the admins.",
+"nav.events": "Events",
+"ev.live": "Ongoing",
+"ev.soon": "Coming soon",
+"ev.past": "Ended",
+"ev.range": "from {a} to {b}",
+"ev.nums": "{n} stones · {km} travelled · {c} countries",
+"ev.none": "No stones for this event.",
+"ev.none_yet": "The stones will arrive with the event.",
+"ev.map": "See the stones on the map",
+"ev.create": "Create a stone for the event",
+"ev.lead": "Special stones, initiatives and occasions.",
+"ev.empty": "No events for now: come back soon!",
+"cr.reserve_ev": "Reserve a “{e}” code",
+"cr.err.event_closed": "This event no longer accepts reservations."
 }

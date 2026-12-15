@@ -52,7 +52,7 @@ const TERMS = [
 const PRIVACY = [
   ['Chi tratta i dati', ['Il Progetto SlidingStones, contattabile all’email slidingstones.mail@gmail.com o su Instagram @slidingstones.']],
   ['Quali dati', [
-    'Se invii una pietra: la foto (senza i dati nascosti del file, come la posizione GPS originale, che vengono tolti), il codice, la posizione e la data che indichi, l’eventuale nota.',
+    'Se invii una pietra: la foto, il codice, la posizione e la data che indichi, l’eventuale nota.',
     'Per la sicurezza: un codice ricavato dal tuo indirizzo di rete in modo non reversibile, usato solo per limitare gli abusi; la verifica anti-robot di Cloudflare Turnstile.',
     'Riconoscimento della pietra: il confronto della foto avviene sul tuo dispositivo. Se gli amministratori lo attivano, al nostro server viene inviata solo un’impronta numerica della foto (non la foto, né i suoi dati) per proporre anche pietre già rilasciate ma non ancora sulla mappa; l’impronta non viene conservata.',
     'Sul tuo dispositivo restano solo le tue preferenze (lingua, tema, unità, guida già vista): non usiamo cookie di profilazione né statistiche di terze parti.',
@@ -70,7 +70,7 @@ const PRIVACY = [
     'Ai fornitori tecnici indicati nei Termini (GitHub, Cloudflare, Google per il foglio dati e per l’accesso agli account, Telegram per gli amministratori e per le notifiche agli utenti che le attivano), solo per far funzionare il servizio. Nessun dato viene venduto.',
     'Aprendo la mappa il tuo browser scarica le immagini della mappa da OpenStreetMap e alcune foto dai siti che le ospitano: questi servizi vedono il tuo indirizzo di rete, come per qualsiasi sito.']],
   ['I tuoi diritti', [
-    'Puoi chiedere di accedere ai tuoi dati, correggerli, cancellarli, limitarne l’uso od opporti, scrivendo a slidingstones.mail@gmail.com o su Instagram @slidingstones. Puoi anche presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).']],
+    'Dalla schermata Account puoi correggere i tuoi dati quando vuoi; per limitarne l’uso od opporti basta eliminare l’account. Per sapere quali dati conserviamo o per qualsiasi altra richiesta scrivi a slidingstones.mail@gmail.com o su Instagram @slidingstones. Se pensi che i tuoi dati siano trattati in modo scorretto puoi rivolgerti al Garante per la protezione dei dati personali.']],
 ];
 
 export function renderTerms(root) {

@@ -8,15 +8,15 @@ import { t } from './i18n.js';
 import { CONFIG } from './config.js';
 import { isSignedIn } from './auth.js';
 
-export const VIEWS = ['home', 'map', 'stats', 'records', 'create', 'terms', 'account'];
-const SCREENS = ['home', 'map', 'stats', 'records', 'create'];
-const ICON = { home: '🏠', map: '🗺️', stats: '📊', records: '🏆', create: '🎨', terms: '📜', account: '👤' };
-const LABEL = { home: 'nav.home', map: 'nav.map', stats: 'nav.stats', records: 'nav.records', create: 'nav.create', terms: 'nav.terms', account: 'nav.account' };
+export const VIEWS = ['home', 'map', 'stats', 'records', 'events', 'create', 'terms', 'account'];
+const SCREENS = ['home', 'map', 'stats', 'records', 'create', 'events'];
+const ICON = { home: '🏠', map: '🗺️', stats: '📊', records: '🏆', create: '🎨', events: '📅', terms: '📜', account: '👤' };
+const LABEL = { home: 'nav.home', map: 'nav.map', stats: 'nav.stats', records: 'nav.records', create: 'nav.create', events: 'nav.events', terms: 'nav.terms', account: 'nav.account' };
 const ASK = ['off', 'optional', 'required'];
 const ACCT0 = { on: false, username: 'optional', names: 'off', contacts: true, delStones: false };
 const HID0 = { code: false, photo: false };   // pietre nascoste: riconosciute dal codice / dalla foto (lo decide l'admin)
 const CREATE0 = { a: false, b: false, c: false, group: 'SU', days: 30, max: 3 };
-const DEFAULT = { v: 1, start: 'home', screens: { home: 'all', map: 'all', stats: 'all', records: 'all', create: 'hidden' }, acct: ACCT0, google: '', hidden: HID0, create: CREATE0, groups: [] };
+const DEFAULT = { v: 1, start: 'home', screens: { home: 'all', map: 'all', stats: 'all', records: 'all', create: 'hidden', events: 'hidden' }, acct: ACCT0, google: '', hidden: HID0, create: CREATE0, groups: [], events: [] };
 const BASE_ID = CONFIG.ID_PATTERN;
 const KEY = 'siteCfg.v1';
 
@@ -26,7 +26,7 @@ const trail = [];          // schermate visitate, per il pulsante «Indietro»
 function valid(c) {
   if (!c || typeof c !== 'object' || !c.screens || typeof c.screens !== 'object') return null;
   const screens = {};
-  for (const v of SCREENS) screens[v] = ['hidden', 'account', 'all'].includes(c.screens[v]) ? c.screens[v] : v === 'create' ? 'hidden' : 'all';
+  for (const v of SCREENS) screens[v] = ['hidden', 'account', 'all'].includes(c.screens[v]) ? c.screens[v] : v === 'create' || v === 'events' ? 'hidden' : 'all';
   if (!Object.values(screens).includes('all')) return null;
   const start = SCREENS.includes(c.start) && screens[c.start] === 'all' ? c.start : Object.keys(screens).find((v) => screens[v] === 'all');
   const x = c.acct && typeof c.acct === 'object' ? c.acct : {};
@@ -41,7 +41,11 @@ function valid(c) {
     days: Number.isInteger(cr.days) ? cr.days : 30, max: Number.isInteger(cr.max) ? cr.max : 3 };
   const groups = (Array.isArray(c.groups) ? c.groups : []).filter((g) => g && /^[A-Z]{1,4}$/.test(g.p) && typeof g.name === 'string' && /^#[0-9a-f]{6}$/i.test(g.color))
     .slice(0, 12).map((g) => ({ p: g.p, name: g.name.slice(0, 40), color: g.color }));
-  return { v: 1, start, screens, acct, google, hidden, create, groups };
+  const DAY = /^\d{4}-\d\d-\d\d$/;
+  const events = (Array.isArray(c.events) ? c.events : []).filter((e) => e && typeof e.id === 'string' && typeof e.title === 'string' && DAY.test(e.start) && DAY.test(e.end))
+    .slice(0, 12).map((e) => ({ id: e.id, title: e.title.slice(0, 60), text: typeof e.text === 'string' ? e.text.slice(0, 500) : '', icon: typeof e.icon === 'string' ? e.icon.slice(0, 16) : '📅',
+      start: e.start, end: e.end, group: typeof e.group === 'string' && /^[A-Z]{1,4}$/.test(e.group) ? e.group : '', ids: Array.isArray(e.ids) ? e.ids.filter((x) => typeof x === 'string' && /^[A-Z]{1,4}\d{3,4}$/.test(x)) : [], create: e.create === true }));
+  return { v: 1, start, screens, acct, google, hidden, create, groups, events };
 }
 /** Codici accettati: quelli fissi più i gruppi aggiunti dagli admin. */
 function applyIdPattern(c) {

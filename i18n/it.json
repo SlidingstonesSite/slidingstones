@@ -565,5 +565,19 @@
 "submit.e_already_requested": "Hai già chiesto la pubblicazione di questa pietra.",
 "hist.by": "creata da {u}",
 "acct.complete": "Completa il tuo profilo",
-"acct.complete_d": "Bastano pochi secondi. Il nome utente è pubblico solo se lo scegli tu; nome e contatti li vedono soltanto gli admin."
+"acct.complete_d": "Bastano pochi secondi. Il nome utente è pubblico solo se lo scegli tu; nome e contatti li vedono soltanto gli admin.",
+"nav.events": "Eventi",
+"ev.live": "In corso",
+"ev.soon": "In arrivo",
+"ev.past": "Concluso",
+"ev.range": "dal {a} al {b}",
+"ev.nums": "{n} pietre · {km} percorsi · {c} paesi",
+"ev.none": "Nessuna pietra per questo evento.",
+"ev.none_yet": "Le pietre arriveranno con l'evento.",
+"ev.map": "Vedi le pietre sulla mappa",
+"ev.create": "Crea una pietra per l'evento",
+"ev.lead": "Pietre speciali, iniziative e ricorrenze.",
+"ev.empty": "Per ora nessun evento: torna a trovarci!",
+"cr.reserve_ev": "Prenota un codice «{e}»",
+"cr.err.event_closed": "Questo evento non accetta più prenotazioni."
 }

@@ -565,5 +565,19 @@
 "submit.e_already_requested": "Już poprosiłeś o publikację tego kamienia.",
 "hist.by": "stworzony przez {u}",
 "acct.complete": "Uzupełnij profil",
-"acct.complete_d": "To tylko kilka sekund. Nazwa użytkownika jest publiczna tylko, jeśli tego chcesz; imię i kontakty widzą tylko admini."
+"acct.complete_d": "To tylko kilka sekund. Nazwa użytkownika jest publiczna tylko, jeśli tego chcesz; imię i kontakty widzą tylko admini.",
+"nav.events": "Wydarzenia",
+"ev.live": "Trwa",
+"ev.soon": "Wkrótce",
+"ev.past": "Zakończone",
+"ev.range": "od {a} do {b}",
+"ev.nums": "{n} kamieni · {km} przebyte · {c} krajów",
+"ev.none": "Brak kamieni w tym wydarzeniu.",
+"ev.none_yet": "Kamienie pojawią się z wydarzeniem.",
+"ev.map": "Zobacz kamienie na mapie",
+"ev.create": "Stwórz kamień na wydarzenie",
+"ev.lead": "Wyjątkowe kamienie, akcje i okazje.",
+"ev.empty": "Na razie brak wydarzeń: wróć wkrótce!",
+"cr.reserve_ev": "Zarezerwuj kod „{e}”",
+"cr.err.event_closed": "To wydarzenie nie przyjmuje już rezerwacji."
 }

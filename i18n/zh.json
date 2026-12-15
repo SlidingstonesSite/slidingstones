@@ -565,5 +565,19 @@
 "submit.e_already_requested": "你已申请发布这块石头。",
 "hist.by": "由 {u} 创作",
 "acct.complete": "完善你的资料",
-"acct.complete_d": "只需几秒钟。用户名只有在你选择时才会公开；姓名和联系方式仅管理员可见。"
+"acct.complete_d": "只需几秒钟。用户名只有在你选择时才会公开；姓名和联系方式仅管理员可见。",
+"nav.events": "活动",
+"ev.live": "进行中",
+"ev.soon": "即将开始",
+"ev.past": "已结束",
+"ev.range": "{a} 至 {b}",
+"ev.nums": "{n} 块石头 · 行程 {km} · {c} 个国家",
+"ev.none": "此活动还没有石头。",
+"ev.none_yet": "石头会随活动一起到来。",
+"ev.map": "在地图上查看石头",
+"ev.create": "为活动创作一块石头",
+"ev.lead": "特别的石头、活动与节日。",
+"ev.empty": "暂时没有活动：欢迎稍后再来！",
+"cr.reserve_ev": "预留“{e}”编号",
+"cr.err.event_closed": "此活动已不再接受预留。"
 }

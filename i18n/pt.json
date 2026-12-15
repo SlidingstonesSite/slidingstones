@@ -565,5 +565,19 @@
 "submit.e_already_requested": "Já pediste a publicação desta pedra.",
 "hist.by": "criada por {u}",
 "acct.complete": "Completa o teu perfil",
-"acct.complete_d": "Só demora uns segundos. O nome de utilizador só é público se quiseres; nome e contactos só os admins veem."
+"acct.complete_d": "Só demora uns segundos. O nome de utilizador só é público se quiseres; nome e contactos só os admins veem.",
+"nav.events": "Eventos",
+"ev.live": "A decorrer",
+"ev.soon": "Em breve",
+"ev.past": "Terminado",
+"ev.range": "de {a} a {b}",
+"ev.nums": "{n} pedras · {km} percorridos · {c} países",
+"ev.none": "Nenhuma pedra neste evento.",
+"ev.none_yet": "As pedras chegam com o evento.",
+"ev.map": "Ver as pedras no mapa",
+"ev.create": "Criar uma pedra para o evento",
+"ev.lead": "Pedras especiais, iniciativas e ocasiões.",
+"ev.empty": "Por agora não há eventos: volta em breve!",
+"cr.reserve_ev": "Reservar um código «{e}»",
+"cr.err.event_closed": "Este evento já não aceita reservas."
 }

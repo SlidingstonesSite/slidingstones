@@ -145,6 +145,7 @@ export function renderSummary() {
   const el = $('#summary'); el.replaceChildren(
     h('span', {}, t('summary.count', { n: nf(n), total: nf(total) })),
     h('small', {}, act ? t('summary.filters', { n: act }) : t('summary.nofilter')),
+    ...(app.f.ids?.size && app.f.evName ? [h('small', {}, '📅 ', app.f.evName)] : []),
     ...(app.f.points === 'all' ? [h('small', {}, t('summary.positions', { n: nf(app.list.reduce((a, s) => a + s.stops.length, 0)) }))] : []));
   $('#btn-reset').hidden = !act;
 }

@@ -45,17 +45,24 @@ export function renderCreate(root, o) {
       return;
     }
     const list = h('ul', { class: 'cr-list' }, h('li', { class: 'hint' }, t('acct.loading')));
-    const reserve = h('button', { class: 'btn primary', onclick: async () => {
-      reserve.disabled = true;
-      const j = await A.api('/me/reserve', {});
-      reserve.disabled = false;
+    const doReserve = async (btn, group) => {
+      btn.disabled = true;
+      const j = await A.api('/me/reserve', group ? { group } : {});
+      btn.disabled = false;
       if (!j.ok) return toast(errText(j.error));
       toast('✅ ' + t('cr.reserved', { c: j.code }));
       draw(j.items);
       simCode = j.code; sim?.redraw();
       codesBox.append(followPrompt(j.code));
-    } }, '＋ ', t('cr.reserve'));
-    codesBox.append(list, reserve, h('p', { class: 'hint' }, t('cr.never')));
+    };
+    const reserve = h('button', { class: 'btn primary', onclick: () => doReserve(reserve) }, '＋ ', t('cr.reserve'));
+    // eventi in corso che permettono di prenotare un codice del loro gruppo (es. «Pietre di Natale»)
+    const day = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const evBtns = (o.cfg.events ?? []).filter((e) => e.create && e.group && e.start <= day && day <= e.end && e.group !== c.group).map((e) => {
+      const b = h('button', { class: 'btn primary', onclick: () => doReserve(b, e.group) }, e.icon || '📅', ' ', t('cr.reserve_ev', { e: e.title }));
+      return b;
+    });
+    codesBox.append(list, h('div', { class: 'cr-acts' }, reserve, ...evBtns), h('p', { class: 'hint' }, t('cr.never')));
     const j = await A.api('/me/codes');
     if (!j.ok) { list.replaceChildren(h('li', { class: 'hint' }, errText(j.error))); return; }
     draw(j.items);
@@ -75,7 +82,8 @@ export function renderCreate(root, o) {
             if (r.ok) { if (simCode === x.code) { simCode = ''; sim?.redraw(); } draw(r.items); } else toast(errText(r.error));
           } }, t('cr.cancel'))) : null))
         : [h('li', { class: 'hint' }, t('cr.none'))]));
-      reserve.hidden = act.length + items.filter((x) => x.status === 'requested').length >= c.max;
+      const full = act.length + items.filter((x) => x.status === 'requested').length >= c.max;
+      reserve.hidden = full; for (const b of evBtns) b.hidden = full;
     }
   }
 }

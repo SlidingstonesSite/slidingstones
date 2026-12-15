@@ -55,7 +55,7 @@ export function emptyFilters() {
   return {
     createdFrom: '', createdTo: '', lastFrom: '', lastTo: '',
     stopsMin: '', stopsMax: '', onlyMoved: false, intl: false, kmMin: 0, points: 'last',
-    countries: new Set(), countryMode: 'current', groups: new Set(), tags: new Set(), moves: new Set(),
+    countries: new Set(), countryMode: 'current', groups: new Set(), tags: new Set(), moves: new Set(), ids: new Set(),
   };
 }
 
@@ -70,6 +70,7 @@ export function activeFilterCount(f) {
   if (f.points && f.points !== 'last') n++;
   if (f.countries.size) n++;
   if (f.groups.size) n++;
+  if (f.ids?.size) n++;
   if (f.tags.size) n++;
   if (f.moves?.size) n++;
   return n;
@@ -273,6 +274,7 @@ export function filterStones(stones, f, query = '', ctx = {}) {
     if (f.stopsMin !== '' && s.n < Number(f.stopsMin)) continue;
     if (f.stopsMax !== '' && s.n > Number(f.stopsMax)) continue;
     if (f.groups.size && !f.groups.has(s.g)) continue;
+    if (f.ids?.size && !f.ids.has(s.id)) continue;
     if (f.countries.size) {
       const where = f.countryMode === 'current' ? [s.stops[s.stops.length - 1].cc] : s.cc;
       if (!where.some((c) => f.countries.has(c))) continue;
