@@ -162,6 +162,7 @@ async function queryViews(blob, ort, sess, dim) {
  * Ritorna [{id, score, stop}] per TUTTE le pietre: l'ordine finale lo decide rank(), che usa anche la posizione.
  */
 export async function recognize(blob) {
+  import('./traffic.js').then((t) => t.track('scan')).catch(() => {});   // solo il conteggio: la foto resta qui
   const [{ ort, sess }, db] = await preload();
   const Q = await queryViews(blob, ort, sess, db?.dim ?? 384);
   const res = scoreAll(Q, db);

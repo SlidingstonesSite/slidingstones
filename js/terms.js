@@ -3,7 +3,7 @@ import { h } from './util.js';
 import { t, getLang } from './i18n.js';
 import { INSTAGRAM, EMAIL } from './home.js';
 
-export const TERMS_DATE = '14 dicembre 2026';
+export const TERMS_DATE = '15 dicembre 2026';
 
 const TERMS = [
   ['1. Chi gestisce il sito', [
@@ -55,7 +55,8 @@ const PRIVACY = [
     'Se invii una pietra: la foto, il codice, la posizione e la data che indichi, l’eventuale nota.',
     'Per la sicurezza: un codice ricavato dal tuo indirizzo di rete in modo non reversibile, usato solo per limitare gli abusi; la verifica anti-robot di Cloudflare Turnstile.',
     'Riconoscimento della pietra: il confronto della foto avviene sul tuo dispositivo. Se gli amministratori lo attivano, al nostro server viene inviata solo un’impronta numerica della foto (non la foto, né i suoi dati) per proporre anche pietre già rilasciate ma non ancora sulla mappa; l’impronta non viene conservata.',
-    'Sul tuo dispositivo restano solo le tue preferenze (lingua, tema, unità, guida già vista): non usiamo cookie di profilazione né statistiche di terze parti.',
+    'Statistiche anonime: contiamo quante volte viene aperto il sito e quante scansioni di pietre vengono fatte, distinguendo solo «con account» e «senza account». Per contare i visitatori diversi usiamo un codice casuale salvato sul tuo dispositivo (o il tuo account, se hai fatto l’accesso), conservato da noi solo in forma non reversibile e solo per fare i conteggi; i dettagli giornalieri vengono cancellati dopo 400 giorni. Nessun servizio esterno, nessuna profilazione. Se il tuo browser chiede di non essere tracciato (Global Privacy Control o Do Not Track) non contiamo nulla.',
+    'Sul tuo dispositivo restano solo le tue preferenze (lingua, tema, unità, guida già vista) e il codice casuale delle statistiche: non usiamo cookie di profilazione né statistiche di terze parti.',
     'Se crei un account: accedi con Google, ma di Google non conserviamo email, nome né foto; conserviamo solo un codice ricavato in modo non reversibile dal tuo identificativo Google, per riconoscerti agli accessi successivi. Poi solo ciò che scegli di inserire: nome utente, nome e cognome e contatti (quando richiesti dagli amministratori), il consenso a mostrare il nome utente e la data di creazione. Sul tuo dispositivo resta un codice di accesso casuale, valido al massimo 60 giorni, che viene cancellato quando esci.',
     'Se voti in un sondaggio: le tue scelte, senza nome. Per evitare il doppio voto conserviamo solo un codice ricavato in modo non reversibile dal tuo account oppure da un codice casuale salvato sul tuo dispositivo; il codice di rete usato contro gli abusi viene cancellato dopo 30 giorni.',
     'Se segui delle pietre: l’elenco dei codici che segui. Se attivi le notifiche su Telegram: l’identificativo della chat con il nostro bot, usato solo per mandarti gli avvisi (codice della pietra, località e data della nuova tappa, mai la foto). Puoi scollegare il bot in ogni momento dal sito o scrivendo /stop al bot.',

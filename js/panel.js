@@ -4,6 +4,7 @@ import { isHidden } from './hidden.js';
 import { SORTS, flag, activeFilterCount, emptyFilters, photoIndex, smallImg } from './core.js';
 import { CONFIG } from './config.js';
 import { getCfg } from './nav.js';
+import { photosOn, setShowPhotos } from './map.js';
 
 let app, hooks;
 
@@ -21,6 +22,7 @@ export function initPanel(appState, hs) {
   on('#f-csearch', 'input', debounce(buildCountries, 120));
   on('#sort', 'change', (e) => { app.sort = e.target.value; app.userSort = true; hooks.update({}); });
   on('#trails', 'change', (e) => { app.trails = e.target.value; hooks.update({}); });
+  { const sel = document.querySelector('#map-photos'); if (sel) { sel.value = photosOn() ? 'yes' : 'no'; sel.addEventListener('change', () => setShowPhotos(sel.value === 'yes')); } }
   on('#btn-reset', 'click', () => { app.f = emptyFilters(); app.q = ''; $('#q').value = ''; syncInputs(); hooks.update({ fit: true }); });
   on('#btn-sel-all', 'click', () => { app.list.slice(0, CONFIG.MAX_TRAILS).forEach((s) => app.selected.add(s.id)); hooks.update({}); });
   on('#btn-sel-none', 'click', () => { app.selected.clear(); hooks.update({}); });

@@ -175,6 +175,7 @@ function adminBox(me, redraw) {
       h('div', { class: 'acct-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => { sessionStorage.removeItem('adminlink'); redraw(); } }, 'Annulla'), btn), msg);
   }
   if (!me.admin) return null;
+  import('./traffic.js').then((x) => x.markAdmin());   // gli admin non entrano nelle statistiche
   const btn = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
     btn.disabled = true; msg.textContent = '…';
     const j = await A.api('/me/admin-door', {});

@@ -627,5 +627,8 @@
 "home.prev": "Photo précédente",
 "home.next": "Photo suivante",
 "ed.undo": "Annuler",
-"acct.err.rate_new": "Trop de nouveaux comptes ont été créés depuis cette connexion aujourd'hui. Réessaie demain ou depuis un autre réseau."
+"acct.err.rate_new": "Trop de nouveaux comptes ont été créés depuis cette connexion aujourd'hui. Réessaie demain ou depuis un autre réseau.",
+"view.photos": "Photos sur la carte",
+"view.photos_yes": "Oui, photos des pierres",
+"view.photos_no": "Non, seulement combien"
 }

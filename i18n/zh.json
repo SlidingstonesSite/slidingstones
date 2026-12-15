@@ -627,5 +627,8 @@
 "home.prev": "上一张",
 "home.next": "下一张",
 "ed.undo": "撤销",
-"acct.err.rate_new": "今天通过此网络创建的新账户过多。请明天再试或换一个网络。"
+"acct.err.rate_new": "今天通过此网络创建的新账户过多。请明天再试或换一个网络。",
+"view.photos": "地图上的照片",
+"view.photos_yes": "是，显示石头照片",
+"view.photos_no": "否，只显示数量"
 }

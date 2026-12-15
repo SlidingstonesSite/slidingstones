@@ -627,5 +627,8 @@
 "home.prev": "Foto precedente",
 "home.next": "Foto successiva",
 "ed.undo": "Annulla",
-"acct.err.rate_new": "Da questa connessione sono stati creati troppi account nuovi oggi. Riprova domani o da un'altra rete."
+"acct.err.rate_new": "Da questa connessione sono stati creati troppi account nuovi oggi. Riprova domani o da un'altra rete.",
+"view.photos": "Foto sulla mappa",
+"view.photos_yes": "Sì, foto delle pietre",
+"view.photos_no": "No, solo quante sono"
 }

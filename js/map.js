@@ -12,7 +12,11 @@ export const MOVE_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac
 export const moveColor = (m) => MOVE_COLORS[moveBucket(m)];
 export const moveLabel = (b) => (b >= MAX_MOVE_BUCKET ? `${b}+` : String(b));
 
-const PHOTO_MAX = 24;          // se nella vista ci sono al massimo N pietre singole, mostro le foto
+const PHOTO_MAX = 80;          // con «Foto sulla mappa»: foto delle pietre singole in vista (oltre N, per leggerezza, anelli)
+let showPhotos = localStorage.getItem('map.photos') !== 'no';
+export const photosOn = () => showPhotos;
+/** Filtro «Foto sulla mappa»: sì = foto delle pietre singole, no = anello con «1». I gruppi mostrano sempre quante sono. */
+export function setShowPhotos(on) { showPhotos = !!on; localStorage.setItem('map.photos', on ? 'yes' : 'no'); refreshPhotoMode(); }
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** Ciambella SVG: un arco per ogni numero di spostamenti, proporzionale a quante pietre lo hanno. */
@@ -33,11 +37,13 @@ export function donutSvg(counts, size, label) {
 
 /* Con «tutti gli spostamenti» ogni tappa è un segnaposto (stop = indice della tappa): il colore resta quello
    degli spostamenti della pietra, il numero diventa quello della tappa e le tappe passate sono più piccole. */
+/* Pietra singola: come i gruppi (anello colorato in base agli spostamenti) con dentro «1». Niente numero di spostamenti. */
 function dotIcon(s, sel, stop = null) {
-  const col = moveColor(s.moves), old = stop !== null && stop < s.stops.length - 1, sz = old ? 20 : 26;
+  const old = stop !== null && stop < s.stops.length - 1, sz = old ? 26 : 32;
+  const counts = new Array(MAX_MOVE_BUCKET + 1).fill(0); counts[moveBucket(s.moves)] = 1;
   return L.divIcon({
     className: '', iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2],
-    html: `<span class="stone-pin${sel ? ' sel' : ''}${old ? ' old' : ''}" style="--c:${col}${sel ? ';--s:' + colorFor(s.id) : ''}">${stop === null ? s.moves : stop + 1}</span>`,
+    html: `<span class="stone-ring${sel ? ' sel' : ''}${old ? ' old' : ''}"${sel ? ` style="--s:${colorFor(s.id)}"` : ''}>${donutSvg(counts, sz, '1')}</span>`,
   });
 }
 function photoIcon(s, sel, stop = null) {
@@ -46,7 +52,7 @@ function photoIcon(s, sel, stop = null) {
   if (!src) return dotIcon(s, sel, stop);
   return L.divIcon({
     className: '', iconSize: [54, 54], iconAnchor: [27, 27],
-    html: `<span class="stone-photo${sel ? ' sel' : ''}" style="--c:${moveColor(s.moves)}${sel ? ';--s:' + colorFor(s.id) : ''}"><i class="ph"><img src="${esc(src)}" alt="" decoding="async" referrerpolicy="no-referrer"${style}></i><b>${stop === null ? s.moves : stop + 1}</b></span>`,
+    html: `<span class="stone-photo${sel ? ' sel' : ''}" style="--c:${moveColor(s.moves)}${sel ? ';--s:' + colorFor(s.id) : ''}"><i class="ph"><img src="${esc(src)}" alt="" decoding="async" referrerpolicy="no-referrer"${style}></i></span>`,
   });
 }
 const pointOf = (s, mode) => (mode === 'first' ? s.stops[0] : s.stops.at(-1));
@@ -117,7 +123,7 @@ function refreshPhotoMode() {
   if (!map || !map.hasLayer(cluster)) return;
   const b = map.getBounds().pad(0.05), singles = [];
   cluster._featureGroup?.eachLayer((l) => { if (!l.getChildCount && l.options?.stone && b.contains(l.getLatLng())) singles.push(l); });
-  const photo = singles.length <= PHOTO_MAX && map.getZoom() >= 8;
+  const photo = showPhotos && singles.length <= PHOTO_MAX;
   const want = new Set(photo ? singles : []);
   for (const m of allMarkers) {
     const mode = want.has(m) ? 'photo' : 'dot', s = m.options.stone, st = m.options.stop ?? null;

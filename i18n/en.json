@@ -627,5 +627,8 @@
 "home.prev": "Previous photo",
 "home.next": "Next photo",
 "ed.undo": "Undo",
-"acct.err.rate_new": "Too many new accounts were created from this connection today. Try again tomorrow or from another network."
+"acct.err.rate_new": "Too many new accounts were created from this connection today. Try again tomorrow or from another network.",
+"view.photos": "Photos on the map",
+"view.photos_yes": "Yes, stone photos",
+"view.photos_no": "No, just how many"
 }

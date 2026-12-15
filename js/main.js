@@ -8,6 +8,7 @@ import { openHistory, closeHistory, isOpen, initLightbox, setPlaceNamer } from '
 import { startGuide, shouldAutoStart } from './guide.js';
 import * as N from './nav.js';
 import { onAuth, isSignedIn, getMe, loadMe } from './auth.js';
+import { trackVisit, markAdmin } from './traffic.js';
 import { setFollowHooks } from './follows.js';
 import { renderHome } from './home.js';
 import { renderTerms } from './terms.js';
@@ -292,7 +293,9 @@ async function init() {
     found: CONFIG.WORKER_URL ? async (id) => (await import('./submit.js')).openSubmit(app, { id }) : null });
   initSheet(); initPanels(); initMenu(); initLightbox();
   N.initNav({ go });
-  if (isSignedIn() && !getMe()) loadMe().then((m) => { if (m) N.render(); }).catch(() => {});   // nome utente nel pulsante Account
+  if (isSignedIn() && !getMe()) loadMe().then((m) => { if (m) { N.render(); if (m.admin) markAdmin(); } }).catch(() => {});   // nome utente nel pulsante Account
+  else if (getMe()?.admin) markAdmin();
+  trackVisit();
   setFollowHooks({ acctOn: () => N.acctOn(), go: (v, o) => { app.accountNotice = o?.notice || ''; go(v); } });
   $('#q').addEventListener('input', debounce((e) => { app.q = e.target.value; if (!app.q.trim()) app.userSort = false; update({ fit: true }); }, 200));
   onLangChange(() => { fillLangSelect(); rebuildLabels(); update({ keepList: true }); N.render(); if (app.view === 'home') drawHome(); else if (app.view === 'terms') renderTerms($('#terms')); else if (app.view === 'account') drawAccount(); else if (app.view === 'records') drawRecords(); else if (app.view === 'create') drawCreate(); else if (app.view === 'events') drawEvents(); else if (app.view === 'polls') drawPolls(); });

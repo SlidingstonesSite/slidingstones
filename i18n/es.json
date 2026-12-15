@@ -627,5 +627,8 @@
 "home.prev": "Foto anterior",
 "home.next": "Foto siguiente",
 "ed.undo": "Deshacer",
-"acct.err.rate_new": "Hoy se han creado demasiadas cuentas nuevas desde esta conexión. Vuelve a intentarlo mañana o desde otra red."
+"acct.err.rate_new": "Hoy se han creado demasiadas cuentas nuevas desde esta conexión. Vuelve a intentarlo mañana o desde otra red.",
+"view.photos": "Fotos en el mapa",
+"view.photos_yes": "Sí, fotos de las piedras",
+"view.photos_no": "No, solo cuántas hay"
 }
