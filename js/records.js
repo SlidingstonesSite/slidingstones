@@ -36,15 +36,18 @@ export function computeRecords(stones, placeOf = () => '') {
     }
     return best;
   }), (x) => x.v);
-  // 6. viaggio più veloce tra due paesi (km al giorno; stesso giorno = 1 giorno)
-  R.fast = top(stones.flatMap((s) => s.stops.slice(1).map((p, k) => {
-    const a = s.stops[k];
-    if (!a.cc || !p.cc || a.cc === p.cc) return null;
-    const g = days(a.d, p.d);
-    if (!(g >= 0)) return null;
-    const km = p.km || haversineKm(a.lat, a.lon, p.lat, p.lon);
-    return { s, i: photoIndex(s, k + 1), at: k + 1, from: a, to: p, d: Math.max(1, g), km, v: km / Math.max(1, g) };
-  })), (x) => x.v);
+  // 6. ritrovata subito: meno giorni tra il rilascio e il primo ritrovamento (a parità, il primo salto più lungo)
+  R.quick = stones.map((s) => {
+    if (s.stops.length < 2) return null;
+    const g = days(s.stops[0].d, s.stops[1].d);
+    return g >= 0 ? { s, i: photoIndex(s, 1), v: g, km: s.stops[1].km || haversineKm(s.stops[0].lat, s.stops[0].lon, s.stops[1].lat, s.stops[1].lon) } : null;
+  }).filter(Boolean).sort((a, b) => a.v - b.v || b.km - a.km).slice(0, TOP);
+  // 6b. in viaggio da più tempo: giorni tra il primo e l'ultimo ritrovamento
+  R.long = top(stones.map((s) => {
+    if (s.stops.length < 2) return null;
+    const g = days(s.stops[0].d, s.stops.at(-1).d);
+    return g > 0 ? { ...withPhoto(s), v: g } : null;
+  }), (x) => x.v);
   // 7. città con più ritrovamenti (tappe dopo la prima)
   const byCity = new Map();
   for (const s of stones) s.stops.forEach((p, i) => {
@@ -78,7 +81,8 @@ export function renderRecords(root, app, { openStone, placeOf = () => '' }) {
     ['countries', '🌍', (x) => t('rec.n_countries', { n: nf(x.v) }), (x) => x.extra.map(flag).join(' ')],
     ['far', '🧭', (x) => fmtDist(x.v, 0), (x) => `${where(x.s.stops[0])} → ${where(x.s.stops[x.at])}`],
     ['still', '🛋️', (x) => t('rec.n_days', { n: nf(x.v) }), (x) => `${where(x.s.stops[x.at])} · ${fmtDate(x.s.stops[x.at].d)} → ${fmtDate(x.s.stops[x.at + 1].d)}`],
-    ['fast', '⚡', (x) => t('rec.per_day', { v: fmtDist(x.v, 0) }), (x) => `${where(x.from)} → ${where(x.to)} · ${t('rec.in_days', { n: nf(x.d), km: fmtDist(x.km, 0) })}`],
+    ['quick', '⚡', (x) => (x.v ? t('rec.after_days', { n: nf(x.v) }) : t('rec.same_day')), (x) => `${where(x.s.stops[0])} → ${where(x.s.stops[1])}`],
+    ['long', '⏳', (x) => t('rec.n_road', { n: nf(x.v) }), (x) => `${fmtDate(x.s.stops[0].d)} → ${fmtDate(x.s.stops.at(-1).d)}`],
     ['city', '🏙️', (x) => t('rec.n_finds', { n: nf(x.v) }), (x) => `${flag(x.stop.cc)} ${x.label}`, (x) => `${flag(x.stop.cc)} ${x.label}`],
     ['country', '🏳️', (x) => t('rec.n_stones', { n: nf(x.v) }), () => '', (x) => `${flag(x.cc)} ${countryName(x.cc)}`],
   ];

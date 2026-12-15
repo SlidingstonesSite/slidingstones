@@ -10,6 +10,8 @@ let me = null;
 const listeners = new Set();
 
 export const isSignedIn = () => !!tok;
+/** Intestazione per le chiamate dirette al Worker (es. invio con foto). */
+export const authHeader = () => (tok ? { authorization: 'Bearer ' + tok } : {});
 export const getMe = () => me;
 export const onAuth = (fn) => listeners.add(fn);
 function setTok(v, m = null) {

@@ -8,14 +8,16 @@ import { t } from './i18n.js';
 import { CONFIG } from './config.js';
 import { isSignedIn } from './auth.js';
 
-export const VIEWS = ['home', 'map', 'stats', 'records', 'terms', 'account'];
-const SCREENS = ['home', 'map', 'stats', 'records'];
-const ICON = { home: '🏠', map: '🗺️', stats: '📊', records: '🏆', terms: '📜', account: '👤' };
-const LABEL = { home: 'nav.home', map: 'nav.map', stats: 'nav.stats', records: 'nav.records', terms: 'nav.terms', account: 'nav.account' };
+export const VIEWS = ['home', 'map', 'stats', 'records', 'create', 'terms', 'account'];
+const SCREENS = ['home', 'map', 'stats', 'records', 'create'];
+const ICON = { home: '🏠', map: '🗺️', stats: '📊', records: '🏆', create: '🎨', terms: '📜', account: '👤' };
+const LABEL = { home: 'nav.home', map: 'nav.map', stats: 'nav.stats', records: 'nav.records', create: 'nav.create', terms: 'nav.terms', account: 'nav.account' };
 const ASK = ['off', 'optional', 'required'];
 const ACCT0 = { on: false, username: 'optional', names: 'off', contacts: true, delStones: false };
 const HID0 = { code: false, photo: false };   // pietre nascoste: riconosciute dal codice / dalla foto (lo decide l'admin)
-const DEFAULT = { v: 1, start: 'home', screens: { home: 'all', map: 'all', stats: 'all', records: 'all' }, acct: ACCT0, google: '', hidden: HID0 };
+const CREATE0 = { a: false, b: false, c: false, group: 'SU', days: 30, max: 3 };
+const DEFAULT = { v: 1, start: 'home', screens: { home: 'all', map: 'all', stats: 'all', records: 'all', create: 'hidden' }, acct: ACCT0, google: '', hidden: HID0, create: CREATE0, groups: [] };
+const BASE_ID = CONFIG.ID_PATTERN;
 const KEY = 'siteCfg.v1';
 
 let cfg = load(), current = null, onGo = () => {};
@@ -24,7 +26,7 @@ const trail = [];          // schermate visitate, per il pulsante «Indietro»
 function valid(c) {
   if (!c || typeof c !== 'object' || !c.screens || typeof c.screens !== 'object') return null;
   const screens = {};
-  for (const v of SCREENS) screens[v] = ['hidden', 'account'].includes(c.screens[v]) ? c.screens[v] : 'all';
+  for (const v of SCREENS) screens[v] = ['hidden', 'account', 'all'].includes(c.screens[v]) ? c.screens[v] : v === 'create' ? 'hidden' : 'all';
   if (!Object.values(screens).includes('all')) return null;
   const start = SCREENS.includes(c.start) && screens[c.start] === 'all' ? c.start : Object.keys(screens).find((v) => screens[v] === 'all');
   const x = c.acct && typeof c.acct === 'object' ? c.acct : {};
@@ -34,9 +36,19 @@ function valid(c) {
   if (!acct.on || !google) { acct.on = false; for (const v in screens) if (screens[v] === 'account') screens[v] = 'hidden'; }
   const hd = c.hidden && typeof c.hidden === 'object' ? c.hidden : {};
   const hidden = { code: hd.code === true, photo: hd.photo === true };
-  return { v: 1, start, screens, acct, google, hidden };
+  const cr = c.create && typeof c.create === 'object' ? c.create : {};
+  const create = { a: cr.a === true, b: cr.b === true, c: cr.c === true, group: /^[A-Z]{1,4}$/.test(cr.group) ? cr.group : 'SU',
+    days: Number.isInteger(cr.days) ? cr.days : 30, max: Number.isInteger(cr.max) ? cr.max : 3 };
+  const groups = (Array.isArray(c.groups) ? c.groups : []).filter((g) => g && /^[A-Z]{1,4}$/.test(g.p) && typeof g.name === 'string' && /^#[0-9a-f]{6}$/i.test(g.color))
+    .slice(0, 12).map((g) => ({ p: g.p, name: g.name.slice(0, 40), color: g.color }));
+  return { v: 1, start, screens, acct, google, hidden, create, groups };
 }
-function load() { try { return valid(JSON.parse(localStorage.getItem(KEY))) ?? DEFAULT; } catch { return DEFAULT; } }
+/** Codici accettati: quelli fissi più i gruppi aggiunti dagli admin. */
+function applyIdPattern(c) {
+  const extra = [...new Set([...c.groups.map((g) => g.p), c.create.group])].filter((p) => /^[A-Z]{1,4}$/.test(p));
+  CONFIG.ID_PATTERN = extra.length ? `${BASE_ID}|^(${extra.join('|')})\\d{3,4}$` : BASE_ID;
+}
+function load() { let c; try { c = valid(JSON.parse(localStorage.getItem(KEY))) ?? DEFAULT; } catch { c = DEFAULT; } applyIdPattern(c); return c; }
 
 /** Le impostazioni più recenti (al massimo ~3 s di attesa; altrimenti restano quelle dell'ultima visita). */
 export async function refreshCfg() {
@@ -47,8 +59,9 @@ export async function refreshCfg() {
     clearTimeout(tm);
     const j = await r.json();
     const c = valid(j?.cfg && { ...j.cfg, google: j.google });
-    if (c) { cfg = c; localStorage.setItem(KEY, JSON.stringify(c)); }
+    if (c) { cfg = c; applyIdPattern(c); localStorage.setItem(KEY, JSON.stringify(c)); }
     if (j?.tagfix && typeof j.tagfix === 'object' && !Array.isArray(j.tagfix)) tagFix = j.tagfix;
+    if (j?.credits && typeof j.credits === 'object' && !Array.isArray(j.credits)) credits = j.credits;
   } catch { /* offline o Worker lento: si usa l'ultima configurazione nota */ }
   render();
   return cfg;
@@ -58,6 +71,9 @@ export const getCfg = () => cfg;
 let tagFix = {};
 /** Correzioni manuali delle caratteristiche decise dagli admin: { ID: { a: [aggiunte], d: [tolte] } }. */
 export const getTagFix = () => tagFix;
+let credits = {};
+/** Nome utente di chi ha creato la pietra, se l'ha permesso e un admin l'ha deciso: { ID: username }. */
+export const creditOf = (id) => { const u = credits[id]; return typeof u === 'string' && /^[a-z0-9._]{3,20}$/.test(u) ? u : null; };
 export const acctOn = () => cfg.acct.on;
 /** Schermata riservata a chi ha un account, ma non si è ancora fatto l'accesso. */
 export const locked = (v) => cfg.screens[v] === 'account' && !isSignedIn();

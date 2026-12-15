@@ -79,6 +79,8 @@ const drawHome = () => renderHome($('#home'), app, { go, openStone: (id) => open
   onFound: CONFIG.WORKER_URL ? async () => (await import('./submit.js')).openSubmit(app) : null });
 
 const placeOfStop = (st) => C.placeName(app.places, st, app.placeNames, getLang());
+const drawCreate = () => import('./create.js').then((m) => m.renderCreate($('#create'), {
+  cfg: N.getCfg(), go, request: async (id) => (await import('./submit.js')).openSubmit(app, { id, create: true }) }));
 const drawRecords = () => import('./records.js').then((m) => m.renderRecords($('#records'), app, { openStone: (id) => openOnMap(id), placeOf: placeOfStop }));
 
 /** Schermata Account; dopo l'accesso torna alla schermata riservata che si voleva aprire. */
@@ -96,7 +98,7 @@ function setView(v) {
   if (v !== 'account' && !notice) { app.afterLogin = null; app.accountNotice = ''; }
   const was = app.view;
   app.view = v; $('#app').dataset.view = v; document.body.dataset.view = v;
-  for (const id of ['home', 'stats', 'records', 'terms', 'account']) $('#' + id).hidden = v !== id;
+  for (const id of ['home', 'stats', 'records', 'create', 'terms', 'account']) $('#' + id).hidden = v !== id;
   N.setCurrent(v);
   if (v !== 'map') closeHistory();
   if (v === 'stats') { drawStats(); $('#stats').scrollTop = 0; }
@@ -104,6 +106,7 @@ function setView(v) {
   else if (v === 'terms') renderTerms($('#terms'));
   else if (v === 'account') { drawAccount(); $('#account').scrollTop = 0; }
   else if (v === 'records') drawRecords();
+  else if (v === 'create') { drawCreate(); $('#create').scrollTop = 0; }
   else {
     setTimeout(() => { M.invalidate(); update({ fit: !app.mapShown }); app.mapShown = true; }, 60);
     if (shouldAutoStart() && !app.guided) { app.guided = true; setTimeout(startGuide, 900); }
@@ -283,12 +286,13 @@ async function init() {
   N.initNav({ go });
   setFollowHooks({ acctOn: () => N.acctOn(), go: (v, o) => { app.accountNotice = o?.notice || ''; go(v); } });
   $('#q').addEventListener('input', debounce((e) => { app.q = e.target.value; if (!app.q.trim()) app.userSort = false; update({ fit: true }); }, 200));
-  onLangChange(() => { fillLangSelect(); rebuildLabels(); update({ keepList: true }); N.render(); if (app.view === 'home') drawHome(); else if (app.view === 'terms') renderTerms($('#terms')); else if (app.view === 'account') drawAccount(); else if (app.view === 'records') drawRecords(); });
+  onLangChange(() => { fillLangSelect(); rebuildLabels(); update({ keepList: true }); N.render(); if (app.view === 'home') drawHome(); else if (app.view === 'terms') renderTerms($('#terms')); else if (app.view === 'account') drawAccount(); else if (app.view === 'records') drawRecords(); else if (app.view === 'create') drawCreate(); });
   onAuth(() => {
     N.render();
     if (app.view === 'account' && isSignedIn() && app.afterLogin && N.allowed(app.afterLogin)) { const v = app.afterLogin; app.afterLogin = null; go(v); }
     else if (app.view === 'account') drawAccount();
     else if (!N.allowed(app.view)) go(N.startView());
+    else if (app.view === 'create') drawCreate();
   });
   window.addEventListener('hashchange', route);
   await cfgP;

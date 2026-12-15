@@ -113,18 +113,21 @@
     <div id="legend" class="legend" role="group" data-i18n-attr="aria-label:legend.title"></div>
     <div class="map-brand" aria-hidden="true">SlidingStones</div>
     <div class="map-tools">
-      <button id="btn-journey" class="btn jr-btn" type="button" data-i18n-attr="title:quick.journey"><span class="jr-ico" aria-hidden="true">▶</span><span class="lbl" data-i18n="quick.journey">Viaggio animato</span></button>
       <button id="btn-photo-search-2" class="btn icon fab-s" data-i18n-attr="title:ps.btn;aria-label:ps.btn"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg></button>
       <button id="btn-locate" class="btn icon fab-s" data-i18n-attr="title:map.locate;aria-label:map.locate"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 2v3M12 19v3M2 12h3M19 12h3M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/></svg></button>
       <button id="btn-fit" class="btn icon fab-s" data-i18n-attr="title:map.fit;aria-label:map.fit"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
-    <button id="btn-add" class="fab" hidden><span aria-hidden="true" class="plus">＋</span><span class="lbl" data-i18n="nav.add">Aggiungi una pietra</span></button>
+    <div class="fab-row">
+      <button id="btn-journey" class="btn jr-btn" data-i18n-attr="title:quick.journey;aria-label:quick.journey" type="button"><span class="jr-ico" aria-hidden="true">▶</span><span class="lbl" data-i18n="quick.journey">Viaggio animato</span></button>
+      <button id="btn-add" class="fab" hidden><span aria-hidden="true" class="plus">＋</span><span class="lbl" data-i18n="nav.add">Aggiungi una pietra</span></button>
+    </div>
     <div id="sel-bar" class="selbar" hidden></div>
   </section>
 
   <section id="home" class="page" hidden data-i18n-attr="aria-label:nav.home" aria-label="Introduzione"></section>
   <section id="stats" hidden aria-label="Statistiche"></section>
   <section id="records" class="page" hidden data-i18n-attr="aria-label:nav.records" aria-label="Records"></section>
+  <section id="create" class="page" hidden data-i18n-attr="aria-label:nav.create" aria-label="Crea la tua pietra"></section>
   <section id="terms" class="page" hidden data-i18n-attr="aria-label:nav.terms" aria-label="Termini e privacy"></section>
   <section id="account" class="page" hidden data-i18n-attr="aria-label:nav.account" aria-label="Account"></section>
 

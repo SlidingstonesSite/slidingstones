@@ -13,7 +13,7 @@ test('filtro viaggi internazionali', () => {
   assert.deepEqual(filterStones(S, f).list.map((s) => s.id), ['ST001']);
 });
 
-test('records: km, tappe, paesi, riposo, viaggio veloce, città', async () => {
+test('records: km, tappe, paesi, riposo, ritrovata subito, in viaggio da più tempo, città', async () => {
   globalThis.localStorage ??= { getItem: () => null, setItem: () => {} };
   globalThis.matchMedia ??= () => ({ matches: false });
   const { computeRecords } = await import('../js/records.js');
@@ -22,7 +22,9 @@ test('records: km, tappe, paesi, riposo, viaggio veloce, città', async () => {
   assert.equal(R.stops[0].s.id, 'ST002');
   assert.equal(R.countries[0].v, 2);
   assert.equal(R.still[0].s.id, 'ST002'); assert.equal(R.still[0].v, 365);
-  assert.equal(R.fast.length, 1); assert.equal(R.fast[0].d, 2); assert.equal(R.fast[0].v, 320);
+  assert.equal(R.quick[0].s.id, 'ST001'); assert.equal(R.quick[0].v, 2);
+  assert.equal(R.long[0].s.id, 'ST002'); assert.equal(R.long[0].v, 396);
+  assert.equal(R.fast, undefined);
   assert.equal(R.city[0].label, 'Milano'); assert.equal(R.city[0].v, 2);
   assert.equal(R.country.length, 2); assert.equal(R.country[0].v, 1);
   assert.ok(R.far[0].v > 600);

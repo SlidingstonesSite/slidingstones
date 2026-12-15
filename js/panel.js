@@ -3,6 +3,7 @@ import { t, nf, fmtDate, fmtDist, countryName, getLang } from './i18n.js';
 import { isHidden } from './hidden.js';
 import { SORTS, flag, activeFilterCount, emptyFilters, photoIndex, smallImg } from './core.js';
 import { CONFIG } from './config.js';
+import { getCfg } from './nav.js';
 
 let app, hooks;
 
@@ -43,7 +44,9 @@ export const refreshSortOptions = buildSort;
 function buildGroups() {
   const box = $('#f-groups'); box.replaceChildren();
   for (const [g, n] of Object.entries(app.meta.groups)) {
-    const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': app.f.groups.has(g) }, `${g} · ${n}`);
+    const gi = getCfg().groups.find((x) => x.p === String(g).toUpperCase());
+    const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': app.f.groups.has(g), title: gi ? `${gi.name} (${g})` : null },
+      gi ? h('span', { class: 'g-dot', style: { background: gi.color }, 'aria-hidden': 'true' }) : null, gi ? `${gi.name} · ${n}` : `${g} · ${n}`);
     b.addEventListener('click', () => {
       app.f.groups.has(g) ? app.f.groups.delete(g) : app.f.groups.add(g);
       b.setAttribute('aria-pressed', app.f.groups.has(g)); hooks.update({ fit: true });

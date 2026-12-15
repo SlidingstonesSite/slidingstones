@@ -3,6 +3,7 @@ import { t, nf, fmtDate, fmtDist, countryName, onLangChange } from './i18n.js';
 import { flag, stopLegInfo } from './core.js';
 import * as M from './map.js';
 import { followButton } from './follows.js';
+import { creditOf } from './nav.js';
 
 let stone = null, idx = 0, timer = null, onClose = () => {};
 const root = () => $('#history');
@@ -79,6 +80,7 @@ function render() {
       hero,
       h('div', { class: 'kpis' }, kpi(nf(s.n), t('history.k_stops')), kpi(nf(s.moves), t('history.k_moves')), kpi(fmtDist(s.km), t('history.k_km')),
         kpi(s.days ? nf(s.days) : '–', t('history.k_days')), kpi(nf(s.cc.length), t('history.k_countries')), kpi(s.moves ? fmtDist(s.km / s.moves) : '–', t('history.k_avg'))),
+      creditOf(s.id) ? h('p', { class: 'h-by' }, '🎨 ', t('hist.by', { u: '@' + creditOf(s.id) })) : null,
       h('p', { class: 'hint' }, countries),
       s.stops.length > 1 && h('div', { class: 'timeline' },
         h('button', { class: 'btn icon', 'aria-label': timer ? t('history.pause') : t('history.play'), onclick: play }, timer ? '⏸' : '▶'),

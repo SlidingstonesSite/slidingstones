@@ -12,14 +12,15 @@ import { flag } from './core.js';
 import { geocode } from './geocode.js';
 import { followPrompt } from './follows.js';
 import { isHidden, matchHidden } from './hidden.js';
+import { authHeader, getMe, isSignedIn } from './auth.js';
 
 const CONSENT_VERSION = '2026-12-v1';
 const L = window.L;
 const MAX_UPLOAD = 1_700_000;
 
-export async function openSubmit(app, { file = null, id = '' } = {}) {
+export async function openSubmit(app, { file = null, id = '', create = false } = {}) {
   const root = $('#submit-root');
-  const st = { step: 1, photo: null, id: String(id || '').toUpperCase(), hid: [], lat: null, lon: null, gps: null, consent: false, token: '', busy: false, matches: null, recogErr: false, place: '', picked: false, day: '', note: '' };
+  const st = { step: 1, photo: null, id: String(id || '').toUpperCase(), hid: [], lat: null, lon: null, gps: null, consent: false, token: '', busy: false, matches: null, recogErr: false, place: '', picked: false, day: '', note: '', create: !!create && isSignedIn(), showName: false };
   const localToday = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   let pickMap = null, pickMarker = null, widgetId = null, recogP = null;
   const edRoot = h('div', { class: 'sub-editor' });
@@ -49,7 +50,7 @@ export async function openSubmit(app, { file = null, id = '' } = {}) {
       startRecognition();
       go(2);
     } else if (st.step === 2) {
-      st.id = $('#sub-id').value.trim().toUpperCase();
+      if (!st.create) st.id = $('#sub-id').value.trim().toUpperCase();
       if (!ID_OK(st.id, CONFIG.ID_PATTERN)) { $('#sub-id').focus(); return void (err.textContent = t('submit.err_id')); }
       if (st.lat === null || st.lon === null) return void (err.textContent = t('submit.err_pos'));
       const np = noteProblem(st.note); if (np) { $('#sub-note')?.focus(); return void (err.textContent = t('submit.note_' + np, { n: NOTE_MAX })); }
@@ -141,6 +142,7 @@ export async function openSubmit(app, { file = null, id = '' } = {}) {
   const matchBox = h('div', { class: 'matches', 'aria-live': 'polite' });
   function renderMatches() {
     const idIn = $('#sub-id');
+    if (st.create) return void matchBox.replaceChildren(h('p', { class: 'hint ok' }, '🎨 ', t('submit.create_info')));
     if (st.matches === null) {
       matchBox.replaceChildren(h('div', { class: 'm-wait' }, h('span', { class: 'spin sm', 'aria-hidden': 'true' }), t('submit.recog_wait')));
       return;
@@ -174,6 +176,7 @@ export async function openSubmit(app, { file = null, id = '' } = {}) {
   function renderDetails() {
     const idIn = h('input', { id: 'sub-id', type: 'text', maxlength: 8, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: 'ST123', value: st.id, class: 'big-input' });
     const info = h('p', { class: 'hint', id: 'sub-id-info' });
+    if (st.create) { idIn.readOnly = true; idIn.classList.add('ro'); }
     idIn.addEventListener('input', () => {
       const id = idIn.value.trim().toUpperCase(), s = app.byId.get(id);
       st.id = id;
@@ -268,18 +271,27 @@ export async function openSubmit(app, { file = null, id = '' } = {}) {
     const chk = h('input', { type: 'checkbox', id: 'sub-consent', checked: st.consent });
     chk.addEventListener('change', () => { st.consent = chk.checked; });
     const ts = h('div', { id: 'ts-box' });
+    const me = st.create ? getMe() : null;
+    let nameBox = null;
+    if (me?.username) {
+      const nc = h('input', { type: 'checkbox', id: 'sub-showname', checked: st.showName });
+      nc.addEventListener('change', () => { st.showName = nc.checked; });
+      nameBox = h('div', { class: 'consent' }, h('label', { class: 'check' }, nc, h('span', {}, t('submit.show_name', { u: '@' + me.username }))),
+        me.show_username ? null : h('p', { class: 'hint' }, t('submit.show_name_off')));
+    }
     const mini = h('div', { class: 'conf-map' });
     fill(body, 
       h('div', { class: 'conf' }, prev,
         h('div', { class: 'conf-info' },
           h('div', { class: 'conf-row' }, h('small', {}, t('submit.stone_id')), h('b', { class: 'conf-id' }, st.id),
-            h('span', { class: 'hint' }, known ? t('submit.id_known', { n: known.n }) : t('submit.id_new'))),
+            h('span', { class: 'hint' }, st.create ? t('submit.create_info') : known ? t('submit.id_known', { n: known.n }) : t('submit.id_new'))),
           h('div', { class: 'conf-row' }, h('small', {}, t('submit.where')), h('span', {}, st.place || `${st.lat}, ${st.lon}`)),
           h('div', { class: 'conf-row' }, h('small', {}, t('submit.date_label')), h('span', {}, fmtDate(st.day || localToday()))),
           cleanNoteText(st.note) ? h('div', { class: 'conf-row' }, h('small', {}, t('submit.note')), h('span', { class: 'conf-note' }, cleanNoteText(st.note))) : null,
           mini,
           h('button', { class: 'link', type: 'button', onclick: () => go(2) }, '✏️ ', t('submit.edit_details')))),
       st.faces?.state === 'kept' ? h('p', { class: 'hint face-kept' }, '⚠️ ', t('submit.faces_kept'), ' ', h('button', { class: 'link', type: 'button', onclick: () => go(1) }, t('submit.faces_back'))) : null,
+      nameBox,
       h('div', { class: 'consent' }, h('p', {}, t('submit.consent_text')), h('label', { class: 'check' }, chk, h('span', {}, t('submit.consent_check')))),
       ts, h('p', { class: 'hint' }, t('submit.review_note')));
     const mm = L.map(mini, { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, keyboard: false }).setView([st.lat, st.lon], 14);
@@ -319,7 +331,8 @@ export async function openSubmit(app, { file = null, id = '' } = {}) {
       fd.set('photo', out.blob, 'photo.jpg');
       if (st.day) fd.set('date', st.day);                       // solo se diversa da oggi
       if (cleanNoteText(st.note)) fd.set('note', cleanNoteText(st.note));
-      const r = await fetch(CONFIG.WORKER_URL.replace(/\/$/, '') + '/api/submit', { method: 'POST', body: fd, credentials: 'omit', mode: 'cors' });
+      if (st.create && st.showName) fd.set('show_name', '1');
+      const r = await fetch(CONFIG.WORKER_URL.replace(/\/$/, '') + '/api/submit', { method: 'POST', body: fd, credentials: 'omit', mode: 'cors', headers: isSignedIn() ? authHeader() : {} });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw Object.assign(new Error(j.error || 'http_' + r.status), { code: j.error });
       stepper.hidden = true;
@@ -328,7 +341,7 @@ export async function openSubmit(app, { file = null, id = '' } = {}) {
       btnNext.hidden = true; btnBack.hidden = true; err.textContent = '';
       modal.querySelector('footer').append(h('button', { class: 'btn primary', onclick: close }, t('common.close')));
     } catch (e) {
-      const known = ['rate_limited', 'captcha', 'bad_id', 'bad_photo', 'too_big', 'queue_full', 'bad_position', 'consent', 'bad_date', 'bad_note', 'note_long'];
+      const known = ['rate_limited', 'captcha', 'bad_id', 'bad_photo', 'too_big', 'queue_full', 'bad_position', 'consent', 'bad_date', 'bad_note', 'note_long', 'code_reserved', 'code_expired', 'already_requested'];
       err.textContent = known.includes(e.code ?? e.message) ? t('submit.e_' + (e.code ?? e.message)) : t('submit.e_generic');
       if (widgetId !== null) { window.turnstile?.reset(widgetId); st.token = ''; }
       btnNext.disabled = false; btnBack.disabled = false;

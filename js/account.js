@@ -32,13 +32,15 @@ export async function renderAccount(root, o) {
 function signInView(wrap, o) {
   const box = h('div', { class: 'acct-gbtn', 'aria-live': 'polite' }, h('p', { class: 'hint' }, t('acct.loading')));
   const msg = h('p', { class: 'acct-msg', role: 'status' });
-  wrap.replaceChildren(
+  wrap.replaceChildren(...[
     h('h1', {}, t('acct.title')),
     o.notice ? h('p', { class: 'terms-note' }, o.notice) : null,
-    h('p', {}, t('acct.why')),
-    h('ul', { class: 'acct-list' }, h('li', {}, t('acct.p_anon')), h('li', {}, t('acct.p_google')), h('li', {}, t('acct.p_delete'))),
-    box, msg,
-    h('p', { class: 'hint' }, t('acct.accept'), ' ', h('a', { href: '#/terms' }, t('nav.terms')), '.'));
+    h('section', { class: 'acct-card acct-signin' },
+      h('div', { class: 'acct-signin-ico', 'aria-hidden': 'true' }, '👤'),
+      h('p', { class: 'acct-why' }, t('acct.why')),
+      box, msg,
+      h('p', { class: 'hint' }, t('acct.accept'), ' ', h('a', { href: '#/terms' }, t('nav.terms')), '.')),
+    h('ul', { class: 'acct-points' }, h('li', {}, '🕶️ ', t('acct.p_anon')), h('li', {}, '🔐 ', t('acct.p_google')), h('li', {}, '🗑️ ', t('acct.p_delete')))].filter(Boolean));
   A.loadGoogle().then((g) => {
     g.accounts.id.initialize({
       client_id: o.cfg.google, ux_mode: 'popup', auto_select: false, itp_support: true, use_fedcm_for_prompt: true,
@@ -127,16 +129,29 @@ function profileView(wrap, me, o) {
       if (j.ok) { A.setMe(j.me); toast(t('acct.del_sent')); } else toast(errText(j.error));
     } }, t('acct.delete_btn')));
 
-  wrap.replaceChildren(
-    h('h1', {}, t('acct.title')),
-    h('p', { class: 'hint' }, t('acct.since', { d: fmtDay(me.created_at) })),
-    o.notice ? h('p', { class: 'terms-note' }, o.notice) : null,
-    telegramBox(me),
-    followsBox(o),
-    h('h2', {}, t('acct.profile')),
+  const newbie = !!me.missing?.length || (a.username !== 'off' && !me.username);
+  const name = me.username ? '@' + me.username : [me.first_name, me.last_name].filter(Boolean).join(' ') || t('acct.title');
+  const head = h('header', { class: 'acct-head' },
+    h('span', { class: 'acct-avatar', 'aria-hidden': 'true' }, [...(me.username || me.first_name || '?')][0].toUpperCase()),
+    h('div', { class: 'acct-who' }, h('h1', {}, name), h('p', { class: 'hint' }, t('acct.since', { d: fmtDay(me.created_at) }))),
+    h('button', { class: 'btn ghost', onclick: () => A.logout() }, t('acct.logout')));
+  const profile = h('section', { class: 'acct-card' + (newbie ? ' acct-new' : '') },
+    h('h2', {}, newbie ? '✨ ' + t('acct.complete') : '👤 ' + t('acct.profile')),
+    newbie ? h('p', { class: 'hint' }, t('acct.complete_d')) : null,
     h('form', { class: 'acct-form', onsubmit: (e) => { e.preventDefault(); save.click(); } }, ...parts),
-    h('div', { class: 'acct-actions' }, save, h('button', { class: 'btn', onclick: () => A.logout() }, t('acct.logout'))), msg,
-    del);
+    h('div', { class: 'acct-actions' }, save), msg);
+  const createOn = o.cfg?.screens?.create && o.cfg.screens.create !== 'hidden';
+  wrap.classList.add('acct-on');
+  wrap.replaceChildren(...[
+    head,
+    o.notice ? h('p', { class: 'terms-note' }, o.notice) : null,
+    newbie ? profile : null,
+    h('div', { class: 'acct-grid' },
+      h('div', { class: 'acct-card' }, followsBox(o)),
+      h('div', { class: 'acct-card' }, telegramBox(me))),
+    createOn ? h('button', { class: 'acct-card acct-link', type: 'button', onclick: () => o.go('create') }, h('span', { class: 'ico', 'aria-hidden': 'true' }, '🎨'), h('span', {}, h('b', {}, t('cr.mine')), h('small', {}, t('cr.intro'))), h('span', { 'aria-hidden': 'true' }, '→')) : null,
+    newbie ? null : profile,
+    del].filter(Boolean));
 }
 
 /* ---------------- notifiche Telegram ---------------- */
