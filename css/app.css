@@ -917,6 +917,8 @@ a.btn.primary{color:var(--accent-ink)}
 .acct-link{display:flex;align-items:center;gap:14px;width:100%;text-align:start;font:inherit;color:var(--ink);cursor:pointer}
 .acct-link:hover{border-color:var(--accent)}
 .acct-link .ico{font-size:30px}
+.acct-admin{border-color:var(--accent)}
+.acct-admin .acct-msg:empty{display:none}
 .acct-link span:nth-child(2){flex:1;display:flex;flex-direction:column}
 .acct-link small{color:var(--muted)}
 .acct-card .acct-form{margin-top:10px}

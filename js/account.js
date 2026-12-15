@@ -22,7 +22,7 @@ export async function renderAccount(root, o) {
   const a = o.cfg.acct, wrap = h('article', { class: 'acct' });
   root.replaceChildren(wrap);
   if (!a?.on || !o.cfg.google) { wrap.append(h('h1', {}, t('acct.title')), h('p', {}, t('acct.off'))); return; }
-  if (!A.isSignedIn()) return signInView(wrap, o);
+  if (!A.isSignedIn()) return signInView(wrap, sessionStorage.getItem('adminlink') ? { ...o, notice: '🛡 Accedi con il tuo account Google per collegarlo al tuo profilo admin.' } : o);
   wrap.append(h('p', { class: 'hint' }, t('acct.loading')));
   const me = A.getMe() ?? await A.loadMe();
   if (!me) { if (!A.isSignedIn()) return renderAccount(root, o); wrap.replaceChildren(h('p', {}, errText('network'))); return; }
@@ -145,6 +145,7 @@ function profileView(wrap, me, o) {
   wrap.replaceChildren(...[
     head,
     o.notice ? h('p', { class: 'terms-note' }, o.notice) : null,
+    adminBox(me, () => renderAccount(wrap.parentNode, o)),
     newbie ? profile : null,
     h('div', { class: 'acct-grid' },
       h('div', { class: 'acct-card' }, followsBox(o)),
@@ -152,6 +153,38 @@ function profileView(wrap, me, o) {
     createOn ? h('button', { class: 'acct-card acct-link', type: 'button', onclick: () => o.go('create') }, h('span', { class: 'ico', 'aria-hidden': 'true' }, '🎨'), h('span', {}, h('b', {}, t('cr.mine')), h('small', {}, t('cr.intro'))), h('span', { 'aria-hidden': 'true' }, '→')) : null,
     newbie ? null : profile,
     del].filter(Boolean));
+}
+
+/* ---------------- admin: collegamento e porta del pannello (solo italiano: lo usano solo gli admin) ----------------
+   Il sito non decide niente: mostra il pulsante se il server dice «admin», e il server ricontrolla tutto.
+   La sessione del pannello nasce sul dominio del Worker (cookie non leggibile da qui) e da un dispositivo
+   nuovo serve anche la conferma su Telegram. */
+function adminBox(me, redraw) {
+  const link = sessionStorage.getItem('adminlink');
+  const msg = h('p', { class: 'acct-msg', role: 'status' });
+  if (link && /^[0-9a-f]{64}$/.test(link)) {
+    const btn = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+      btn.disabled = true; msg.textContent = '…';
+      const j = await A.api('/me/admin-link', { token: link });
+      sessionStorage.removeItem('adminlink');
+      if (!j.ok) { msg.textContent = j.error === 'link_expired' ? 'Link scaduto o già usato: chiedine uno nuovo al bot con /collegagoogle.' : errText(j.error); return; }
+      const m = await A.loadMe(); if (m) A.setMe(m); toast('🛡 Collegato'); redraw();
+    } }, '🔗 Collega');
+    return h('section', { class: 'acct-card acct-admin' }, h('h2', {}, '🛡 Collega come admin'),
+      h('p', {}, 'Questo account Google verrà collegato al tuo profilo admin di Telegram: da qui potrai aprire il pannello. Da ogni dispositivo nuovo il bot ti chiederà conferma.'),
+      h('div', { class: 'acct-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => { sessionStorage.removeItem('adminlink'); redraw(); } }, 'Annulla'), btn), msg);
+  }
+  if (!me.admin) return null;
+  const btn = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+    btn.disabled = true; msg.textContent = '…';
+    const j = await A.api('/me/admin-door', {});
+    btn.disabled = false;
+    const base = String(CONFIG.WORKER_URL).replace(/\/$/, '') + '/admin/door#';
+    if (j.ok && typeof j.url === 'string' && j.url.startsWith(base) && /^[0-9a-f]{64}$/.test(j.url.slice(base.length))) { msg.textContent = ''; location.href = j.url; }
+    else msg.textContent = j.error === 'rate_limited' ? 'Troppi tentativi: riprova tra un po\'.' : 'Non disponibile: usa /login sul bot.';
+  } }, '🛡 Apri il pannello admin');
+  return h('section', { class: 'acct-card acct-admin' }, h('h2', {}, '🛡 Pannello admin'),
+    h('p', { class: 'hint' }, 'Da un dispositivo nuovo ti chiederò conferma su Telegram.'), h('div', { class: 'acct-actions' }, btn), msg);
 }
 
 /* ---------------- notifiche Telegram ---------------- */

@@ -248,6 +248,8 @@ function setTheme(th) {
 }
 
 function route() {
+  const al = /^#adminlink=([0-9a-f]{64})$/.exec(location.hash);   // link monouso del bot admin (/collegagoogle)
+  if (al) { sessionStorage.setItem('adminlink', al[1]); history.replaceState(null, '', '#/account'); }
   const hsh = location.hash;
   const m = hsh.match(/^#\/s\/([A-Za-z0-9]+)$/);
   if (m && app.byId.has(m[1].toUpperCase()) && N.allowed('map')) { setView('map'); openStone(m[1].toUpperCase()); return; }
