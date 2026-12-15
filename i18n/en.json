@@ -626,5 +626,6 @@
 "home.album": "Stone album",
 "home.prev": "Previous photo",
 "home.next": "Next photo",
-"ed.undo": "Undo"
+"ed.undo": "Undo",
+"acct.err.rate_new": "Too many new accounts were created from this connection today. Try again tomorrow or from another network."
 }

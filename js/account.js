@@ -181,7 +181,7 @@ function adminBox(me, redraw) {
     btn.disabled = false;
     const base = String(CONFIG.WORKER_URL).replace(/\/$/, '') + '/admin/door#';
     if (j.ok && typeof j.url === 'string' && j.url.startsWith(base) && /^[0-9a-f]{64}$/.test(j.url.slice(base.length))) { msg.textContent = ''; location.href = j.url; }
-    else msg.textContent = j.error === 'rate_limited' ? 'Troppi tentativi: riprova tra un po\'.' : 'Non disponibile: usa /login sul bot.';
+    else msg.textContent = j.error === 'rate_door' ? 'Hai aperto il pannello troppe volte nell\'ultima ora (massimo 20): riprova più tardi o usa /login sul bot.' : 'Non disponibile: usa /login sul bot.';
   } }, '🛡 Apri il pannello admin');
   return h('section', { class: 'acct-card acct-admin' }, h('h2', {}, '🛡 Pannello admin'),
     h('p', { class: 'hint' }, 'Da un dispositivo nuovo ti chiederò conferma su Telegram.'), h('div', { class: 'acct-actions' }, btn), msg);

@@ -626,5 +626,6 @@
 "home.album": "石头相册",
 "home.prev": "上一张",
 "home.next": "下一张",
-"ed.undo": "撤销"
+"ed.undo": "撤销",
+"acct.err.rate_new": "今天通过此网络创建的新账户过多。请明天再试或换一个网络。"
 }

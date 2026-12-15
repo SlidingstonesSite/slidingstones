@@ -626,5 +626,6 @@
 "home.album": "Steinalbum",
 "home.prev": "Vorheriges Foto",
 "home.next": "Nächstes Foto",
-"ed.undo": "Rückgängig"
+"ed.undo": "Rückgängig",
+"acct.err.rate_new": "Über diese Verbindung wurden heute zu viele neue Konten erstellt. Versuche es morgen oder über ein anderes Netz."
 }

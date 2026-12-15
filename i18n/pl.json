@@ -626,5 +626,6 @@
 "home.album": "Album kamieni",
 "home.prev": "Poprzednie zdjęcie",
 "home.next": "Następne zdjęcie",
-"ed.undo": "Cofnij"
+"ed.undo": "Cofnij",
+"acct.err.rate_new": "Z tego połączenia utworzono dziś zbyt wiele nowych kont. Spróbuj jutro lub z innej sieci."
 }

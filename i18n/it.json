@@ -626,5 +626,6 @@
 "home.album": "Album di pietre",
 "home.prev": "Foto precedente",
 "home.next": "Foto successiva",
-"ed.undo": "Annulla"
+"ed.undo": "Annulla",
+"acct.err.rate_new": "Da questa connessione sono stati creati troppi account nuovi oggi. Riprova domani o da un'altra rete."
 }

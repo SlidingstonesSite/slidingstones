@@ -626,5 +626,6 @@
 "home.album": "Álbum de pedras",
 "home.prev": "Foto anterior",
 "home.next": "Foto seguinte",
-"ed.undo": "Desfazer"
+"ed.undo": "Desfazer",
+"acct.err.rate_new": "Foram criadas demasiadas contas novas a partir desta ligação hoje. Tenta amanhã ou a partir de outra rede."
 }

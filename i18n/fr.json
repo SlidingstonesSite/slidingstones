@@ -626,5 +626,6 @@
 "home.album": "Album de pierres",
 "home.prev": "Photo précédente",
 "home.next": "Photo suivante",
-"ed.undo": "Annuler"
+"ed.undo": "Annuler",
+"acct.err.rate_new": "Trop de nouveaux comptes ont été créés depuis cette connexion aujourd'hui. Réessaie demain ou depuis un autre réseau."
 }
