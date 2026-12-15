@@ -1100,12 +1100,10 @@ a.btn{text-decoration:none}
 /* ===== consenso a termini e privacy ===== */
 body.cs-open{overflow:hidden}
 .cs-back{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:16px;background:rgba(10,20,18,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:cs-in .2s ease}
-.cs-box{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--panel);color:var(--ink);border-radius:22px;padding:24px 22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.cs-box{width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--panel);color:var(--ink);border-radius:22px;padding:24px 22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .cs-ico{font-size:44px;line-height:1;text-align:center}
 .cs-box h2{text-align:center;margin:8px 0 6px;font-size:22px}
-.cs-box>p{text-align:center;color:var(--muted);margin:0 0 14px;line-height:1.5}
-.cs-points{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
-.cs-points li{background:var(--panel2);border-radius:12px;padding:9px 12px;font-size:14.5px}
+.cs-box>p{text-align:center;color:var(--muted);margin:0 0 20px;line-height:1.5}
 .cs-full{border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin:0 0 14px;max-height:42vh;overflow:auto;font-size:14px}
 .cs-full .terms{padding:0}
 .cs-full h1{font-size:19px}
@@ -1210,3 +1208,4 @@ body.cs-open{overflow:hidden}
 }
 .acct.pf>*{min-width:0}
 .fol-add{display:flex;gap:8px}.fol-add input{flex:1 1 auto;min-width:0;width:auto}.fol-add .btn{flex:none}
+.cs-actions .btn{white-space:nowrap}@media (max-width:520px){.cs-actions .btn{white-space:normal}}

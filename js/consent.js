@@ -29,7 +29,6 @@ export function askConsent(req) {
       h('div', { class: 'cs-ico', 'aria-hidden': 'true' }, '🪨'),
       h('h2', { id: 'cs-title' }, again ? t('consent.title_again') : t('consent.title')),
       h('p', {}, again ? t('consent.text_again') : t('consent.text')),
-      h('ul', { class: 'cs-points' }, h('li', {}, '🕶️ ', t('consent.p1')), h('li', {}, '📊 ', t('consent.p2')), h('li', {}, '🛡️ ', t('consent.p3'))),
       full,
       h('div', { class: 'cs-actions' }, read, ok));
     const back = h('div', { class: 'cs-back' }, box);
