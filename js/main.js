@@ -84,6 +84,7 @@ const drawCreate = () => import('./create.js').then((m) => m.renderCreate($('#cr
 const drawEvents = () => import('./events.js').then((m) => m.renderEvents($('#events'), app, {
   cfg: N.getCfg(), go, openStone: (id) => openOnMap(id), canCreate: N.allowed('create') || N.locked('create'),
   showOnMap: (ids, title) => { app.f = C.emptyFilters(); app.f.ids = new Set(ids); app.f.evName = title; app.q = ''; $('#q').value = ''; syncInputs(); go('map'); setTimeout(() => update({ fit: true }), 120); } }));
+const drawPolls = () => import('./polls.js').then((m) => m.renderPolls($('#polls'), app, { go, openStone: (id) => openOnMap(id) }));
 const drawRecords = () => import('./records.js').then((m) => m.renderRecords($('#records'), app, { openStone: (id) => openOnMap(id), placeOf: placeOfStop }));
 
 /** Schermata Account; dopo l'accesso torna alla schermata riservata che si voleva aprire. */
@@ -101,7 +102,7 @@ function setView(v) {
   if (v !== 'account' && !notice) { app.afterLogin = null; app.accountNotice = ''; }
   const was = app.view;
   app.view = v; $('#app').dataset.view = v; document.body.dataset.view = v;
-  for (const id of ['home', 'stats', 'records', 'events', 'create', 'terms', 'account']) $('#' + id).hidden = v !== id;
+  for (const id of ['home', 'stats', 'records', 'events', 'polls', 'create', 'terms', 'account']) $('#' + id).hidden = v !== id;
   N.setCurrent(v);
   if (v !== 'map') closeHistory();
   if (v === 'stats') { drawStats(); $('#stats').scrollTop = 0; }
@@ -111,6 +112,7 @@ function setView(v) {
   else if (v === 'records') drawRecords();
   else if (v === 'create') { drawCreate(); $('#create').scrollTop = 0; }
   else if (v === 'events') { drawEvents(); $('#events').scrollTop = 0; }
+  else if (v === 'polls') { drawPolls(); $('#polls').scrollTop = 0; }
   else {
     setTimeout(() => { M.invalidate(); update({ fit: !app.mapShown }); app.mapShown = true; }, 60);
     if (shouldAutoStart() && !app.guided) { app.guided = true; setTimeout(startGuide, 900); }
@@ -290,7 +292,7 @@ async function init() {
   N.initNav({ go });
   setFollowHooks({ acctOn: () => N.acctOn(), go: (v, o) => { app.accountNotice = o?.notice || ''; go(v); } });
   $('#q').addEventListener('input', debounce((e) => { app.q = e.target.value; if (!app.q.trim()) app.userSort = false; update({ fit: true }); }, 200));
-  onLangChange(() => { fillLangSelect(); rebuildLabels(); update({ keepList: true }); N.render(); if (app.view === 'home') drawHome(); else if (app.view === 'terms') renderTerms($('#terms')); else if (app.view === 'account') drawAccount(); else if (app.view === 'records') drawRecords(); else if (app.view === 'create') drawCreate(); else if (app.view === 'events') drawEvents(); });
+  onLangChange(() => { fillLangSelect(); rebuildLabels(); update({ keepList: true }); N.render(); if (app.view === 'home') drawHome(); else if (app.view === 'terms') renderTerms($('#terms')); else if (app.view === 'account') drawAccount(); else if (app.view === 'records') drawRecords(); else if (app.view === 'create') drawCreate(); else if (app.view === 'events') drawEvents(); else if (app.view === 'polls') drawPolls(); });
   onAuth(() => {
     N.render();
     if (app.view === 'account' && isSignedIn() && app.afterLogin && N.allowed(app.afterLogin)) { const v = app.afterLogin; app.afterLogin = null; go(v); }
@@ -298,6 +300,7 @@ async function init() {
     else if (!N.allowed(app.view)) go(N.startView());
     else if (app.view === 'create') drawCreate();
     else if (app.view === 'events') drawEvents();
+    else if (app.view === 'polls') drawPolls();
   });
   window.addEventListener('hashchange', route);
   await cfgP;

@@ -8,15 +8,15 @@ import { t } from './i18n.js';
 import { CONFIG } from './config.js';
 import { isSignedIn } from './auth.js';
 
-export const VIEWS = ['home', 'map', 'stats', 'records', 'events', 'create', 'terms', 'account'];
-const SCREENS = ['home', 'map', 'stats', 'records', 'create', 'events'];
-const ICON = { home: '🏠', map: '🗺️', stats: '📊', records: '🏆', create: '🎨', events: '📅', terms: '📜', account: '👤' };
-const LABEL = { home: 'nav.home', map: 'nav.map', stats: 'nav.stats', records: 'nav.records', create: 'nav.create', events: 'nav.events', terms: 'nav.terms', account: 'nav.account' };
+export const VIEWS = ['home', 'map', 'stats', 'records', 'events', 'polls', 'create', 'terms', 'account'];
+const SCREENS = ['home', 'map', 'stats', 'records', 'create', 'events', 'polls'];
+const ICON = { home: '🏠', map: '🗺️', stats: '📊', records: '🏆', create: '🎨', events: '📅', polls: '🗳️', terms: '📜', account: '👤' };
+const LABEL = { home: 'nav.home', map: 'nav.map', stats: 'nav.stats', records: 'nav.records', create: 'nav.create', events: 'nav.events', polls: 'nav.polls', terms: 'nav.terms', account: 'nav.account' };
 const ASK = ['off', 'optional', 'required'];
 const ACCT0 = { on: false, username: 'optional', names: 'off', contacts: true, delStones: false };
 const HID0 = { code: false, photo: false };   // pietre nascoste: riconosciute dal codice / dalla foto (lo decide l'admin)
 const CREATE0 = { a: false, b: false, c: false, group: 'SU', days: 30, max: 3 };
-const DEFAULT = { v: 1, start: 'home', screens: { home: 'all', map: 'all', stats: 'all', records: 'all', create: 'hidden', events: 'hidden' }, acct: ACCT0, google: '', hidden: HID0, create: CREATE0, groups: [], events: [] };
+const DEFAULT = { v: 1, start: 'home', screens: { home: 'all', map: 'all', stats: 'all', records: 'all', create: 'hidden', events: 'hidden', polls: 'hidden' }, acct: ACCT0, google: '', hidden: HID0, create: CREATE0, groups: [], events: [] };
 const BASE_ID = CONFIG.ID_PATTERN;
 const KEY = 'siteCfg.v1';
 
@@ -26,7 +26,7 @@ const trail = [];          // schermate visitate, per il pulsante «Indietro»
 function valid(c) {
   if (!c || typeof c !== 'object' || !c.screens || typeof c.screens !== 'object') return null;
   const screens = {};
-  for (const v of SCREENS) screens[v] = ['hidden', 'account', 'all'].includes(c.screens[v]) ? c.screens[v] : v === 'create' || v === 'events' ? 'hidden' : 'all';
+  for (const v of SCREENS) screens[v] = ['hidden', 'account', 'all'].includes(c.screens[v]) ? c.screens[v] : v === 'create' || v === 'events' || v === 'polls' ? 'hidden' : 'all';
   if (!Object.values(screens).includes('all')) return null;
   const start = SCREENS.includes(c.start) && screens[c.start] === 'all' ? c.start : Object.keys(screens).find((v) => screens[v] === 'all');
   const x = c.acct && typeof c.acct === 'object' ? c.acct : {};
