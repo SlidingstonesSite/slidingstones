@@ -8,7 +8,7 @@
 "ed.brightness": "Luminosité",
 "ed.color": "Couleur",
 "ed.contrast": "Contraste",
-"ed.cover_hint": "Faites glisser sur la photo pour couvrir une zone (visages, plaques, données personnelles).",
+"ed.cover_hint": "Faites glisser sur la photo pour masquer une zone (visages, plaques, données personnelles). Touchez un masque pour le déplacer, le redimensionner par les coins ou changer son style.",
 "ed.cover_style": "Style de masquage",
 "ed.crop_hint": "Faites glisser les bords pour recadrer. La rotation est libre : le cadrage reste toujours dans la photo.",
 "ed.detect_fail": "Détection automatique indisponible : masquez les visages à la main.",
@@ -622,5 +622,9 @@
 "pl.err_captcha": "Vérification anti-robot échouée : réessayez.",
 "pl.err_limit": "Trop de votes depuis ce réseau : réessayez plus tard.",
 "pl.err_choice": "Choix non valide.",
-"pl.err_net": "Erreur réseau : réessayez."
+"pl.err_net": "Erreur réseau : réessayez.",
+"home.album": "Album de pierres",
+"home.prev": "Photo précédente",
+"home.next": "Photo suivante",
+"ed.undo": "Annuler"
 }

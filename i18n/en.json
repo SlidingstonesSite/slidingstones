@@ -8,7 +8,7 @@
 "ed.brightness": "Brightness",
 "ed.color": "Colour",
 "ed.contrast": "Contrast",
-"ed.cover_hint": "Drag on the photo to cover an area (faces, number plates, personal details).",
+"ed.cover_hint": "Drag on the photo to cover an area (faces, plates, personal data). Tap a cover to move it, resize it from the corners or change its style.",
 "ed.cover_style": "Cover style",
 "ed.crop_hint": "Drag the edges to crop. Rotation is free: the crop always stays inside the photo.",
 "ed.detect_fail": "Automatic detection unavailable: cover faces by hand.",
@@ -622,5 +622,9 @@
 "pl.err_captcha": "Anti-bot check failed: try again.",
 "pl.err_limit": "Too many votes from this network: try later.",
 "pl.err_choice": "Invalid choice.",
-"pl.err_net": "Network error: try again."
+"pl.err_net": "Network error: try again.",
+"home.album": "Stone album",
+"home.prev": "Previous photo",
+"home.next": "Next photo",
+"ed.undo": "Undo"
 }

@@ -8,7 +8,7 @@
 "ed.brightness": "Luminosità",
 "ed.color": "Colore",
 "ed.contrast": "Contrasto",
-"ed.cover_hint": "Trascina sulla foto per coprire un'area (volti, targhe, dati personali).",
+"ed.cover_hint": "Trascina sulla foto per coprire un'area (volti, targhe, dati personali). Tocca una copertura per spostarla, ridimensionarla dagli angoli o cambiarne lo stile.",
 "ed.cover_style": "Stile di copertura",
 "ed.crop_hint": "Trascina i bordi per ritagliare. La rotazione è libera: il ritaglio resta sempre dentro la foto.",
 "ed.detect_fail": "Rilevamento automatico non disponibile: copri i volti a mano.",
@@ -622,5 +622,9 @@
 "pl.err_captcha": "Controllo anti-robot non riuscito: riprova.",
 "pl.err_limit": "Troppi voti da questa rete: riprova più tardi.",
 "pl.err_choice": "Scelta non valida.",
-"pl.err_net": "Errore di rete: riprova."
+"pl.err_net": "Errore di rete: riprova.",
+"home.album": "Album di pietre",
+"home.prev": "Foto precedente",
+"home.next": "Foto successiva",
+"ed.undo": "Annulla"
 }

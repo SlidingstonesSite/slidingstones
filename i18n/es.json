@@ -8,7 +8,7 @@
 "ed.brightness": "Brillo",
 "ed.color": "Color",
 "ed.contrast": "Contraste",
-"ed.cover_hint": "Arrastra sobre la foto para cubrir una zona (rostros, matrículas, datos personales).",
+"ed.cover_hint": "Arrastra sobre la foto para tapar una zona (caras, matrículas, datos personales). Toca una zona tapada para moverla, cambiar su tamaño desde las esquinas o su estilo.",
 "ed.cover_style": "Estilo de cobertura",
 "ed.crop_hint": "Arrastra los bordes para recortar. La rotación es libre: el recorte siempre queda dentro de la foto.",
 "ed.detect_fail": "Detección automática no disponible: cubre los rostros a mano.",
@@ -622,5 +622,9 @@
 "pl.err_captcha": "Fallo del control anti-robot: inténtalo de nuevo.",
 "pl.err_limit": "Demasiados votos desde esta red: inténtalo más tarde.",
 "pl.err_choice": "Elección no válida.",
-"pl.err_net": "Error de red: inténtalo de nuevo."
+"pl.err_net": "Error de red: inténtalo de nuevo.",
+"home.album": "Álbum de piedras",
+"home.prev": "Foto anterior",
+"home.next": "Foto siguiente",
+"ed.undo": "Deshacer"
 }

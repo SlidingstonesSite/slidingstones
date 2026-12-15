@@ -13,6 +13,7 @@ import { geocode } from './geocode.js';
 import { followPrompt } from './follows.js';
 import { isHidden, matchHidden } from './hidden.js';
 import { authHeader, getMe, isSignedIn } from './auth.js';
+import { getCfg } from './nav.js';
 
 const CONSENT_VERSION = '2026-12-v1';
 const L = window.L;
@@ -24,7 +25,7 @@ export async function openSubmit(app, { file = null, id = '', create = false } =
   const localToday = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   let pickMap = null, pickMarker = null, widgetId = null, recogP = null;
   const edRoot = h('div', { class: 'sub-editor' });
-  const editor = new PhotoEditor(edRoot, { mode: 'user', defaultCover: 'pixel' });
+  const editor = new PhotoEditor(edRoot, { mode: 'user', tools: getCfg().edit });
   const recog = import('./recog.js').then((m) => { m.preload().catch(() => {}); return m; });   // scarica il riconoscitore mentre l'utente sceglie la foto
 
   const close = () => { pickMap?.remove(); root.replaceChildren(); document.removeEventListener('keydown', onKey); };

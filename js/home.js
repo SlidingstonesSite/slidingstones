@@ -67,32 +67,54 @@ function backdrop(stones) {
   return h('div', { class: 'hm-bg', 'aria-hidden': 'true' }, ...cols, h('div', { class: 'hm-bg-veil' }));
 }
 
-/** Pila di foto delle ultime pietre spostate (solo PC): si sfoglia da sola, un clic porta avanti una foto, sulla prima apre la pietra. */
-function photoStack(list, { openStone, placeOf }) {
-  const items = list.filter((s) => s.stops.some((p) => p.img)).slice(0, 5);
+/** Album di foto a caso tra tutte le pietre pubblicate: scorre da solo, ma si può sfogliare (trascinando, con le frecce o con la tastiera). Un clic sulla prima apre la pietra. */
+function photoStack(stones, { openStone, placeOf }) {
+  const pool = stones.filter((s) => s.stops.some((p) => p.img || p.mini));
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const items = pool.slice(0, 10);
   if (items.length < 3) return heroArt();
-  let front = 0, timer = null;
+  let front = 0, timer = null, drag = null;
   const cap = h('p', { class: 'hm-stack-cap', 'aria-live': 'polite' });
   const cards = items.map((s, i) => {
     const p = s.stops[photoIndex(s)], last = s.stops[s.stops.length - 1];
     const full = safeUrl(p?.img), mini = p?.mini || '';
-    const img = h('img', { src: full || mini, alt: '', referrerpolicy: 'no-referrer', decoding: 'async', onerror: (e) => { if (mini && e.target.getAttribute('src') !== mini) e.target.src = mini; else e.target.remove(); } });
+    const img = h('img', { src: full || mini, alt: '', draggable: 'false', referrerpolicy: 'no-referrer', decoding: 'async', loading: i < 3 ? 'eager' : 'lazy', onerror: (e) => { if (mini && e.target.getAttribute('src') !== mini) e.target.src = mini; else e.target.remove(); } });
     const b = h('button', { class: 'hm-stack-card', type: 'button', 'aria-label': `${s.id} · ${t('home.open_stone')}` }, img,
       h('span', { class: 'tag' }, h('b', {}, s.id), ' ', flag(last.cc), ' ', t('stone.moves_n', { n: s.moves })));
-    b.addEventListener('click', () => { if (i === front) openStone(s.id); else { front = i; lay(); restart(); } });
+    b.addEventListener('click', (e) => { if (drag?.moved) { e.preventDefault(); return; } if (i === front) openStone(s.id); else go(i); });
     return b;
   });
-  const dots = h('div', { class: 'hm-stack-dots' }, ...items.map((s, i) => h('button', { type: 'button', 'aria-label': s.id, onclick: () => { front = i; lay(); restart(); } })));
+  const dots = h('div', { class: 'hm-stack-dots' }, ...items.map((s, i) => h('button', { type: 'button', 'aria-label': s.id, onclick: () => go(i) })));
   function lay() {
-    cards.forEach((c, i) => { const k = (i - front + cards.length) % cards.length; c.dataset.k = String(Math.min(k, 3)); c.tabIndex = k === 0 ? 0 : -1; });
+    cards.forEach((c, i) => { const k = (i - front + cards.length) % cards.length; c.dataset.k = String(k === cards.length - 1 ? -1 : Math.min(k, 3)); c.tabIndex = k === 0 ? 0 : -1; });
     [...dots.children].forEach((d, i) => d.setAttribute('aria-current', i === front ? 'true' : 'false'));
     const s = items[front], last = s.stops[s.stops.length - 1];
     cap.textContent = `${s.id} · ${placeOf(last) || ''} · ${fmtDist(s.km)}`;
   }
-  const restart = () => { clearInterval(timer); if (!reduced()) timer = setInterval(() => { if (!document.body.contains(wrap)) return clearInterval(timer); front = (front + 1) % cards.length; lay(); }, 4500); };
-  const wrap = h('div', { class: 'hm-stack' }, h('div', { class: 'hm-stack-cards' }, ...cards), cap, dots);
-  wrap.addEventListener('mouseenter', () => clearInterval(timer));
+  const go = (i) => { front = (i + cards.length) % cards.length; lay(); restart(); };
+  const stop = () => clearInterval(timer);
+  const restart = () => { stop(); if (!reduced()) timer = setInterval(() => { if (!document.body.contains(wrap)) return stop(); if (!document.hidden) { front = (front + 1) % cards.length; lay(); } }, 4200); };
+  const arrow = (dir, label) => h('button', { class: 'hm-stack-arrow ' + (dir < 0 ? 'prev' : 'next'), type: 'button', 'aria-label': label, onclick: () => go(front + dir) }, dir < 0 ? '‹' : '›');
+  const deck = h('div', { class: 'hm-stack-cards' }, ...cards);
+  // trascinamento (mouse o dito): a sinistra la successiva, a destra la precedente
+  deck.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; drag = { x: e.clientX, y: e.clientY, moved: false }; stop(); });
+  deck.addEventListener('pointermove', (e) => {
+    if (!drag) return; const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - drag.y)) { drag.moved = true; deck.setPointerCapture?.(e.pointerId); }
+    if (drag.moved) { cards[front].style.transition = 'none'; cards[front].style.setProperty('--dx', dx + 'px'); }
+  });
+  const end = (e) => {
+    if (!drag) return; const dx = e.clientX - drag.x; cards[front].style.removeProperty('--dx'); cards[front].style.transition = '';
+    if (drag.moved && Math.abs(dx) > 45) go(front + (dx < 0 ? 1 : -1)); else restart();
+    setTimeout(() => { drag = null; }, 0);
+  };
+  deck.addEventListener('pointerup', end); deck.addEventListener('pointercancel', end);
+  const wrap = h('div', { class: 'hm-stack', role: 'region', 'aria-roledescription': 'carousel', 'aria-label': t('home.album') },
+    h('div', { class: 'hm-stack-stage' }, arrow(-1, t('home.prev')), deck, arrow(1, t('home.next'))), cap, dots);
+  wrap.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') go(front - 1); else if (e.key === 'ArrowRight') go(front + 1); });
+  wrap.addEventListener('mouseenter', stop);
   wrap.addEventListener('mouseleave', restart);
+  wrap.addEventListener('focusin', stop);
   lay(); restart();
   return wrap;
 }
@@ -115,7 +137,6 @@ export function renderHome(root, app, { go, openStone, placeOf = () => '', onFou
   const fun = h('p', { class: 'hm-fun', 'aria-live': 'polite' }, t('info.fun' + Math.floor(Math.random() * 8)));
   let funI = 0;
   const toAbout = (e) => { e.preventDefault(); root.querySelector('#about')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' }); };
-  const wide = matchMedia('(min-width: 900px)').matches;
   root.replaceChildren(backdrop(stones) ?? '', h('div', { class: 'hm' },
     h('header', { class: 'hm-hero' },
       h('div', { class: 'hm-hero-txt' },
@@ -126,7 +147,7 @@ export function renderHome(root, app, { go, openStone, placeOf = () => '', onFou
           onFound ? h('button', { class: 'btn primary xl hm-found', onclick: onFound }, '📸 ', t('home.found')) : null,
           h('button', { class: 'btn xl' + (onFound ? '' : ' primary'), onclick: () => go('map') }, '🗺️ ', t('home.cta_map'))),
         h('a', { class: 'hm-about-link', href: '#about', onclick: toAbout }, t('home.cta_about'), ' ↓')),
-      wide ? photoStack(last.length >= 3 ? latest(stones, 5) : [], { openStone, placeOf }) : null),
+      photoStack(stones, { openStone, placeOf })),
     h('section', { class: 'hm-nums' },
       h('div', {}, counter(stones.length, (v) => nf(Math.round(v))), h('span', {}, t('info.n_stones'))),
       h('div', {}, counter(moves, (v) => nf(Math.round(v))), h('span', {}, t('info.n_moves'))),

@@ -8,7 +8,7 @@
 "ed.brightness": "亮度",
 "ed.color": "颜色",
 "ed.contrast": "对比度",
-"ed.cover_hint": "在照片上拖动以遮盖区域（人脸、车牌、个人信息）。",
+"ed.cover_hint": "在照片上拖动以遮挡区域（人脸、车牌、个人信息）。点按遮挡可移动、拖动角落调整大小或更改样式。",
 "ed.cover_style": "遮盖样式",
 "ed.crop_hint": "拖动边缘进行裁剪。旋转不受限制：裁剪框始终保持在照片内。",
 "ed.detect_fail": "自动检测不可用：请手动遮盖人脸。",
@@ -622,5 +622,9 @@
 "pl.err_captcha": "人机验证失败：请重试。",
 "pl.err_limit": "此网络投票过多：请稍后再试。",
 "pl.err_choice": "选择无效。",
-"pl.err_net": "网络错误：请重试。"
+"pl.err_net": "网络错误：请重试。",
+"home.album": "石头相册",
+"home.prev": "上一张",
+"home.next": "下一张",
+"ed.undo": "撤销"
 }

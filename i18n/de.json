@@ -8,7 +8,7 @@
 "ed.brightness": "Helligkeit",
 "ed.color": "Farbe",
 "ed.contrast": "Kontrast",
-"ed.cover_hint": "Auf dem Foto ziehen, um einen Bereich abzudecken (Gesichter, Kennzeichen, persönliche Daten).",
+"ed.cover_hint": "Ziehe über das Foto, um einen Bereich abzudecken (Gesichter, Kennzeichen, persönliche Daten). Tippe auf eine Abdeckung, um sie zu verschieben, an den Ecken zu skalieren oder den Stil zu ändern.",
 "ed.cover_style": "Abdeck-Stil",
 "ed.crop_hint": "Ränder ziehen zum Zuschneiden. Die Drehung ist frei: Der Ausschnitt bleibt immer im Foto.",
 "ed.detect_fail": "Automatische Erkennung nicht verfügbar: Gesichter von Hand abdecken.",
@@ -622,5 +622,9 @@
 "pl.err_captcha": "Anti-Bot-Prüfung fehlgeschlagen: bitte erneut versuchen.",
 "pl.err_limit": "Zu viele Stimmen aus diesem Netzwerk: später erneut versuchen.",
 "pl.err_choice": "Ungültige Auswahl.",
-"pl.err_net": "Netzwerkfehler: bitte erneut versuchen."
+"pl.err_net": "Netzwerkfehler: bitte erneut versuchen.",
+"home.album": "Steinalbum",
+"home.prev": "Vorheriges Foto",
+"home.next": "Nächstes Foto",
+"ed.undo": "Rückgängig"
 }

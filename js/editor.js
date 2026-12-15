@@ -7,17 +7,21 @@ import { adjustPixels } from './imgproc.js';
 
 const MAX_SRC = 1800;
 const RATIOS = [['free', 0], ['1:1', 1], ['4:3', 4 / 3], ['3:4', 3 / 4], ['16:9', 16 / 9], ['9:16', 9 / 16]];
-const COVER_STYLES = ['pixel', 'blur', 'box', 'emoji', 'text', 'image'];
+const COVER_STYLES = ['blur', 'pixel', 'box', 'emoji', 'text', 'image'];
+const STYLE_ICON = { blur: '💧', pixel: '▦', box: '⬛', emoji: '🙂', text: '🔤', image: '🖼️' };
+/** Strumenti per chi invia: li decidono gli admin. La sfocatura c'è sempre, per poter coprire i volti. */
+export const ALL_TOOLS = { crop: true, color: true, styles: ['pixel', 'box', 'emoji', 'text', 'image'] };
 const EMOJIS = ['🪨', '🙂', '⭐', '❤️', '🌸'];
 
 export class PhotoEditor {
-  constructor(root, { mode = 'user', assetBase = '', defaultCover = 'pixel' } = {}) {
+  constructor(root, { mode = 'user', assetBase = '', defaultCover = 'blur', tools = ALL_TOOLS } = {}) {
     this.mode = mode; this.assetBase = assetBase; this.root = root;
+    this.tools = mode === 'admin' ? ALL_TOOLS : tools; this.sel = -1; this.undoStack = [];
     this.src = null; this.work = null; this.W = 0; this.H = 0;
     this.deg = 0; this.flip = false; this.crop = null; this.ratio = 0;
     this.adj = { brightness: 0, contrast: 0, saturation: 0, sharpness: 0, grayscale: false };
     this.covers = []; this.coverStyle = defaultCover; this.coverColor = '#111111'; this.coverEmoji = EMOJIS[0]; this.coverText = '🪨'; this.coverImg = null;
-    this.tool = 'crop'; this.drag = null; this.draft = null; this.bg = '#ffffff';
+    this.tool = 'cover'; this.drag = null; this.draft = null; this.bg = '#ffffff';
     this.onChange = () => {};
     this.build();
   }
@@ -33,7 +37,7 @@ export class PhotoEditor {
     this.src.getContext('2d').drawImage(bmp, 0, 0, this.W, this.H);
     bmp.close?.();
     this.work = Object.assign(document.createElement('canvas'), { width: this.W, height: this.H });
-    this.deg = 0; this.flip = false; this.covers = []; this.adj = { brightness: 0, contrast: 0, saturation: 0, sharpness: 0, grayscale: false };
+    this.deg = 0; this.flip = false; this.covers = []; this.sel = -1; this.undoStack = []; this.syncUndo(); this.adj = { brightness: 0, contrast: 0, saturation: 0, sharpness: 0, grayscale: false };
     this.rebuildWork(); this.resetCrop(); this.syncControls(); this.coverList && this.renderCoverList(); this.faceMsg && (this.faceMsg.textContent = ''); this.draw();
   }
 
@@ -108,9 +112,10 @@ export class PhotoEditor {
     const x = Math.max(0, box.x), y = Math.max(0, box.y), w = Math.min(this.W, box.x + box.w) - x, hh = Math.min(this.H, box.y + box.h) - y;
     if (w < 4 || hh < 4) return;
     this.covers.push({ x, y, w, h: hh, style, color: this.coverColor, emoji: this.coverEmoji, text: this.coverText, img: this.coverImg });
+    this.sel = this.covers.length - 1;
     this.rebuildWork(); this.renderCoverList(); this.draw(); this.onChange();
   }
-  removeCover(i) { this.covers.splice(i, 1); this.rebuildWork(); this.renderCoverList(); this.draw(); this.onChange(); }
+  removeCover(i) { this.snap(); this.covers.splice(i, 1); this.sel = -1; this.rebuildWork(); this.renderCoverList(); this.draw(); this.onChange(); }
 
   /** Trova i volti SENZA coprirli: ritorna i riquadri (già allargati) da passare a coverBoxes(). */
   async findFaces() {
@@ -128,7 +133,7 @@ export class PhotoEditor {
       return { x: b.originX - b.width * pad, y: b.originY - b.height * (pad + 0.12), w: b.width * (1 + 2 * pad), h: b.height * (1 + 2 * pad + 0.12) };
     });
   }
-  coverBoxes(boxes) { for (const b of boxes) this.addCover(b); return boxes.length; }
+  coverBoxes(boxes) { if (boxes.length) this.snap(); for (const b of boxes) this.addCover(b, 'blur'); this.sel = -1; this.renderCoverList(); this.draw(); return boxes.length; }
   /** Pulsante «Copri i volti» dell'editor: trova e copre. */
   async detectFaces() { return this.coverBoxes(await this.findFaces()); }
 
@@ -161,7 +166,13 @@ export class PhotoEditor {
     }
     if (this.tool === 'cover') {
       ctx.lineWidth = 2; ctx.strokeStyle = '#22d3ee'; ctx.setLineDash([6, 4]);
-      for (const c of this.covers) this.outline(ctx, c, X, Y);
+      this.covers.forEach((c, i) => { if (i !== this.sel) this.outline(ctx, c, X, Y); });
+      const c = this.covers[this.sel];
+      if (c) {
+        ctx.setLineDash([]); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3; this.outline(ctx, c, X, Y);
+        ctx.fillStyle = '#f59e0b';
+        for (const [sx, sy] of [[c.x, c.y], [c.x + c.w, c.y], [c.x + c.w, c.y + c.h], [c.x, c.y + c.h]]) { const [fx, fy] = this.toFrame(sx, sy); ctx.beginPath(); ctx.arc(X(fx), Y(fy), 8, 0, 6.3); ctx.fill(); }
+      }
       if (this.draft) { ctx.setLineDash([]); ctx.strokeStyle = '#f59e0b'; ctx.strokeRect(X(this.draft.x), Y(this.draft.y), this.draft.w * k, this.draft.h * k); }
       ctx.setLineDash([]);
     }
@@ -180,23 +191,61 @@ export class PhotoEditor {
   pt(e) {
     const cv = this.stage, b = cv.getBoundingClientRect();
     const px = ((e.clientX - b.left) / b.width) * cv.width, py = ((e.clientY - b.top) / b.height) * cv.height;
-    return { fx: (px - cv.width / 2) / this.k, fy: (py - cv.height / 2) / this.k, scale: cv.width / b.width / this.k };
+    const fx = (px - cv.width / 2) / this.k, fy = (py - cv.height / 2) / this.k;
+    const [sx, sy] = this.toSource(fx, fy);
+    return { fx, fy, sx, sy, scale: cv.width / b.width / this.k };
+  }
+  /** Quale copertura (e quale punto) c'è sotto il dito: angoli per ridimensionare, interno per spostare. */
+  coverHit(p) {
+    const tol = 18 * p.scale;
+    for (let i = this.covers.length - 1; i >= 0; i--) {
+      const c = this.covers[i];
+      if (i === this.sel) {
+        const corners = { nw: [c.x, c.y], ne: [c.x + c.w, c.y], se: [c.x + c.w, c.y + c.h], sw: [c.x, c.y + c.h] };
+        for (const [k, [cx, cy]] of Object.entries(corners)) { const [fx, fy] = this.toFrame(cx, cy); if (Math.hypot(p.fx - fx, p.fy - fy) < tol) return { i, part: k }; }
+      }
+      if (p.sx >= c.x && p.sx <= c.x + c.w && p.sy >= c.y && p.sy <= c.y + c.h) return { i, part: 'move' };
+    }
+    return null;
   }
   onDown(e) {
     if (!this.work) return;
     this.stage.setPointerCapture(e.pointerId);
     const p = this.pt(e);
-    if (this.tool === 'cover') { this.drag = { type: 'cover', x0: p.fx, y0: p.fy }; this.draft = { x: p.fx, y: p.fy, w: 0, h: 0 }; return; }
+    if (this.tool === 'cover') {
+      const hit = this.coverHit(p);
+      if (hit) {
+        this.snap(); this.sel = hit.i; this.renderCoverList(); this.syncStyleChips();
+        this.drag = { type: 'cmove', part: hit.part, sx0: p.sx, sy0: p.sy, c0: { ...this.covers[hit.i] }, moved: false };
+        this.draw(); return;
+      }
+      this.sel = -1; this.renderCoverList();
+      this.drag = { type: 'cover', x0: p.fx, y0: p.fy }; this.draft = { x: p.fx, y: p.fy, w: 0, h: 0 }; return;
+    }
     const r = this.crop, tol = 16 * p.scale;
     let hit = null; this.handlePoints().forEach(([hx, hy], i) => { if (!hit && Math.hypot(p.fx - hx, p.fy - hy) < tol) hit = PhotoEditor.HANDLES[i]; });
     if (!hit && p.fx > r.x && p.fx < r.x + r.w && p.fy > r.y && p.fy < r.y + r.h) hit = 'move';
-    if (hit) this.drag = { type: hit, x0: p.fx, y0: p.fy, r0: { ...r } };
+    if (hit) { this.snap(); this.drag = { type: hit, x0: p.fx, y0: p.fy, r0: { ...r } }; }
   }
   onMove(e) {
     if (!this.drag) return;
     const p = this.pt(e), d = this.drag;
     if (d.type === 'cover') {
       this.draft = { x: Math.min(d.x0, p.fx), y: Math.min(d.y0, p.fy), w: Math.abs(p.fx - d.x0), h: Math.abs(p.fy - d.y0) }; this.draw(); return;
+    }
+    if (d.type === 'cmove') {
+      const c = this.covers[this.sel], c0 = d.c0, dx = p.sx - d.sx0, dy = p.sy - d.sy0;
+      if (!c) return;
+      d.moved = true;
+      if (d.part === 'move') { c.x = Math.min(this.W - c0.w, Math.max(0, c0.x + dx)); c.y = Math.min(this.H - c0.h, Math.max(0, c0.y + dy)); }
+      else {
+        let x1 = c0.x, y1 = c0.y, x2 = c0.x + c0.w, y2 = c0.y + c0.h;
+        if (d.part.includes('w')) x1 += dx; else x2 += dx;
+        if (d.part.includes('n')) y1 += dy; else y2 += dy;
+        x1 = Math.max(0, Math.min(x1, x2 - 8)); y1 = Math.max(0, Math.min(y1, y2 - 8)); x2 = Math.min(this.W, Math.max(x2, x1 + 8)); y2 = Math.min(this.H, Math.max(y2, y1 + 8));
+        Object.assign(c, { x: x1, y: y1, w: x2 - x1, h: y2 - y1 });
+      }
+      this.rebuildWork(); this.draw(); return;
     }
     const dx = p.fx - d.x0, dy = p.fy - d.y0, r0 = d.r0;
     let { x, y, w, h: hh } = r0;
@@ -228,10 +277,25 @@ export class PhotoEditor {
       if (dr.w * this.k > 8 && dr.h * this.k > 8) {
         const pts = [[dr.x, dr.y], [dr.x + dr.w, dr.y], [dr.x + dr.w, dr.y + dr.h], [dr.x, dr.y + dr.h]].map(([a, b]) => this.toSource(a, b));
         const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
+        this.snap();
         this.addCover({ x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) });
       } else this.draw();
-    } else this.onChange();
+    } else if (d?.type === 'cmove') { if (!d.moved) this.undoStack.pop(); this.draw(); this.onChange(); }
+    else this.onChange();
   }
+
+  /* ---------- annulla ---------- */
+  snap() {
+    this.undoStack.push({ covers: this.covers.map((c) => ({ ...c })), crop: { ...this.crop }, deg: this.deg, flip: this.flip, ratio: this.ratio, adj: { ...this.adj } });
+    if (this.undoStack.length > 40) this.undoStack.shift();
+    this.syncUndo();
+  }
+  undo() {
+    const s = this.undoStack.pop(); if (!s) return;
+    Object.assign(this, { covers: s.covers, crop: s.crop, deg: s.deg, flip: s.flip, ratio: s.ratio, adj: s.adj, sel: -1 });
+    this.rebuildWork(); this.syncControls(); this.renderCoverList(); this.syncUndo(); this.draw(); this.onChange();
+  }
+  syncUndo() { if (this.undoBtn) this.undoBtn.disabled = !this.undoStack.length; }
 
   /* ---------- esportazione ---------- */
   async export({ maxEdge = 1600, quality = 0.9, thumbEdge = 480 } = {}) {
@@ -263,21 +327,24 @@ export class PhotoEditor {
     this.stage.addEventListener('pointercancel', () => { this.drag = null; this.draft = null; this.draw(); });
     const slider = (key, min, max, step, onInput, label) => {
       const out = h('output', {}, '0'), inp = h('input', { type: 'range', min, max, step, value: 0, 'aria-label': label });
-      inp.addEventListener('input', () => { onInput(Number(inp.value)); out.textContent = inp.value; });
+      let snapped = false;
+      inp.addEventListener('input', () => { if (!snapped) { this.snap(); snapped = true; } onInput(Number(inp.value)); out.textContent = inp.value; });
+      inp.addEventListener('change', () => { snapped = false; });
       this.ctrls = this.ctrls ?? {}; this.ctrls[key] = { inp, out };
       return h('label', { class: 'ed-ctl' }, h('span', {}, label), inp, out);
     };
-    const tab = (id, label) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(this.tool === id), dataset: { tool: id }, onclick: () => this.setTool(id) }, label);
-    this.tabs = h('div', { class: 'chips', role: 'toolbar' }, tab('crop', t('ed.tab_crop')), tab('color', t('ed.tab_color')), tab('cover', t('ed.tab_cover')));
+    const tab = (id, ico, label) => h('button', { class: 'ed-tab', type: 'button', 'aria-pressed': String(this.tool === id), dataset: { tool: id }, onclick: () => this.setTool(id) }, h('span', { class: 'ed-ico', 'aria-hidden': 'true' }, ico), h('span', {}, label));
+    this.undoBtn = h('button', { class: 'ed-tab ed-undo', type: 'button', disabled: true, title: t('ed.undo'), onclick: () => this.undo() }, h('span', { class: 'ed-ico', 'aria-hidden': 'true' }, '↶'), h('span', {}, t('ed.undo')));
+    this.tabs = h('div', { class: 'ed-bar', role: 'toolbar' }, tab('cover', '🙈', t('ed.tab_cover')), tab('crop', '✂️', t('ed.tab_crop')), tab('color', '🎨', t('ed.tab_color')), this.undoBtn);
 
-    const ratioBox = h('div', { class: 'chips' }, ...RATIOS.map(([k, v]) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(v === this.ratio), dataset: { ratio: v }, onclick: () => { this.ratio = v; this.resetCrop(); this.syncControls(); this.draw(); } }, k === 'free' ? t('ed.ratio_free') : k)));
+    const ratioBox = h('div', { class: 'chips' }, ...RATIOS.map(([k, v]) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(v === this.ratio), dataset: { ratio: v }, onclick: () => { this.snap(); this.ratio = v; this.resetCrop(); this.syncControls(); this.draw(); } }, k === 'free' ? t('ed.ratio_free') : k)));
     this.panelCrop = h('div', { class: 'ed-tools-panel' },
       slider('rot', -180, 180, 0.5, (v) => this.setAngle(v), t('ed.rotate')),
       h('div', { class: 'ed-tools' },
-        h('button', { class: 'btn', type: 'button', onclick: () => this.setAngle(this.deg - 90) }, '↺ 90°'),
-        h('button', { class: 'btn', type: 'button', onclick: () => this.setAngle(this.deg + 90) }, '↻ 90°'),
-        adminOnly && h('button', { class: 'btn', type: 'button', onclick: () => { this.flip = !this.flip; this.draw(); } }, '⇋ ' + t('ed.flip')),
-        h('button', { class: 'btn', type: 'button', onclick: () => { this.deg = 0; this.flip = false; this.ratio = 0; this.resetCrop(); this.syncControls(); this.draw(); } }, t('ed.reset'))),
+        h('button', { class: 'btn', type: 'button', onclick: () => { this.snap(); this.setAngle(this.deg - 90); } }, '↺ 90°'),
+        h('button', { class: 'btn', type: 'button', onclick: () => { this.snap(); this.setAngle(this.deg + 90); } }, '↻ 90°'),
+        adminOnly && h('button', { class: 'btn', type: 'button', onclick: () => { this.snap(); this.flip = !this.flip; this.draw(); } }, '⇋ ' + t('ed.flip')),
+        h('button', { class: 'btn', type: 'button', onclick: () => { this.snap(); this.deg = 0; this.flip = false; this.ratio = 0; this.resetCrop(); this.syncControls(); this.draw(); } }, t('ed.reset'))),
       ratioBox, h('p', { class: 'hint' }, t('ed.crop_hint')));
     this.panelColor = h('div', { class: 'ed-tools-panel', hidden: true },
       slider('brightness', -100, 100, 1, (v) => { this.adj.brightness = v; this.draw(); }, t('ed.brightness')),
@@ -287,30 +354,62 @@ export class PhotoEditor {
       adminOnly && h('label', { class: 'check' }, h('input', { type: 'checkbox', onchange: (e) => { this.adj.grayscale = e.target.checked; this.draw(); } }), h('span', {}, t('ed.grayscale'))));
     this.coverList = h('ul', { class: 'ed-list' });
     this.faceMsg = h('p', { class: 'hint', 'aria-live': 'polite' });
-    const styleSel = h('select', { 'aria-label': t('ed.cover_style') }, ...COVER_STYLES.map((s) => h('option', { value: s, selected: s === this.coverStyle }, t('ed.style_' + s))));
-    styleSel.addEventListener('change', () => { this.coverStyle = styleSel.value; this.extra.hidden = false; this.refreshExtra(); });
+    this.styleChips = h('div', { class: 'ed-styles', role: 'radiogroup', 'aria-label': t('ed.cover_style') });
     this.extra = h('div', { class: 'row' });
     this.panelCover = h('div', { class: 'ed-cover', hidden: true },
       h('div', { class: 'row' },
-        h('button', { class: 'btn primary', type: 'button', onclick: () => this.runFaces() }, '🙂 ' + t('ed.find_faces')), styleSel),
-      this.extra, this.faceMsg, h('p', { class: 'hint' }, t('ed.cover_hint')), this.coverList);
-    this.refreshExtra();
+        h('button', { class: 'btn primary', type: 'button', onclick: () => this.runFaces() }, '🙂 ' + t('ed.find_faces'))),
+      this.faceMsg, this.styleChips, this.extra, h('p', { class: 'hint' }, t('ed.cover_hint')), this.coverList);
+    this.applyTools();
     this.root.replaceChildren(h('div', { class: 'ed' }, this.tabs, h('div', { class: 'ed-stage' }, this.stage), this.panelCrop, this.panelColor, this.panelCover));
+    this.setTool(this.tool);
+  }
+  /** Stili di copertura permessi (la sfocatura sempre) e schede visibili. */
+  styles() { return COVER_STYLES.filter((k) => k === 'blur' || this.tools.styles?.includes(k)); }
+  setTools(tools) { if (this.mode !== 'admin') { this.tools = tools || ALL_TOOLS; this.applyTools(); } }
+  applyTools() {
+    const st = this.styles();
+    if (!st.includes(this.coverStyle)) this.coverStyle = 'blur';
+    this.styleChips.replaceChildren(...st.map((k) => h('button', { class: 'ed-style', type: 'button', role: 'radio', dataset: { style: k }, onclick: () => this.pickStyle(k) },
+      h('span', { 'aria-hidden': 'true' }, STYLE_ICON[k]), h('span', {}, t('ed.style_' + k)))));
+    for (const b of this.tabs.querySelectorAll('[data-tool]')) b.hidden = (b.dataset.tool === 'crop' && !this.tools.crop) || (b.dataset.tool === 'color' && !this.tools.color);
+    if ((this.tool === 'crop' && !this.tools.crop) || (this.tool === 'color' && !this.tools.color)) this.setTool('cover');
+    this.syncStyleChips(); this.refreshExtra();
+  }
+  /** Sceglie lo stile: vale per le prossime coperture e per quella selezionata. */
+  pickStyle(k) {
+    this.coverStyle = k;
+    const c = this.covers[this.sel];
+    if (c && c.style !== k) { this.snap(); Object.assign(c, { style: k, color: this.coverColor, emoji: this.coverEmoji, text: this.coverText, img: this.coverImg }); this.rebuildWork(); this.renderCoverList(); this.draw(); this.onChange(); }
+    this.syncStyleChips(); this.refreshExtra();
+  }
+  syncStyleChips() {
+    const cur = this.covers[this.sel]?.style || this.coverStyle;
+    for (const b of this.styleChips?.children || []) b.setAttribute('aria-checked', String(b.dataset.style === cur));
+  }
+  /** Aggiorna la copertura selezionata dopo un cambio di colore, testo, adesivo o immagine. */
+  touchSel(patch) {
+    const c = this.covers[this.sel]; if (!c) return;
+    Object.assign(c, patch); this.rebuildWork(); this.draw(); this.onChange();
   }
   refreshExtra() {
-    const s = this.coverStyle, ex = this.extra; ex.replaceChildren();
+    const s = this.covers[this.sel]?.style || this.coverStyle, ex = this.extra; ex.replaceChildren();
     if (s === 'box' || s === 'text') {
-      const col = h('input', { type: 'color', value: this.coverColor, 'aria-label': t('ed.color') }); col.addEventListener('input', () => { this.coverColor = col.value; }); ex.append(col);
+      const col = h('input', { type: 'color', value: this.coverColor, 'aria-label': t('ed.color') }); col.addEventListener('input', () => { this.coverColor = col.value; this.touchSel({ color: col.value }); }); ex.append(col);
     }
-    if (s === 'emoji') for (const em of EMOJIS) ex.append(h('button', { class: 'chip', type: 'button', 'aria-pressed': String(em === this.coverEmoji), onclick: () => { this.coverEmoji = em; this.refreshExtra(); } }, em));
-    if (s === 'text') { const ti = h('input', { type: 'text', maxlength: 12, value: this.coverText, 'aria-label': t('ed.text') }); ti.addEventListener('input', () => { this.coverText = ti.value; }); ex.append(ti); }
+    if (s === 'emoji') for (const em of EMOJIS) ex.append(h('button', { class: 'chip', type: 'button', 'aria-pressed': String(em === this.coverEmoji), onclick: () => { this.coverEmoji = em; this.touchSel({ emoji: em }); this.refreshExtra(); } }, em));
+    if (s === 'text') { const ti = h('input', { type: 'text', maxlength: 12, value: this.coverText, 'aria-label': t('ed.text') }); ti.addEventListener('input', () => { this.coverText = ti.value; this.touchSel({ text: ti.value }); }); ex.append(ti); }
     if (s === 'image') {
       const fi = h('input', { type: 'file', accept: 'image/*', 'aria-label': t('ed.pick_image') });
-      fi.addEventListener('change', async () => { if (fi.files[0]) { this.coverImg = await createImageBitmap(fi.files[0]); } }); ex.append(fi);
+      fi.addEventListener('change', async () => { if (fi.files[0]) { this.coverImg = await createImageBitmap(fi.files[0]); this.touchSel({ img: this.coverImg }); } }); ex.append(fi);
     }
   }
   renderCoverList() {
-    this.coverList.replaceChildren(...this.covers.map((c, i) => h('li', {}, `${i + 1}. ${t('ed.style_' + c.style)} `, h('button', { class: 'link', type: 'button', onclick: () => this.removeCover(i) }, t('ed.remove')))));
+    if (!this.coverList) return;
+    this.coverList.replaceChildren(...this.covers.map((c, i) => h('li', { class: i === this.sel ? 'on' : '' },
+      h('button', { class: 'link', type: 'button', onclick: () => { this.sel = i; this.renderCoverList(); this.syncStyleChips(); this.refreshExtra(); this.draw(); } }, `${STYLE_ICON[c.style]} ${i + 1}. ${t('ed.style_' + c.style)}`),
+      h('button', { class: 'ed-del', type: 'button', 'aria-label': t('ed.remove'), title: t('ed.remove'), onclick: () => this.removeCover(i) }, '✕'))));
+    this.refreshExtra?.();
   }
   async runFaces() {
     this.faceMsg.textContent = t('ed.detecting');
@@ -318,8 +417,10 @@ export class PhotoEditor {
     catch (e) { console.warn(e); this.faceMsg.textContent = t('ed.detect_fail'); }
   }
   setTool(id) {
+    if ((id === 'crop' && !this.tools.crop) || (id === 'color' && !this.tools.color)) id = 'cover';
     this.tool = id;
     this.panelCrop.hidden = id !== 'crop'; this.panelColor.hidden = id !== 'color'; this.panelCover.hidden = id !== 'cover';
+    this.stage.classList.toggle('covering', id === 'cover');
     for (const b of this.tabs.children) b.setAttribute('aria-pressed', String(b.dataset.tool === id));
     this.draw();
   }

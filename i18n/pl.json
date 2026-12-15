@@ -8,7 +8,7 @@
 "ed.brightness": "Jasność",
 "ed.color": "Kolor",
 "ed.contrast": "Kontrast",
-"ed.cover_hint": "Przeciągnij po zdjęciu, aby zakryć obszar (twarze, tablice rejestracyjne, dane osobowe).",
+"ed.cover_hint": "Przeciągnij po zdjęciu, aby zakryć obszar (twarze, tablice, dane osobowe). Dotknij zakrycia, aby je przesunąć, zmienić rozmiar w rogach lub zmienić styl.",
 "ed.cover_style": "Styl zakrycia",
 "ed.crop_hint": "Przeciągnij krawędzie, aby przyciąć. Obrót jest dowolny: kadr zawsze mieści się w zdjęciu.",
 "ed.detect_fail": "Automatyczne wykrywanie niedostępne: zakryj twarze ręcznie.",
@@ -622,5 +622,9 @@
 "pl.err_captcha": "Weryfikacja anty-bot nie powiodła się: spróbuj ponownie.",
 "pl.err_limit": "Za dużo głosów z tej sieci: spróbuj później.",
 "pl.err_choice": "Nieprawidłowy wybór.",
-"pl.err_net": "Błąd sieci: spróbuj ponownie."
+"pl.err_net": "Błąd sieci: spróbuj ponownie.",
+"home.album": "Album kamieni",
+"home.prev": "Poprzednie zdjęcie",
+"home.next": "Następne zdjęcie",
+"ed.undo": "Cofnij"
 }
